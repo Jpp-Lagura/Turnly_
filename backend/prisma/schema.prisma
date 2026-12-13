@@ -1,0 +1,426 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum Role {
+  Student
+  Faculty
+  Admin
+}
+
+enum EnrollmentStatus {
+  Active
+  Dropped
+}
+
+enum SubmissionStatus {
+  Draft
+  Submitted
+  Late
+  Graded
+}
+
+// ==========================================
+// 1. USER
+// ==========================================
+
+model User {
+  userId       Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @db.VarChar(255)
+  role         Role
+  name         String?  @db.VarChar(255)
+  status       String   @default("Active") @db.VarChar(30)
+  createdAt    DateTime @default(now()) @db.Timestamp(6)
+
+  student Student?
+  faculty Faculty?
+}
+
+// ==========================================
+// 2. DEPARTMENT
+// ==========================================
+
+model Department {
+  departmentId   Int     @id @default(autoincrement())
+  departmentName String  @unique @db.VarChar(150)
+  code           String? @unique @db.VarChar(20)
+  description    String? @db.Text
+
+  students  Student[]
+  faculties Faculty[]
+}
+
+// ==========================================
+// 3. STUDENT
+// ==========================================
+
+model Student {
+  studentId    Int    @id @default(autoincrement())
+  userId       Int?   @unique
+  departmentId Int
+  name         String @db.VarChar(255)
+  studentNumber String? @unique @db.VarChar(50)
+
+  user       User?      @relation(fields: [userId], references: [userId])
+  department Department @relation(fields: [departmentId], references: [departmentId])
+
+  enrollments Enrollment[]
+  submissions Submission[]
+}
+
+// ==========================================
+// 4. FACULTY
+// ==========================================
+
+model Faculty {
+  facultyId   Int    @id @default(autoincrement())
+  userId      Int    @unique
+  departmentId Int
+  name        String @db.VarChar(255)
+
+  user       User       @relation(fields: [userId], references: [userId])
+  department Department @relation(fields: [departmentId], references: [departmentId])
+
+  courses Course[]
+  gradings Grading[]
+}
+
+// ==========================================
+// 5. COURSE
+// ==========================================
+
+
+model Course {
+  courseId    Int      @id @default(autoincrement())
+  facultyId   Int
+  code        String   @unique @db.VarChar(50)
+  title       String   @db.VarChar(255)
+  description String?  @db.Text
+  semester    String?  @db.VarChar(50)
+  section     String?  @db.VarChar(50)
+  credits     Int      @default(3)
+  schedule    String?  @db.VarChar(255)
+  enrollmentCode String? @unique @db.VarChar(80)
+  archived    Boolean  @default(false)
+  icon        String?  @db.VarChar(80)
+  theme       String?  @db.VarChar(50)
+  progress    Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+
+  faculty          Faculty                   @relation(fields: [facultyId], references: [facultyId])
+  enrollments      Enrollment[]
+  courseOutcomes   CourseOutcome[]
+  assignments      Assignment[]
+  performanceLevels RubricPerformanceLevel[]
+}
+
+
+// ==========================================
+// 6. ENROLLMENT
+// ==========================================
+
+model Enrollment {
+  enrollmentId Int              @id @default(autoincrement())
+  studentId    Int
+  courseId     Int
+  enrolledAt   DateTime         @default(now()) @db.Timestamp(6)
+  status       EnrollmentStatus
+
+  student Student @relation(fields: [studentId], references: [studentId])
+  course  Course  @relation(fields: [courseId], references: [courseId])
+
+  @@unique([studentId, courseId])
+}
+
+// ==========================================
+// 7. COURSE OUTCOME
+// ==========================================
+
+model CourseOutcome {
+  courseOutcomeId               Int     @id @default(autoincrement())
+  courseId                      Int
+  coCode                        String  @db.VarChar(10)
+  description                   String  @db.Text
+  requiredAttainmentPercentage  Decimal @db.Decimal(5, 2)
+
+  course  Course   @relation(fields: [courseId], references: [courseId])
+  rubrics Rubric[]
+
+  @@unique([courseId, coCode])
+}
+
+// ==========================================
+// 8. ASSIGNMENT
+// ==========================================
+
+model Assignment {
+  assignmentId          Int      @id @default(autoincrement())
+  courseId              Int
+  title                 String   @db.VarChar(255)
+  description           String?  @db.Text
+  dueDate               DateTime @db.Timestamp(6)
+  courseWeightPercentage Decimal @db.Decimal(5, 2)
+  maxPoints             Decimal? @db.Decimal(7, 2)
+  status                String   @default("published") @db.VarChar(30)
+  instructions          Json?
+  attachments           Json?
+  rubric                Json?
+  createdAt             DateTime @default(now()) @db.Timestamp(6)
+
+  course        Course           @relation(fields: [courseId], references: [courseId])
+  assignmentFiles AssignmentFile[]
+  submissions   Submission[]
+  categories    RubricCategory[]
+}
+
+// ==========================================
+// 9. ASSIGNMENT FILE
+// ==========================================
+
+model AssignmentFile {
+  assignmentFileId Int      @id @default(autoincrement())
+  assignmentId     Int
+  fileName         String   @db.VarChar(255)
+  filePath         String   @db.Text
+  uploadedAt       DateTime @default(now()) @db.Timestamp(6)
+
+  assignment Assignment @relation(fields: [assignmentId], references: [assignmentId])
+}
+
+// ==========================================
+// 10. SUBMISSION
+// ==========================================
+
+model Submission {
+  submissionId Int              @id @default(autoincrement())
+  assignmentId Int
+  studentId    Int
+  fileName     String           @db.VarChar(255)
+  filePath     String?          @db.Text
+  fileSize     String?          @db.VarChar(50)
+  pages        Int?
+  note         String?          @db.Text
+  draftScore   Decimal?         @db.Decimal(7, 2)
+  draftRubricScores Json?
+  draftFeedback String?         @db.Text
+  submittedAt  DateTime?        @db.Timestamp(6)
+  status       SubmissionStatus
+
+  assignment Assignment @relation(fields: [assignmentId], references: [assignmentId])
+  student    Student    @relation(fields: [studentId], references: [studentId])
+  grading    Grading?
+  frontendFeedback RubricFeedback[]
+  frontendRubricScores SubmissionRubricScore[]
+
+  @@unique([assignmentId, studentId])
+}
+
+model RubricFeedback {
+  id           String  @id @db.VarChar(255)
+  submissionId Int
+  facultyId    String? @db.VarChar(255)
+  comment      String  @db.Text
+  source       String? @db.VarChar(50)
+  revise       Json?
+  createdAt    DateTime @default(now()) @db.Timestamp(6)
+
+  submission Submission @relation(fields: [submissionId], references: [submissionId], map: "RubricFeedback_submissionId_fkey")
+
+  @@index([submissionId])
+}
+
+model SubmissionRubricScore {
+  id             String  @id @db.VarChar(255)
+  submissionId   Int
+  criterion      String  @db.VarChar(255)
+  score          Decimal @db.Decimal(7, 2)
+  maxScore       Decimal @db.Decimal(7, 2)
+  criterionId    String? @db.VarChar(255)
+  courseOutcome  String? @db.VarChar(255)
+
+  submission Submission @relation(fields: [submissionId], references: [submissionId], map: "SubmissionRubricScore_submissionId_fkey")
+
+  @@index([submissionId])
+}
+
+model UserSettings {
+  id            String @id @db.VarChar(255)
+  userId        Int    @unique
+  profile       Json
+  workspace     Json
+  appearance    Json
+  notifications Json
+  account       Json
+}
+
+model UserSession {
+  id         String   @id @db.VarChar(255)
+  userId     Int
+  device     String   @db.VarChar(255)
+  location   String?  @db.VarChar(255)
+  current    Boolean  @default(false)
+  lastActive DateTime @db.Timestamp(6)
+
+  @@index([userId])
+}
+
+model ActivityTransaction {
+  id             String   @id @db.VarChar(255)
+  time           DateTime @db.Timestamp(6)
+  type           String   @db.VarChar(100)
+  actor          String   @db.VarChar(255)
+  actorRole      String   @db.VarChar(50)
+  actorEmail     String   @db.VarChar(255)
+  userId         String?  @db.VarChar(255)
+  description    String   @db.Text
+  activityCount  Int      @default(1)
+  status         String   @db.VarChar(50)
+  course         String?  @db.VarChar(255)
+  route          String?  @db.VarChar(255)
+  location       String?  @db.VarChar(255)
+  device         String?  @db.VarChar(255)
+  ip             String?  @db.VarChar(80)
+  timeline       Json
+}
+
+model ActivityLog {
+  id           String   @id @db.VarChar(255)
+  user_id      String?  @db.VarChar(255)
+  username     String   @db.VarChar(255)
+  user_role    String   @db.VarChar(50)
+  activity_type String  @db.VarChar(80)
+  module       String   @db.VarChar(100)
+  action       String   @db.VarChar(80)
+  description  String   @db.Text
+  reference_id String?  @db.VarChar(255)
+  timestamp    DateTime @db.Timestamp(6)
+  archived     Boolean  @default(false)
+  archived_at  DateTime? @db.Timestamp(6)
+
+  @@index([timestamp])
+}
+
+model AuditLog {
+  id               String   @id @db.VarChar(255)
+  event_id         String   @unique @db.VarChar(255)
+  actor_id         String?  @db.VarChar(255)
+  actor_username   String   @db.VarChar(255)
+  actor_role       String   @db.VarChar(50)
+  event_category   String   @db.VarChar(100)
+  action           String   @db.VarChar(100)
+  target_type      String   @db.VarChar(100)
+  target_id        String?  @db.VarChar(255)
+  old_values       Json?
+  new_values       Json?
+  status           String   @db.VarChar(30)
+  ip_address       String?  @db.VarChar(80)
+  correlation_id   String?  @db.VarChar(255)
+  timestamp        DateTime @db.Timestamp(6)
+  previous_hash    String?  @db.VarChar(128)
+  integrity_hash   String?  @db.VarChar(128)
+
+  @@index([timestamp])
+}
+
+// ==========================================
+// 11. RUBRIC CATEGORY
+// ==========================================
+
+model RubricCategory {
+  categoryId   Int    @id @default(autoincrement())
+  assignmentId Int
+  categoryName String @db.VarChar(100)
+
+  assignment Assignment @relation(fields: [assignmentId], references: [assignmentId])
+  rubrics    Rubric[]
+}
+
+// ==========================================
+// 12. RUBRIC
+// ==========================================
+
+
+model Rubric {
+  rubricId         Int     @id @default(autoincrement())
+  categoryId       Int
+  courseOutcomeId  Int
+  criterionName    String  @db.VarChar(255)
+  description      String? @db.Text
+  maxPoints        Decimal @db.Decimal(5, 2)
+  weightPercentage Decimal @db.Decimal(5, 2)
+
+  category      RubricCategory @relation(fields: [categoryId], references: [categoryId])
+  courseOutcome CourseOutcome  @relation(fields: [courseOutcomeId], references: [courseOutcomeId])
+  rubricScores  RubricScore[]
+}
+
+
+// ==========================================
+// 13. RUBRIC PERFORMANCE LEVEL
+// ==========================================
+
+model RubricPerformanceLevel {
+  performanceLevelId Int     @id @default(autoincrement())
+  courseId           Int
+  levelName          String  @db.VarChar(50)
+  minimumPercentage  Decimal @db.Decimal(5, 2)
+  maximumPercentage  Decimal @db.Decimal(5, 2)
+  description        String  @db.Text
+
+  course       Course        @relation(fields: [courseId], references: [courseId])
+  rubricScores RubricScore[]
+
+  @@unique([courseId, levelName])
+}
+
+
+// ==========================================
+// 14. GRADING
+// ==========================================
+
+model Grading {
+  gradeId     Int      @id @default(autoincrement())
+  submissionId Int     @unique
+  facultyId   Int
+  score       Decimal  @db.Decimal(5, 2)
+  remarks     String?  @db.Text
+  feedback    String?  @db.Text
+  gradedAt    DateTime @default(now()) @db.Timestamp(6)
+
+  submission  Submission    @relation(fields: [submissionId], references: [submissionId])
+  faculty     Faculty       @relation(fields: [facultyId], references: [facultyId])
+  rubricScores RubricScore[]
+}
+
+// ==========================================
+// 15. RUBRIC SCORE
+// ==========================================
+
+model RubricScore {
+  rubricScoreId     Int     @id @default(autoincrement())
+  gradeId           Int
+  rubricId          Int
+  performanceLevelId Int
+  pointsAwarded     Decimal @db.Decimal(5, 2)
+
+  grading          Grading               @relation(fields: [gradeId], references: [gradeId])
+  rubric           Rubric                @relation(fields: [rubricId], references: [rubricId])
+  performanceLevel RubricPerformanceLevel @relation(fields: [performanceLevelId], references: [performanceLevelId])
+
+  @@unique([gradeId, rubricId])
+}

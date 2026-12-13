@@ -1,0 +1,279 @@
+/* ------------------------------------------------------------
+   Turnly – Three-Layer Design Token Architecture & WCAG 2.2 AA Base
+   Layer 1: Primitives -> Layer 2: Semantic -> Layer 3: Component
+   ------------------------------------------------------------ */
+
+:root {
+  /* === LAYER 1: PRIMITIVE TOKENS === */
+  --primitive-ink-950: #0f1222;
+  --primitive-ink-900: #0f172a;
+  --primitive-ink-800: #1e243b;
+  --primitive-slate-900: #151b28;
+  --primitive-slate-850: #1c2332;
+  --primitive-slate-800: #262e40;
+  --primitive-slate-700: #334155;
+  --primitive-slate-600: #525e73;
+  --primitive-slate-400: #94a0b8;
+  --primitive-slate-200: #e5e8f0;
+  --primitive-slate-150: #cfd5e6;
+  --primitive-slate-100: #f4f5fa;
+  --primitive-slate-50: #f6f7fb;
+  --primitive-white: #ffffff;
+
+  --primitive-indigo-600: #4f46e5;
+  --primitive-indigo-500: #6366f1;
+  --primitive-indigo-400: #818cf8;
+  --primitive-indigo-50: #eef2ff;
+
+  --primitive-emerald-700: #15803d;
+  --primitive-emerald-400: #4cc9a0;
+  --primitive-emerald-50: #dcfce7;
+
+  --primitive-amber-700: #b45309;
+  --primitive-amber-300: #fcd34d;
+  --primitive-amber-50: #fef3c7;
+
+  --primitive-red-700: #b42318;
+  --primitive-red-300: #ff8f94;
+  --primitive-red-50: #fee2e2;
+
+  /* 4px Spacing Scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Radii & Shadows */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 20px 48px -12px rgba(15, 23, 42, 0.22);
+
+  /* Z-Index Scale (ux-guidelines #15) */
+  --z-sticky: 30;
+  --z-dropdown: 40;
+  --z-sidebar: 60;
+  --z-drawer: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+  --z-skip: 110;
+
+  /* Motion & Shell Metrics */
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+
+  /* Fluid Type Scale */
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: clamp(0.8125rem, 0.8rem + 0.1vw, 0.875rem);
+  --text-base: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --text-lg: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  --text-xl: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+
+  /* === LAYER 2: SEMANTIC TOKENS (Light Default) === */
+  --color-bg: var(--primitive-slate-50);
+  --color-surface: var(--primitive-white);
+  --color-surface-subtle: var(--primitive-slate-100);
+  --color-surface-elevated: var(--primitive-white);
+  --color-border: var(--primitive-slate-200);
+  --color-border-strong: var(--primitive-slate-150);
+
+  --color-text: var(--primitive-ink-900);
+  --color-text-secondary: var(--primitive-slate-700);
+  --color-text-muted: var(--primitive-slate-600); /* >= 4.5:1 on white & slate-50 */
+
+  --color-primary: var(--primitive-ink-950);
+  --color-primary-hover: var(--primitive-ink-800);
+  --color-primary-contrast: var(--primitive-white);
+
+  --color-accent: var(--primitive-indigo-600);
+  --color-accent-soft: var(--primitive-indigo-50);
+  --color-focus: var(--primitive-indigo-600);
+
+  --color-success: var(--primitive-emerald-700);
+  --color-success-soft: var(--primitive-emerald-50);
+  --color-warning: var(--primitive-amber-700);
+  --color-warning-soft: var(--primitive-amber-50);
+  --color-danger: var(--primitive-red-700);
+  --color-danger-soft: var(--primitive-red-50);
+
+  /* === LAYER 3: COMPONENT TOKENS === */
+  --button-bg: var(--color-primary);
+  --button-fg: var(--color-primary-contrast);
+  --button-hover-bg: var(--color-primary-hover);
+  --button-radius: var(--radius-sm);
+
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-border);
+  --card-radius: var(--radius-md);
+  --card-shadow: var(--shadow-sm);
+
+  --input-bg: var(--color-surface);
+  --input-border: var(--color-border);
+  --input-focus-ring: var(--color-focus);
+  --input-radius: var(--radius-sm);
+
+  /* Semantic Surface, Border, Text & Brand Aliases (auto-reactive in Dark Mode) */
+  --surface-canvas: var(--color-bg);
+  --surface-card: var(--color-surface);
+  --surface-muted: var(--color-surface-subtle);
+  --surface-overlay: rgba(15, 23, 42, 0.48);
+  --border-default: var(--color-border);
+  --border-subtle: var(--color-border);
+  --text-primary: var(--color-text);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --color-brand: var(--color-primary);
+  --color-brand-fg: var(--color-primary-contrast);
+  --color-brand-hover: var(--color-primary-hover);
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0d111a;
+  --color-surface: var(--primitive-slate-900);
+  --color-surface-subtle: var(--primitive-slate-850);
+  --color-surface-elevated: #1e2638;
+  --color-border: var(--primitive-slate-800);
+  --color-border-strong: #394560;
+
+  --color-text: #e8ecf4;
+  --color-text-secondary: #c4ccdc;
+  --color-text-muted: var(--primitive-slate-400); /* >= 4.5:1 on #0d111a & #151b28 */
+
+  --color-primary: #f1f3f9;
+  --color-primary-hover: #dbe2f0;
+  --color-primary-contrast: #0d111a;
+
+  --color-accent: var(--primitive-indigo-400);
+  --color-accent-soft: #232b45;
+  --color-focus: var(--primitive-indigo-400);
+
+  --color-success: var(--primitive-emerald-400);
+  --color-success-soft: rgba(76, 201, 160, 0.16);
+  --color-warning: var(--primitive-amber-300);
+  --color-warning-soft: rgba(246, 173, 85, 0.16);
+  --color-danger: var(--primitive-red-300);
+  --color-danger-soft: rgba(229, 72, 77, 0.16);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme-pref="system"] {
+    --color-bg: #0d111a;
+    --color-surface: var(--primitive-slate-900);
+    --color-surface-subtle: var(--primitive-slate-850);
+    --color-surface-elevated: #1e2638;
+    --color-border: var(--primitive-slate-800);
+    --color-border-strong: #394560;
+    --color-text: #e8ecf4;
+    --color-text-secondary: #c4ccdc;
+    --color-text-muted: var(--primitive-slate-400);
+    --color-primary: #f1f3f9;
+    --color-primary-hover: #dbe2f0;
+    --color-primary-contrast: #0d111a;
+    --color-accent: var(--primitive-indigo-400);
+    --color-accent-soft: #232b45;
+    --color-focus: var(--primitive-indigo-400);
+  }
+}
+
+/* WCAG 2.2 AA 2.4.11 Focus Not Obscured: offset sticky topbar */
+html {
+  scroll-padding-top: calc(var(--topbar-height, 64px) + 14px);
+}
+
+/* Balanced Multi-Line Headings (ux-guidelines #110) */
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+
+/* Accessible Keyboard Focus Indicator (WCAG 2.2 AA >= 3:1, 2px) */
+:where(a, button, select, textarea, summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Screen Reader Only Utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip to Main Content Link */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 12px;
+  z-index: var(--z-skip, 110);
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary);
+  color: var(--color-primary-contrast);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-160%);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Tabular Numerals for Scores, KPIs, Counters & Timestamps */
+:where(
+  .tabular-nums,
+  .stat-number,
+  .tl-stat strong,
+  .admin-stat strong,
+  .um-stat strong,
+  .rep-kpi strong,
+  .tx-stat strong,
+  .al-stat strong,
+  .gr-stat strong,
+  .gr-avg,
+  .tx-time,
+  .al-when,
+  .tx-trend-count,
+  .tx-top-user-count
+) {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

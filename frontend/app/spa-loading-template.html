@@ -1,0 +1,15 @@
+<div style="position:fixed;inset:0;display:grid;place-items:center;background:#f6f7fb;font-family:Inter,system-ui,sans-serif;">
+  <div style="display:grid;justify-items:center;gap:12px;">
+    <span style="width:44px;height:44px;border-radius:50%;border:3px solid #e2e6f3;border-top-color:#5b63e6;animation:turnlyBootSpin 0.75s linear infinite;"></span>
+    <span style="font-size:12.5px;font-weight:600;color:#475569;">Loading Turnly...</span>
+  </div>
+</div>
+<style>
+@keyframes turnlyBootSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@media (prefers-color-scheme: dark) {
+  body { background: #0d111a; }
+}
+</style>

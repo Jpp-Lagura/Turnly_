@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: turnly
+    runtime: node
+    plan: free
+    rootDir: frontend
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.22.3
+      - key: NITRO_HOST
+        value: 0.0.0.0
+      - key: NUXT_PUBLIC_API_BASE
+        value: /api
+      - key: NUXT_API_PROXY_TARGET
+        sync: false

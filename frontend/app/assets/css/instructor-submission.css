@@ -1,0 +1,73 @@
+/* Submissions page — shared styles live in instructor-dashboard.css */
+.tl-flat { border-bottom: 0; margin-bottom: 14px; }
+.tl-flat button { padding-bottom: 6px; }
+
+.tl-queue { padding: 20px; margin-bottom: 14px; }
+.tl-queue-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.tl-queue-head h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.tl-sub { margin: 0; font-size: 10px; color: var(--tl-muted); }
+.tl-queue-tools { display: flex; align-items: center; gap: 8px; }
+.tl-submission-search { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border: 1px solid var(--tl-border); border-radius: 8px; color: var(--tl-muted); }
+.tl-submission-search input { width: 140px; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--tl-ink); font: inherit; font-size: 11px; }
+.tl-queue .tl-sort .tl-btn { height: 36px; padding: 0 14px; gap: 6px; }
+
+.tl-table-wrap { width: 100%; overflow-x: auto; }
+.tl-table { min-width: 640px; }
+.tl-q-head, .tl-q-row { display: grid; grid-template-columns: 2.4fr .7fr 1.1fr 1.1fr .8fr .9fr; gap: 8px; align-items: center; }
+.tl-q-head { background: var(--tl-soft-2); border-radius: 6px; padding: 8px 12px; margin-bottom: 8px; font-size: 9px; font-weight: 500; color: #4b5068; }
+.tl-q-row { border: 1px solid var(--tl-border); border-radius: 8px; padding: 12px; margin-bottom: 8px; font-size: 9.5px; }
+.tl-q-row.tl-selected { background: var(--tl-soft); border-color: var(--tl-ink); }
+.tl-q-name b { display: block; font-size: 10.5px; font-weight: 600; margin-bottom: 3px; }
+.tl-q-name small { font-size: 9px; color: var(--tl-muted); }
+.tl-queue .tl-foot { margin-top: 12px; }
+
+.tl-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 8px; scroll-margin-top: 80px; }
+.tl-detail { padding: 20px; }
+.tl-detail h3 { margin: 0 0 14px; font-size: 14px; font-weight: 600; }
+.tl-status-line { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 10px; color: var(--tl-muted); }
+.tl-file-line { margin: 0 0 12px; font-size: 10.5px; }
+.tl-quote { margin: 0 0 12px; font-size: 10.5px; color: #4b5068; }
+.tl-hint { margin: 10px 0 18px; font-size: 10px; color: var(--tl-muted); }
+.tl-actions { display: flex; gap: 10px; }
+.tl-actions .tl-btn { height: 40px; }
+.tl-modal .tl-sub { margin-bottom: 12px; }
+.tl-modal .tl-textarea { margin-bottom: 0; }
+
+@media (max-width: 900px) {
+  .tl-queue-head { flex-direction: column; align-items: stretch; }
+  .tl-queue-tools { width: 100%; justify-content: space-between; }
+  .tl-submission-search { flex: 1; min-width: 0; }
+  .tl-submission-search input { width: 100%; }
+  .tl-bottom { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 680px) {
+  .tl-dashboard { padding: 16px 14px 20px; }
+  .tl-hero { flex-direction: column; gap: 12px; }
+  .tl-hero .tl-btn { width: 100%; }
+  .tl-banner { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .tl-tabs { gap: 14px; flex-wrap: wrap; }
+  .tl-queue { padding: 14px; }
+  .tl-queue-tools { flex-wrap: wrap; }
+  .tl-submission-search { min-width: 160px; }
+  .tl-queue .tl-table-wrap { overflow: visible; }
+  .tl-queue .tl-table { width: 100%; min-width: 0; }
+  .tl-q-head { display: none; }
+  .tl-q-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px 10px;
+    padding: 12px;
+  }
+  .tl-q-row > :nth-child(1) { grid-column: 1 / 3; grid-row: 1; min-width: 0; }
+  .tl-q-row > :nth-child(4) { grid-column: 3; grid-row: 1; justify-self: end; }
+  .tl-q-row > :nth-child(2) { grid-column: 1; grid-row: 2; }
+  .tl-q-row > :nth-child(3) { grid-column: 2; grid-row: 2; min-width: 0; }
+  .tl-q-row > :nth-child(5) { grid-column: 3; grid-row: 2; justify-self: end; font-weight: 600; color: var(--tl-ink); }
+  .tl-q-row > :nth-child(6) { grid-column: 1 / -1; grid-row: 3; margin-top: 2px; }
+  .tl-q-row > :nth-child(6) .tl-btn { width: 100%; height: 36px; }
+  .tl-detail { padding: 16px; }
+  .tl-actions { flex-direction: column; }
+  .tl-actions .tl-btn { width: 100%; }
+  .tl-modal-foot { flex-wrap: wrap; }
+  .tl-modal-foot .tl-btn { flex: 1; }
+}

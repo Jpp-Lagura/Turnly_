@@ -1,0 +1,4490 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "John Paul Lagura",
+      "email": "student@turnly.com",
+      "password": "student123",
+      "role": "student",
+      "studentId": "261-01234",
+      "department": null,
+      "status": "Active"
+    },
+    {
+      "id": "2",
+      "name": "Mr. Lagura",
+      "email": "instructor@turnly.com",
+      "password": "instructor123",
+      "role": "instructor",
+      "studentId": null,
+      "department": "Information Technology",
+      "status": "Active"
+    },
+    {
+      "id": "3",
+      "name": "Alex Morgan",
+      "email": "student2@turnly.com",
+      "password": "student123",
+      "role": "student",
+      "studentId": "261-04567",
+      "department": null,
+      "status": "Active"
+    },
+    {
+      "id": "4",
+      "name": "John Paul Lagura",
+      "email": "admin@gmail.com",
+      "password": "admin123",
+      "role": "admin",
+      "studentId": null,
+      "department": null,
+      "status": "Active"
+    },
+    {
+      "id": "CINqRpK8HS4",
+      "name": "Jp Lagura",
+      "email": "jp@gmail.com",
+      "role": "student",
+      "status": "Active",
+      "studentId": "241-01497",
+      "department": null,
+      "password": "student123"
+    }
+  ],
+  "faculty": [
+    {
+      "id": "1",
+      "title": "Prof.",
+      "name": "Sofia Rivera",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "2",
+      "title": "Dr.",
+      "name": "Elena Brooks",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "3",
+      "title": "Dr.",
+      "name": "Amir Patel",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "4",
+      "title": "Prof.",
+      "name": "Daniel Park",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "5",
+      "title": "Dr.",
+      "name": "Naomi Ellis",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "6",
+      "title": "Prof.",
+      "name": "Olivia Grant",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "7",
+      "title": "Mr.",
+      "name": "Lagura",
+      "department": "Information Technology",
+      "email": "instructor@turnly.com",
+      "userId": 2,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "8",
+      "title": "Ms.",
+      "name": "Rivera",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": 1
+    },
+    {
+      "id": "9",
+      "title": "Prof.",
+      "name": "Elena Marsh",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "10",
+      "title": "Mr.",
+      "name": "Anderson",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "11",
+      "title": "Dr.",
+      "name": "Ravi Menon",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "12",
+      "title": "Dr.",
+      "name": "Lena Fischer",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "13",
+      "title": "Dr.",
+      "name": "Patel",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": 3
+    },
+    {
+      "id": "14",
+      "title": "Mr.",
+      "name": "Lee",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "15",
+      "title": "Prof.",
+      "name": "Jonas Ekberg",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    },
+    {
+      "id": "16",
+      "title": "Ms.",
+      "name": "Brooks",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": 2
+    },
+    {
+      "id": "17",
+      "title": "Dr.",
+      "name": "Priya Nair",
+      "department": null,
+      "email": null,
+      "userId": null,
+      "possibleDuplicateOf": null
+    }
+  ],
+  "students": [
+    {
+      "id": "stu-001",
+      "userId": 1,
+      "name": "John Paul Lagura"
+    },
+    {
+      "id": "stu-002",
+      "userId": 3,
+      "name": "Alex Morgan"
+    },
+    {
+      "id": "l8RYiPeYIP8",
+      "userId": "CINqRpK8HS4",
+      "name": "Jp Lagura"
+    }
+  ],
+  "enrollments": [
+    {
+      "studentId": "stu-001",
+      "courseId": 1,
+      "id": "iEEgIO_Fjco"
+    },
+    {
+      "studentId": "stu-001",
+      "courseId": 2,
+      "id": "g7ugz2UmIa8"
+    },
+    {
+      "studentId": "stu-001",
+      "courseId": 3,
+      "id": "M4mP3KBBILM"
+    },
+    {
+      "studentId": "stu-001",
+      "courseId": 4,
+      "id": "Bk-0SFguTjY"
+    },
+    {
+      "studentId": "stu-001",
+      "courseId": 5,
+      "id": "fcB0jaxbtGs"
+    },
+    {
+      "studentId": "stu-001",
+      "courseId": 6,
+      "id": "IzyoOUl4scI"
+    },
+    {
+      "studentId": "stu-002",
+      "courseId": 1,
+      "id": "enr-stu2-c1"
+    },
+    {
+      "studentId": "stu-002",
+      "courseId": 2,
+      "id": "enr-stu2-c2"
+    },
+    {
+      "id": "VCOWXNItpac",
+      "studentId": "stu-CINqRpK8HS4",
+      "courseId": 2
+    },
+    {
+      "id": "3ki8CwQr4HM",
+      "studentId": "l8RYiPeYIP8",
+      "courseId": 2
+    },
+    {
+      "id": "F2FkIegomKs",
+      "studentId": "stu-001",
+      "courseId": "zNENkSSAfIc"
+    },
+    {
+      "id": "jeBsAhpZoUE",
+      "studentId": "l8RYiPeYIP8",
+      "courseId": "zNENkSSAfIc"
+    },
+    {
+      "id": "R7hA2MXCHPc",
+      "studentId": "stu-002",
+      "courseId": "zNENkSSAfIc"
+    }
+  ],
+  "courses": [
+    {
+      "id": "1",
+      "code": "DESIGN 210",
+      "name": "Interaction Design",
+      "facultyId": null,
+      "icon": "layout",
+      "theme": "design",
+      "progress": 45,
+      "semester": "Fall 2026",
+      "section": "A",
+      "enrollmentCode": "DESIGN210-F26-A",
+      "archived": false,
+      "description": "An introduction to human-centered interaction design covering information architecture, wireframing, usability heuristics, and iterative interface evaluation.",
+      "credits": 3,
+      "schedule": "Tue / Thu · 10:00 AM – 11:30 AM",
+      "outcomes": [
+        "Apply usability heuristics and design principles to evaluate existing interfaces.",
+        "Produce low-fidelity and high-fidelity wireframes with clear hierarchy and navigation.",
+        "Communicate interaction flows and design rationale through iterative critiques."
+      ]
+    },
+    {
+      "id": "2",
+      "code": "CS 201",
+      "name": "Database Systems",
+      "facultyId": null,
+      "icon": "database",
+      "theme": "cs",
+      "progress": 58,
+      "semester": "Fall 2026",
+      "section": "A",
+      "enrollmentCode": "CS201-F26-A",
+      "archived": false,
+      "description": "Comprehensive study of relational database design and implementation, focusing on entity-relationship modeling, normalization, SQL querying, and query optimization.",
+      "credits": 3,
+      "schedule": "Mon / Wed · 1:00 PM – 2:30 PM",
+      "outcomes": [
+        "Model real-world domains into normalized relational schemas (1NF–BCNF).",
+        "Write accurate and efficient SQL queries with joins, aggregations, and subqueries.",
+        "Analyze execution plans and select indexing strategies with clear trade-off rationale."
+      ]
+    },
+    {
+      "id": "3",
+      "code": "STAT 202",
+      "name": "Applied Statistics",
+      "facultyId": null,
+      "icon": "chart",
+      "theme": "stat",
+      "progress": 42,
+      "semester": "Fall 2026",
+      "section": "A",
+      "enrollmentCode": "STAT202-F26-A",
+      "archived": false,
+      "description": "Applied probability, sampling distributions, hypothesis testing, and multiple linear regression with emphasis on interpreting diagnostics on real datasets.",
+      "credits": 3,
+      "schedule": "Tue / Thu · 2:00 PM – 3:30 PM",
+      "outcomes": [
+        "Select and compute appropriate probability and sampling estimators.",
+        "Clean, summarize, and visualize empirical datasets accurately.",
+        "Fit and interpret multiple regression models including residual diagnostics."
+      ]
+    },
+    {
+      "id": "4",
+      "code": "RES 110",
+      "name": "Research Methods",
+      "facultyId": null,
+      "icon": "search",
+      "theme": "res",
+      "progress": 50,
+      "semester": "Fall 2026",
+      "section": "A",
+      "enrollmentCode": "RES110-F26-A",
+      "archived": false,
+      "description": "Foundations of academic inquiry, literature synthesis, research proposal formulation, and qualitative and quantitative study design.",
+      "credits": 3,
+      "schedule": "Mon / Wed · 9:00 AM – 10:30 AM",
+      "outcomes": [
+        "Formulate clear, testable research questions and methodology plans.",
+        "Synthesize and compare peer-reviewed literature to identify research gaps.",
+        "Prepare structured, properly cited scholarly proposals and literature reviews."
+      ]
+    },
+    {
+      "id": "5",
+      "code": "IT 401",
+      "name": "Network Security",
+      "facultyId": null,
+      "icon": "shield",
+      "theme": "it",
+      "progress": 66,
+      "semester": "Fall 2026",
+      "section": "A",
+      "enrollmentCode": "IT401-F26-A",
+      "archived": false,
+      "description": "Practical network defense, security auditing, vulnerability assessment, and incident containment and recovery planning for enterprise environments.",
+      "credits": 3,
+      "schedule": "Wed / Fri · 3:00 PM – 4:30 PM",
+      "outcomes": [
+        "Perform systematic network audits to identify exposed hosts and misconfigurations.",
+        "Assess threats and prioritize vulnerabilities by operational risk and impact.",
+        "Design incident response playbooks with actionable containment and remediation steps."
+      ]
+    },
+    {
+      "id": "6",
+      "code": "ENG 105",
+      "name": "Academic Writing",
+      "facultyId": null,
+      "icon": "pen",
+      "theme": "eng",
+      "progress": 100,
+      "semester": "Fall 2026",
+      "section": "A",
+      "enrollmentCode": "ENG105-F26-A",
+      "archived": false,
+      "description": "Advanced academic argumentation, evidence-based critical writing, rhetorical organization, and scholarly revision techniques.",
+      "credits": 3,
+      "schedule": "Fri · 10:00 AM – 1:00 PM",
+      "outcomes": [
+        "Construct coherent, thesis-driven critical responses to complex readings.",
+        "Support analytical claims using well-integrated textual evidence.",
+        "Revise prose for clarity, academic tone, structure, and citation accuracy."
+      ]
+    },
+    {
+      "id": "zNENkSSAfIc",
+      "code": "ITE18",
+      "name": "Emerging Application and Web Technologies",
+      "facultyId": 7,
+      "icon": "book",
+      "theme": "cs",
+      "progress": 0,
+      "semester": "Fall 2026",
+      "section": "A",
+      "enrollmentCode": "ITE18-F26-A",
+      "archived": false,
+      "description": "This Course help you learn about web development",
+      "credits": 3,
+      "schedule": "Mon/Tue 10:00 AM",
+      "outcomes": []
+    }
+  ],
+  "assignments": [
+    {
+      "id": "1",
+      "courseId": 4,
+      "title": "Group project proposal",
+      "description": "Draft a one-page proposal outlining your group's research question, method and timeline.",
+      "dueDate": "2026-11-30T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-1-1",
+          "courseOutcome": "CO1: Core Concepts",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements thoroughly.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-1-2",
+          "courseOutcome": "CO2: Practical Application",
+          "criterion": "Technical Execution",
+          "description": "Applies course methods accurately.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-1-3",
+          "courseOutcome": "CO3: Communication",
+          "criterion": "Clarity & Structure",
+          "description": "Well-organized presentation and explanation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "courseId": 1,
+      "title": "Wireframe exploration",
+      "description": "Explore how layout and hierarchy shape a student's course-planning experience. Turn your ideas into low-fidelity wireframes.",
+      "dueDate": "2026-12-05T23:59:00",
+      "maxPoints": 100,
+      "instructions": [
+        "Create three different layout concepts.",
+        "Annotate navigation and key decisions.",
+        "Include a short rationale (250–400 words).",
+        "Export your wireframes and rationale as one PDF."
+      ],
+      "attachments": [
+        {
+          "name": "Wireframe-brief.pdf",
+          "size": "240 KB",
+          "url": "/files/Wireframe-brief.pdf"
+        },
+        {
+          "name": "Evaluation-rubric.pdf",
+          "size": "128 KB",
+          "url": "/files/Evaluation-rubric.pdf"
+        }
+      ],
+      "rubric": [
+        {
+          "id": "crit-2-1",
+          "courseOutcome": "CO1: Core Concepts",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements thoroughly.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-2-2",
+          "courseOutcome": "CO2: Practical Application",
+          "criterion": "Technical Execution",
+          "description": "Applies course methods accurately.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-2-3",
+          "courseOutcome": "CO3: Communication",
+          "criterion": "Clarity & Structure",
+          "description": "Well-organized presentation and explanation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "courseId": 2,
+      "title": "Database design report",
+      "description": "Document the ER model and normalization decisions for the course project database.",
+      "dueDate": "2026-11-13T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-1796218944350-1",
+          "courseOutcome": "CO1: Core Concepts & Modeling",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements and demonstrates conceptual understanding.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-1796218944350-2",
+          "courseOutcome": "CO2: Technical Implementation",
+          "criterion": "Methodology & Execution",
+          "description": "Applies appropriate techniques, structure, and problem-solving steps.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-1796218944350-3",
+          "courseOutcome": "CO3: Analysis & Documentation",
+          "criterion": "Clarity & Rationale",
+          "description": "Presents clear reasoning, organization, and supporting documentation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "courseId": 3,
+      "title": "Problem set 3",
+      "description": "Complete the probability and sampling exercises from chapters 5 and 6.",
+      "dueDate": "2026-11-11T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-4-1",
+          "courseOutcome": "CO1: Core Concepts",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements thoroughly.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-4-2",
+          "courseOutcome": "CO2: Practical Application",
+          "criterion": "Technical Execution",
+          "description": "Applies course methods accurately.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-4-3",
+          "courseOutcome": "CO3: Communication",
+          "criterion": "Clarity & Structure",
+          "description": "Well-organized presentation and explanation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "courseId": 1,
+      "title": "Interface critique",
+      "description": "Critique an existing interface using the heuristics covered in class, then revise based on feedback.",
+      "dueDate": "2026-11-10T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-5-1",
+          "courseOutcome": "CO1: Core Concepts",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements thoroughly.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-5-2",
+          "courseOutcome": "CO2: Practical Application",
+          "criterion": "Technical Execution",
+          "description": "Applies course methods accurately.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-5-3",
+          "courseOutcome": "CO3: Communication",
+          "criterion": "Clarity & Structure",
+          "description": "Well-organized presentation and explanation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "courseId": 3,
+      "title": "Data exercise 2",
+      "description": "Clean and summarize the provided dataset and report your key findings.",
+      "dueDate": "2026-11-09T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-6-1",
+          "courseOutcome": "CO1: Core Concepts",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements thoroughly.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-6-2",
+          "courseOutcome": "CO2: Practical Application",
+          "criterion": "Technical Execution",
+          "description": "Applies course methods accurately.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-6-3",
+          "courseOutcome": "CO3: Communication",
+          "criterion": "Clarity & Structure",
+          "description": "Well-organized presentation and explanation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "courseId": 2,
+      "title": "SQL practice",
+      "description": "Write queries covering joins, aggregation and subqueries.",
+      "dueDate": "2026-11-08T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-1796218964929-1",
+          "courseOutcome": "CO1: Core Concepts & Modeling",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements and demonstrates conceptual understanding.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-1796218964929-2",
+          "courseOutcome": "CO2: Technical Implementation",
+          "criterion": "Methodology & Execution",
+          "description": "Applies appropriate techniques, structure, and problem-solving steps.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-1796218964929-3",
+          "courseOutcome": "CO3: Analysis & Documentation",
+          "criterion": "Clarity & Rationale",
+          "description": "Presents clear reasoning, organization, and supporting documentation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "courseId": 4,
+      "title": "Literature review",
+      "description": "Summarize and compare five peer-reviewed sources on your chosen topic.",
+      "dueDate": "2026-11-06T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-8-1",
+          "courseOutcome": "CO1: Information Literacy",
+          "criterion": "Source quality",
+          "description": "Selects credible peer-reviewed academic sources.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-8-2",
+          "courseOutcome": "CO2: Critical Synthesis",
+          "criterion": "Synthesis",
+          "description": "Compares themes, agreements, and research gaps.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-8-3",
+          "courseOutcome": "CO3: Academic Attribution",
+          "criterion": "Citations",
+          "description": "Consistent and accurate scholarly referencing.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "courseId": 5,
+      "title": "Network audit",
+      "description": "Audit the lab network and report vulnerabilities with recommended fixes.",
+      "dueDate": "2026-11-05T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-9-1",
+          "courseOutcome": "CO1: Security Auditing",
+          "criterion": "Coverage",
+          "description": "Audits all specified hosts, services, and controls.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-9-2",
+          "courseOutcome": "CO2: Threat Assessment",
+          "criterion": "Risk analysis",
+          "description": "Prioritizes vulnerabilities by severity and impact.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-9-3",
+          "courseOutcome": "CO3: Mitigation Planning",
+          "criterion": "Remediation plan",
+          "description": "Provides actionable fixes and hardening steps.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "courseId": 6,
+      "title": "Critical response",
+      "description": "Write a critical response to the assigned reading.",
+      "dueDate": "2026-11-02T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-10-1",
+          "courseOutcome": "CO1: Critical Reasoning",
+          "criterion": "Argument",
+          "description": "Presents a clear, well-defended thesis.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-10-2",
+          "courseOutcome": "CO2: Textual Evidence",
+          "criterion": "Evidence",
+          "description": "Supports claims with relevant textual citations.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-10-3",
+          "courseOutcome": "CO3: Academic Writing",
+          "criterion": "Writing",
+          "description": "Coherent organization, tone, and mechanics.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "courseId": 2,
+      "title": "Query optimization lab",
+      "description": "Profile slow SQL queries with EXPLAIN ANALYZE and propose indexing strategies.",
+      "dueDate": "2026-12-08T23:59:00",
+      "maxPoints": 100,
+      "instructions": [
+        "Benchmark all three baseline queries before adding indexes.",
+        "Document index choices and explain trade-offs on writes."
+      ],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-1796218961757-1",
+          "courseOutcome": "CO1: Core Concepts & Modeling",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements and demonstrates conceptual understanding.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-1796218961757-2",
+          "courseOutcome": "CO2: Technical Implementation",
+          "criterion": "Methodology & Execution",
+          "description": "Applies appropriate techniques, structure, and problem-solving steps.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-1796218961757-3",
+          "courseOutcome": "CO3: Analysis & Documentation",
+          "criterion": "Clarity & Rationale",
+          "description": "Presents clear reasoning, organization, and supporting documentation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "courseId": 3,
+      "title": "Final regression brief",
+      "description": "Fit a multiple linear regression model and interpret residual diagnostics.",
+      "dueDate": "2026-12-11T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-12-1",
+          "courseOutcome": "CO1: Core Concepts",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements thoroughly.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-12-2",
+          "courseOutcome": "CO2: Practical Application",
+          "criterion": "Technical Execution",
+          "description": "Applies course methods accurately.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-12-3",
+          "courseOutcome": "CO3: Communication",
+          "criterion": "Clarity & Structure",
+          "description": "Well-organized presentation and explanation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "courseId": 5,
+      "title": "Incident response playbook",
+      "description": "Draft a step-by-step containment and recovery playbook for a simulated breach.",
+      "dueDate": "2026-12-15T23:59:00",
+      "maxPoints": 100,
+      "instructions": [],
+      "attachments": [],
+      "rubric": [
+        {
+          "id": "crit-13-1",
+          "courseOutcome": "CO1: Core Concepts",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements thoroughly.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-13-2",
+          "courseOutcome": "CO2: Practical Application",
+          "criterion": "Technical Execution",
+          "description": "Applies course methods accurately.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-13-3",
+          "courseOutcome": "CO3: Communication",
+          "criterion": "Clarity & Structure",
+          "description": "Well-organized presentation and explanation.",
+          "maxScore": 30
+        }
+      ]
+    },
+    {
+      "id": "c5_AOgFYiKg",
+      "courseId": "zNENkSSAfIc",
+      "title": "Create A Portfolio Using NuxtJs",
+      "description": "",
+      "dueDate": "2026-12-20T23:59",
+      "maxPoints": 100,
+      "status": "published",
+      "rubric": [
+        {
+          "id": "crit-1796370171445-1",
+          "courseOutcome": "CO1: Core Concepts & Modeling",
+          "criterion": "Accuracy & Completeness",
+          "description": "Addresses core requirements and demonstrates conceptual understanding.",
+          "maxScore": 40
+        },
+        {
+          "id": "crit-1796370171445-2",
+          "courseOutcome": "CO2: Technical Implementation",
+          "criterion": "Methodology & Execution",
+          "description": "Applies appropriate techniques, structure, and problem-solving steps.",
+          "maxScore": 30
+        },
+        {
+          "id": "crit-1796370171445-3",
+          "courseOutcome": "CO3: Analysis & Documentation",
+          "criterion": "Clarity & Rationale",
+          "description": "Presents clear reasoning, organization, and supporting documentation.",
+          "maxScore": 30
+        }
+      ],
+      "instructions": [],
+      "attachments": []
+    }
+  ],
+  "submissions": [
+    {
+      "id": "1",
+      "studentId": "stu-001",
+      "assignmentId": 1,
+      "status": "submitted",
+      "submittedAt": "2026-12-02T10:49:18.776Z",
+      "fileName": "submission.pdf",
+      "fileSize": "840 KB",
+      "score": null,
+      "draftScore": null,
+      "pages": 3,
+      "note": null
+    },
+    {
+      "id": "2",
+      "studentId": "stu-001",
+      "assignmentId": 2,
+      "status": "due-soon",
+      "submittedAt": null,
+      "fileName": null,
+      "fileSize": null,
+      "score": null,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "3",
+      "studentId": "stu-001",
+      "assignmentId": 3,
+      "status": "submitted",
+      "submittedAt": "2026-10-12T14:30:00",
+      "fileName": "database-design-report.pdf",
+      "fileSize": "1.2 MB",
+      "score": null,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "4",
+      "studentId": "stu-001",
+      "assignmentId": 4,
+      "status": "submitted",
+      "submittedAt": "2026-12-02T10:49:14.109Z",
+      "fileName": "submission.pdf",
+      "fileSize": "520 KB",
+      "score": null,
+      "draftScore": null,
+      "pages": 4,
+      "note": null
+    },
+    {
+      "id": "5",
+      "studentId": "stu-001",
+      "assignmentId": 5,
+      "status": "needs-revision",
+      "submittedAt": "2026-10-09T16:10:00",
+      "fileName": "interface-critique.pdf",
+      "fileSize": "640 KB",
+      "score": null,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "6",
+      "studentId": "stu-001",
+      "assignmentId": 6,
+      "status": "late",
+      "submittedAt": "2026-10-10T08:15:00",
+      "fileName": "data-exercise-2.zip",
+      "fileSize": "3.8 MB",
+      "score": null,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "7",
+      "studentId": "stu-001",
+      "assignmentId": 7,
+      "status": "graded",
+      "submittedAt": "2026-10-07T15:00:00",
+      "fileName": "sql-practice.pdf",
+      "fileSize": "212 KB",
+      "score": 92,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "8",
+      "studentId": "stu-001",
+      "assignmentId": 8,
+      "status": "graded",
+      "submittedAt": "2026-10-05T12:20:00",
+      "fileName": "literature-review.pdf",
+      "fileSize": "980 KB",
+      "score": 88,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "9",
+      "studentId": "stu-001",
+      "assignmentId": 9,
+      "status": "graded",
+      "submittedAt": "2026-10-04T18:45:00",
+      "fileName": "network-audit.pdf",
+      "fileSize": "2.1 MB",
+      "score": 94,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "10",
+      "studentId": "stu-001",
+      "assignmentId": 10,
+      "status": "graded",
+      "submittedAt": "2026-10-01T13:00:00",
+      "fileName": "critical-response.docx",
+      "fileSize": "410 KB",
+      "score": 86,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "11",
+      "studentId": "stu-001",
+      "assignmentId": 11,
+      "status": "pending",
+      "submittedAt": null,
+      "fileName": null,
+      "fileSize": null,
+      "score": null,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "12",
+      "studentId": "stu-001",
+      "assignmentId": 12,
+      "status": "pending",
+      "submittedAt": null,
+      "fileName": null,
+      "fileSize": null,
+      "score": null,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "13",
+      "studentId": "stu-001",
+      "assignmentId": 13,
+      "status": "pending",
+      "submittedAt": null,
+      "fileName": null,
+      "fileSize": null,
+      "score": null,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "7M1AOjHNFiY",
+      "studentId": "l8RYiPeYIP8",
+      "assignmentId": "3",
+      "status": "submitted",
+      "submittedAt": "2026-12-02T13:29:19.205Z",
+      "fileName": "submission.pdf",
+      "fileSize": "1.0 MB",
+      "score": null,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "nIOx4ey7w5M",
+      "studentId": "l8RYiPeYIP8",
+      "assignmentId": "7",
+      "status": "submitted",
+      "submittedAt": "2026-12-02T13:29:26.127Z",
+      "fileName": "submission.pdf",
+      "fileSize": "1.0 MB",
+      "score": null,
+      "draftScore": null,
+      "pages": null,
+      "note": null
+    },
+    {
+      "id": "on_iqoKLRW0",
+      "studentId": "l8RYiPeYIP8",
+      "assignmentId": "11",
+      "status": "graded",
+      "submittedAt": "2026-12-02T13:29:28.297Z",
+      "fileName": "submission.pdf",
+      "fileSize": "1.0 MB",
+      "score": 90,
+      "draftScore": null,
+      "pages": null,
+      "note": null,
+      "draftRubricScores": null,
+      "draftFeedback": null
+    }
+  ],
+  "feedback": [
+    {
+      "id": "1",
+      "submissionId": 5,
+      "facultyId": 8,
+      "comment": "Good start. Please back each heuristic with a screenshot and revise.",
+      "createdAt": "2026-10-11T09:00:00",
+      "source": "assignments",
+      "revise": null
+    },
+    {
+      "id": "2",
+      "submissionId": 5,
+      "facultyId": 9,
+      "comment": "Good observations on hierarchy, but the critique stays descriptive. Tie each point back to a design principle and propose a concrete change.",
+      "createdAt": "2026-10-11T10:05:00",
+      "source": "submissions",
+      "revise": [
+        "Add a heuristic or principle to each of the five critique points",
+        "Include annotated screenshots for sections 2 and 4",
+        "Rewrite the conclusion with specific recommendations"
+      ]
+    },
+    {
+      "id": "3",
+      "submissionId": 7,
+      "facultyId": 10,
+      "comment": "Excellent work! Your queries are clean and well organized.",
+      "createdAt": "2026-10-09T10:00:00",
+      "source": "assignments",
+      "revise": null
+    },
+    {
+      "id": "4",
+      "submissionId": 7,
+      "facultyId": 11,
+      "comment": "Clean, readable queries. Watch out for implicit joins in question 6.",
+      "createdAt": "2026-10-10T09:30:00",
+      "source": "submissions",
+      "revise": null
+    },
+    {
+      "id": "5",
+      "submissionId": 7,
+      "facultyId": 2,
+      "comment": "Strong query structure. Review the join in question 4 for a more efficient solution.",
+      "createdAt": "2026-10-08",
+      "source": "gradebook",
+      "revise": null
+    },
+    {
+      "id": "6",
+      "submissionId": 8,
+      "facultyId": 13,
+      "comment": "Strong synthesis of sources. Tighten the conclusion.",
+      "createdAt": "2026-10-07T11:00:00",
+      "source": "assignments",
+      "revise": null
+    },
+    {
+      "id": "7",
+      "submissionId": 8,
+      "facultyId": 12,
+      "comment": "Strong synthesis of sources. The gap statement could be sharper.",
+      "createdAt": "2026-10-08T14:00:00",
+      "source": "submissions",
+      "revise": null
+    },
+    {
+      "id": "8",
+      "submissionId": 8,
+      "facultyId": 4,
+      "comment": "Thoughtful synthesis. Add more recent sources to strengthen your argument.",
+      "createdAt": "2026-10-06",
+      "source": "gradebook",
+      "revise": null
+    },
+    {
+      "id": "9",
+      "submissionId": 9,
+      "facultyId": 14,
+      "comment": "Thorough findings and practical recommendations.",
+      "createdAt": "2026-10-06T09:30:00",
+      "source": "assignments",
+      "revise": null
+    },
+    {
+      "id": "10",
+      "submissionId": 9,
+      "facultyId": 15,
+      "comment": "Thorough audit with well-prioritised risks. Excellent remediation table.",
+      "createdAt": "2026-10-07T16:45:00",
+      "source": "submissions",
+      "revise": null
+    },
+    {
+      "id": "11",
+      "submissionId": 10,
+      "facultyId": 16,
+      "comment": "Clear argument. Watch your paragraph transitions.",
+      "createdAt": "2026-10-03T10:00:00",
+      "source": "assignments",
+      "revise": null
+    },
+    {
+      "id": "12",
+      "submissionId": 10,
+      "facultyId": 17,
+      "comment": "Clear argument and confident voice. Vary your sentence structure in the middle section.",
+      "createdAt": "2026-10-04T11:20:00",
+      "source": "submissions",
+      "revise": null
+    }
+  ],
+  "rubricScores": [
+    {
+      "id": "1",
+      "submissionId": 7,
+      "criterion": "Correctness",
+      "score": 38,
+      "maxScore": 40,
+      "criterionId": "crit-7-1",
+      "courseOutcome": "CO1: Relational Querying"
+    },
+    {
+      "id": "2",
+      "submissionId": 7,
+      "criterion": "Query efficiency",
+      "score": 24,
+      "maxScore": 30,
+      "criterionId": "crit-7-2",
+      "courseOutcome": "CO2: Query Optimization"
+    },
+    {
+      "id": "3",
+      "submissionId": 7,
+      "criterion": "Style & readability",
+      "score": 30,
+      "maxScore": 30,
+      "criterionId": "crit-7-3",
+      "courseOutcome": "CO3: Code Quality"
+    },
+    {
+      "id": "4",
+      "submissionId": 8,
+      "criterion": "Source quality",
+      "score": 28,
+      "maxScore": 30,
+      "criterionId": "crit-8-1",
+      "courseOutcome": "CO1: Information Literacy"
+    },
+    {
+      "id": "5",
+      "submissionId": 8,
+      "criterion": "Synthesis",
+      "score": 32,
+      "maxScore": 40,
+      "criterionId": "crit-8-2",
+      "courseOutcome": "CO2: Critical Synthesis"
+    },
+    {
+      "id": "6",
+      "submissionId": 8,
+      "criterion": "Citations",
+      "score": 28,
+      "maxScore": 30,
+      "criterionId": "crit-8-3",
+      "courseOutcome": "CO3: Academic Attribution"
+    },
+    {
+      "id": "7",
+      "submissionId": 9,
+      "criterion": "Coverage",
+      "score": 38,
+      "maxScore": 40,
+      "criterionId": "crit-9-1",
+      "courseOutcome": "CO1: Security Auditing"
+    },
+    {
+      "id": "8",
+      "submissionId": 9,
+      "criterion": "Risk analysis",
+      "score": 30,
+      "maxScore": 30,
+      "criterionId": "crit-9-2",
+      "courseOutcome": "CO2: Threat Assessment"
+    },
+    {
+      "id": "9",
+      "submissionId": 9,
+      "criterion": "Remediation plan",
+      "score": 26,
+      "maxScore": 30,
+      "criterionId": "crit-9-3",
+      "courseOutcome": "CO3: Mitigation Planning"
+    },
+    {
+      "id": "10",
+      "submissionId": 10,
+      "criterion": "Argument",
+      "score": 34,
+      "maxScore": 40,
+      "criterionId": "crit-10-1",
+      "courseOutcome": "CO1: Critical Reasoning"
+    },
+    {
+      "id": "11",
+      "submissionId": 10,
+      "criterion": "Evidence",
+      "score": 28,
+      "maxScore": 30,
+      "criterionId": "crit-10-2",
+      "courseOutcome": "CO2: Textual Evidence"
+    },
+    {
+      "id": "12",
+      "submissionId": 10,
+      "criterion": "Writing",
+      "score": 26,
+      "maxScore": 30,
+      "criterionId": "crit-10-3",
+      "courseOutcome": "CO3: Academic Writing"
+    },
+    {
+      "submissionId": "on_iqoKLRW0",
+      "criterionId": "crit-1796218961757-1",
+      "courseOutcome": "CO1: Core Concepts & Modeling",
+      "criterion": "Accuracy & Completeness",
+      "score": 40,
+      "maxScore": 40,
+      "id": "Rgdw4Zh7vPg"
+    },
+    {
+      "submissionId": "on_iqoKLRW0",
+      "criterionId": "crit-1796218961757-2",
+      "courseOutcome": "CO2: Technical Implementation",
+      "criterion": "Methodology & Execution",
+      "score": 20,
+      "maxScore": 30,
+      "id": "t_LmmQOkLNg"
+    },
+    {
+      "submissionId": "on_iqoKLRW0",
+      "criterionId": "crit-1796218961757-3",
+      "courseOutcome": "CO3: Analysis & Documentation",
+      "criterion": "Clarity & Rationale",
+      "score": 30,
+      "maxScore": 30,
+      "id": "nQ4BOErOqzc"
+    }
+  ],
+  "settings": [
+    {
+      "userId": 1,
+      "profile": {
+        "firstName": "John Paul",
+        "lastName": "Lagura",
+        "displayName": "John Paul Lagura",
+        "avatar": null
+      },
+      "workspace": {
+        "semester": "Fall 2026"
+      },
+      "appearance": {
+        "theme": "light",
+        "timezone": "America/New_York",
+        "dateFormat": "mdy-short",
+        "timeFormat": "12h"
+      },
+      "notifications": {
+        "assignmentReminders": true,
+        "gradePosted": true,
+        "instructorFeedback": true,
+        "courseAnnouncements": true,
+        "remindBefore": "1-day",
+        "delivery": "in-app"
+      },
+      "account": {
+        "role": "Student",
+        "passwordChangedAt": null,
+        "twoFactorEnabled": false
+      },
+      "id": "bddHh3i2DVA"
+    },
+    {
+      "userId": "4",
+      "profile": {
+        "firstName": "John",
+        "lastName": "Lagura",
+        "displayName": "John Paul Lagura",
+        "email": "admin@gmail.com",
+        "avatar": null
+      },
+      "workspace": {
+        "semester": "Fall 2026"
+      },
+      "appearance": {
+        "theme": "light",
+        "timezone": "America/New_York",
+        "dateFormat": "mdy-short",
+        "timeFormat": "12h"
+      },
+      "notifications": {
+        "assignmentReminders": true,
+        "gradePosted": true,
+        "instructorFeedback": true,
+        "courseAnnouncements": true,
+        "remindBefore": "1-day",
+        "delivery": "in-app"
+      },
+      "account": {
+        "role": "Admin",
+        "passwordChangedAt": null,
+        "twoFactorEnabled": false
+      },
+      "id": "cAQDpMNHCdg",
+      "savedAt": "2026-12-02T14:29:02.302Z"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "sess-001",
+      "userId": 1,
+      "device": "Current device",
+      "location": "Current session",
+      "current": true,
+      "lastActive": "2026-11-13T03:00:00Z"
+    },
+    {
+      "id": "sess-002",
+      "userId": 1,
+      "device": "Previous session",
+      "location": "Unknown location",
+      "current": false,
+      "lastActive": "2026-11-12T14:18:00Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "YsHA16Qn354",
+      "time": "2026-12-03T09:30:43.825Z",
+      "type": "Sign-in",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Signed in to instructor workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:30:42.325Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated instructor@turnly.com with role instructor",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-03T09:30:43.825Z",
+          "title": "Session issued",
+          "detail": "Redirected Mr. Lagura to /instructor/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "Dw_SQV0HG9c",
+      "time": "2026-12-03T09:35:31.404Z",
+      "type": "Sign-out",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Signed out of instructor session",
+      "activityCount": 1,
+      "status": "Success",
+      "course": null,
+      "route": "/instructor/submissions",
+      "location": "Instructor · Submissions",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:35:31.404Z",
+          "title": "Sign-out",
+          "detail": "Signed out of instructor session",
+          "actor": "Mr. Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "INfbU02AcZ8",
+      "time": "2026-12-03T09:36:10.418Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Student",
+      "actorEmail": "student@turnly.com",
+      "userId": "1",
+      "description": "Signed in to student workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:36:08.918Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated student@turnly.com with role student",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-03T09:36:10.418Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /student/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "fk5ef-GNfOM",
+      "time": "2026-12-03T09:44:24.593Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed in to admin workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:44:23.092Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated admin@gmail.com with role admin",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-03T09:44:24.592Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /admin/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "WvOcEqr9RHk",
+      "time": "2026-12-03T09:48:54.119Z",
+      "type": "Sign-out",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed out of admin session",
+      "activityCount": 1,
+      "status": "Success",
+      "course": null,
+      "route": "/admin/transactions",
+      "location": "Admin · Activity Logs",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:48:54.119Z",
+          "title": "Sign-out",
+          "detail": "Signed out of admin session",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "56rS2t6FfXI",
+      "time": "2026-12-03T09:49:14.132Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed in to admin workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:49:12.632Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated admin@gmail.com with role admin",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-03T09:49:14.132Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /admin/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "uM7rNrmIjR4",
+      "time": "2026-12-03T09:49:26.887Z",
+      "type": "Sign-out",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed out of admin session",
+      "activityCount": 1,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:49:26.887Z",
+          "title": "Sign-out",
+          "detail": "Signed out of admin session",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "FmPzlipKjNc",
+      "time": "2026-12-03T09:49:47.906Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Student",
+      "actorEmail": "student@turnly.com",
+      "userId": "1",
+      "description": "Signed in to student workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:49:46.406Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated student@turnly.com with role student",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-03T09:49:47.906Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /student/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "_RTogchtlRQ",
+      "time": "2026-12-03T09:51:26.638Z",
+      "type": "Sign-out",
+      "actor": "John Paul Lagura",
+      "actorRole": "Student",
+      "actorEmail": "student@turnly.com",
+      "userId": "1",
+      "description": "Signed out of student session",
+      "activityCount": 1,
+      "status": "Success",
+      "course": null,
+      "route": "/student/settings",
+      "location": "Student · Settings",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:51:26.638Z",
+          "title": "Sign-out",
+          "detail": "Signed out of student session",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "feXuvDujPSw",
+      "time": "2026-12-03T09:53:36.767Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed in to admin workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T09:53:35.266Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated admin@gmail.com with role admin",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-03T09:53:36.766Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /admin/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "GHTCOvsEHoM",
+      "time": "2026-12-03T10:26:59.459Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed in to admin workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T10:26:57.958Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated admin@gmail.com with role admin",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-03T10:26:59.458Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /admin/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "Uc1LFou29HM",
+      "time": "2026-12-03T10:28:50.182Z",
+      "type": "Sign-out",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed out of admin session",
+      "activityCount": 1,
+      "status": "Success",
+      "course": null,
+      "route": "/admin/dashboard",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-03T10:28:50.182Z",
+          "title": "Sign-out",
+          "detail": "Signed out of admin session",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "G-pzEsKUORI",
+      "time": "2026-12-04T06:15:18.624Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed in to admin workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T06:15:17.124Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated admin@gmail.com with role admin",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-04T06:15:18.624Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /admin/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "Xc8LTUiJ5XU",
+      "time": "2026-12-04T06:57:56.846Z",
+      "type": "Course assignment",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Assigned DESIGN 210 · Interaction Design (Section A) to Dr. Amir Patel",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "DESIGN 210 · Interaction Design",
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T06:57:56.846Z",
+          "title": "Course assignment",
+          "detail": "Assigned DESIGN 210 · Interaction Design (Section A) to Dr. Amir Patel",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "tsRGiChHm_k",
+      "time": "2026-12-04T06:58:35.998Z",
+      "type": "Course assignment",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Assigned IT 401 · Network Security (Section A) to Dr. Amir Patel",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "IT 401 · Network Security",
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T06:58:35.998Z",
+          "title": "Course assignment",
+          "detail": "Assigned IT 401 · Network Security (Section A) to Dr. Amir Patel",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "6yY-LleTybE",
+      "time": "2026-12-04T07:35:52.169Z",
+      "type": "Course assignment",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Unassigned instructor from DESIGN 210 · Interaction Design",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "DESIGN 210 · Interaction Design",
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:35:52.169Z",
+          "title": "Course assignment",
+          "detail": "Unassigned instructor from DESIGN 210 · Interaction Design",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "d14-sx7wlD4",
+      "time": "2026-12-04T07:35:57.257Z",
+      "type": "Course assignment",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Unassigned instructor from CS 201 · Database Systems",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "CS 201 · Database Systems",
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:35:57.257Z",
+          "title": "Course assignment",
+          "detail": "Unassigned instructor from CS 201 · Database Systems",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "psj0h56FzjM",
+      "time": "2026-12-04T07:36:03.549Z",
+      "type": "Course assignment",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Unassigned instructor from STAT 202 · Applied Statistics",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "STAT 202 · Applied Statistics",
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:36:03.549Z",
+          "title": "Course assignment",
+          "detail": "Unassigned instructor from STAT 202 · Applied Statistics",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "26o2jHqmAWY",
+      "time": "2026-12-04T07:36:08.997Z",
+      "type": "Course assignment",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Unassigned instructor from RES 110 · Research Methods",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "RES 110 · Research Methods",
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:36:08.997Z",
+          "title": "Course assignment",
+          "detail": "Unassigned instructor from RES 110 · Research Methods",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "fNrKi_9jfIo",
+      "time": "2026-12-04T07:36:19.372Z",
+      "type": "Course assignment",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Unassigned instructor from IT 401 · Network Security",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "IT 401 · Network Security",
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:36:19.372Z",
+          "title": "Course assignment",
+          "detail": "Unassigned instructor from IT 401 · Network Security",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "vFp6cXEvrR0",
+      "time": "2026-12-04T07:36:24.315Z",
+      "type": "Course assignment",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Unassigned instructor from ENG 105 · Academic Writing",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "ENG 105 · Academic Writing",
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:36:24.315Z",
+          "title": "Course assignment",
+          "detail": "Unassigned instructor from ENG 105 · Academic Writing",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "QfAk13AZrT8",
+      "time": "2026-12-04T07:36:36.750Z",
+      "type": "Sign-out",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed out of admin session",
+      "activityCount": 1,
+      "status": "Success",
+      "course": null,
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:36:36.750Z",
+          "title": "Sign-out",
+          "detail": "Signed out of admin session",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "QCPjFLCfQQo",
+      "time": "2026-12-04T07:36:42.704Z",
+      "type": "Failed sign-in",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Failed sign-in attempt with invalid credentials",
+      "activityCount": 2,
+      "status": "Failed",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:36:40.704Z",
+          "title": "Login attempted",
+          "detail": "Submitted instructor@turnly.com for authentication",
+          "actor": "Mr. Lagura",
+          "status": "Pending"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-04T07:36:42.704Z",
+          "title": "Authentication rejected",
+          "detail": "Username/email or password did not match any workspace account",
+          "actor": "Auth Service",
+          "status": "Failed"
+        }
+      ]
+    },
+    {
+      "id": "FjikCbT8bnM",
+      "time": "2026-12-04T07:36:46.479Z",
+      "type": "Sign-in",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Signed in to instructor workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:36:44.979Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated instructor@turnly.com with role instructor",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-04T07:36:46.479Z",
+          "title": "Session issued",
+          "detail": "Redirected Mr. Lagura to /instructor/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "LZiLFdq1wK0",
+      "time": "2026-12-04T07:39:41.695Z",
+      "type": "Sign-out",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Signed out of instructor session",
+      "activityCount": 1,
+      "status": "Success",
+      "course": null,
+      "route": "/instructor/assignments",
+      "location": "Instructor · Assignments",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:39:41.695Z",
+          "title": "Sign-out",
+          "detail": "Signed out of instructor session",
+          "actor": "Mr. Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "GPPdwahOvp4",
+      "time": "2026-12-04T07:39:51.684Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed in to admin workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:39:50.184Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated admin@gmail.com with role admin",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-04T07:39:51.684Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /admin/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "9FOfPB--DW8",
+      "time": "2026-12-04T07:41:33.659Z",
+      "type": "Course management",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Created course ITE18 · Emerging Application and Web Technologies and assigned to Mr. Lagura",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "ITE18 · Emerging Application and Web Technologies",
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:41:33.659Z",
+          "title": "Course management",
+          "detail": "Created course ITE18 · Emerging Application and Web Technologies and assigned to Mr. Lagura",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "Y2plA-qkxRA",
+      "time": "2026-12-04T07:41:45.788Z",
+      "type": "Sign-out",
+      "actor": "John Paul Lagura",
+      "actorRole": "Admin",
+      "actorEmail": "admin@gmail.com",
+      "userId": "4",
+      "description": "Signed out of admin session",
+      "activityCount": 1,
+      "status": "Success",
+      "course": null,
+      "route": "/admin/courses",
+      "location": "Admin Workspace",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:41:45.788Z",
+          "title": "Sign-out",
+          "detail": "Signed out of admin session",
+          "actor": "John Paul Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "1K8oDkwenBI",
+      "time": "2026-12-04T07:41:51.795Z",
+      "type": "Failed sign-in",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Failed sign-in attempt with invalid credentials",
+      "activityCount": 2,
+      "status": "Failed",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:41:49.795Z",
+          "title": "Login attempted",
+          "detail": "Submitted instructor@turnly.com for authentication",
+          "actor": "Mr. Lagura",
+          "status": "Pending"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-04T07:41:51.795Z",
+          "title": "Authentication rejected",
+          "detail": "Username/email or password did not match any workspace account",
+          "actor": "Auth Service",
+          "status": "Failed"
+        }
+      ]
+    },
+    {
+      "id": "qWmRfvHQlqA",
+      "time": "2026-12-04T07:41:57.726Z",
+      "type": "Sign-in",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Signed in to instructor workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:41:56.226Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated instructor@turnly.com with role instructor",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-04T07:41:57.726Z",
+          "title": "Session issued",
+          "detail": "Redirected Mr. Lagura to /instructor/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "TLwcgBltTp4",
+      "time": "2026-12-04T07:42:26.240Z",
+      "type": "Enrollment",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Added John Paul Lagura to ITE18 roster",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "ITE18 · Emerging Application and Web Technologies",
+      "route": "/instructor/mycourses",
+      "location": "Instructor · My Courses",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:42:26.240Z",
+          "title": "Enrollment",
+          "detail": "Added John Paul Lagura to ITE18 roster",
+          "actor": "Mr. Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "P7GAueEENWI",
+      "time": "2026-12-04T07:42:29.347Z",
+      "type": "Enrollment",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Added Jp Lagura to ITE18 roster",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "ITE18 · Emerging Application and Web Technologies",
+      "route": "/instructor/mycourses",
+      "location": "Instructor · My Courses",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:42:29.347Z",
+          "title": "Enrollment",
+          "detail": "Added Jp Lagura to ITE18 roster",
+          "actor": "Mr. Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "FgS2wuops8E",
+      "time": "2026-12-04T07:42:27.927Z",
+      "type": "Enrollment",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Added Alex Morgan to ITE18 roster",
+      "activityCount": 1,
+      "status": "Success",
+      "course": "ITE18 · Emerging Application and Web Technologies",
+      "route": "/instructor/mycourses",
+      "location": "Instructor · My Courses",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:42:27.927Z",
+          "title": "Enrollment",
+          "detail": "Added Alex Morgan to ITE18 roster",
+          "actor": "Mr. Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "lhg30nK3Z4A",
+      "time": "2026-12-04T07:43:53.138Z",
+      "type": "Sign-out",
+      "actor": "Mr. Lagura",
+      "actorRole": "Instructor",
+      "actorEmail": "instructor@turnly.com",
+      "userId": "2",
+      "description": "Signed out of instructor session",
+      "activityCount": 1,
+      "status": "Success",
+      "course": null,
+      "route": "/instructor/submissions",
+      "location": "Instructor · Submissions",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:43:53.138Z",
+          "title": "Sign-out",
+          "detail": "Signed out of instructor session",
+          "actor": "Mr. Lagura",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "k1JFMqilTzc",
+      "time": "2026-12-04T07:44:00.377Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Student",
+      "actorEmail": "student@turnly.com",
+      "userId": "1",
+      "description": "Signed in to student workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-04T07:43:58.877Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated student@turnly.com with role student",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-04T07:44:00.377Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /student/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    },
+    {
+      "id": "4pDItiO5cxk",
+      "time": "2026-12-12T09:25:38.627Z",
+      "type": "Sign-in",
+      "actor": "John Paul Lagura",
+      "actorRole": "Student",
+      "actorEmail": "student@turnly.com",
+      "userId": "1",
+      "description": "Signed in to student workspace",
+      "activityCount": 2,
+      "status": "Success",
+      "course": null,
+      "route": "/auth",
+      "location": "Authentication Portal",
+      "device": "Chrome · Windows",
+      "ip": "127.0.0.1",
+      "timeline": [
+        {
+          "id": "ev-1",
+          "time": "2026-12-12T09:25:37.125Z",
+          "title": "Credentials verified",
+          "detail": "Authenticated student@turnly.com with role student",
+          "actor": "Auth Service",
+          "status": "Success"
+        },
+        {
+          "id": "ev-2",
+          "time": "2026-12-12T09:25:38.625Z",
+          "title": "Session issued",
+          "detail": "Redirected John Paul Lagura to /student/dashboard",
+          "actor": "Auth Service",
+          "status": "Success"
+        }
+      ]
+    }
+  ],
+  "activity_logs": [
+    {
+      "id": "ACT-0001",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Student workspace",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-11-26T23:15:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0002",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Student Dashboard",
+      "action": "VIEW",
+      "description": "Viewed Student Dashboard overview",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-11-26T23:17:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0003",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "USER_ACTION",
+      "module": "Assignments",
+      "action": "SUBMIT",
+      "description": "Submitted Database design report in CS 201",
+      "reference_id": "3",
+      "timestamp": "2026-11-28T00:02:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0004",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Instructor workspace",
+      "reference_id": "/instructor/dashboard",
+      "timestamp": "2026-11-28T21:47:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0005",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "NAVIGATION",
+      "module": "Submissions",
+      "action": "ACCESS",
+      "description": "Accessed Instructor Submissions review queue",
+      "reference_id": "/instructor/submissions",
+      "timestamp": "2026-11-28T21:57:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0006",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "USER_ACTION",
+      "module": "GradeBook",
+      "action": "UPDATE",
+      "description": "Published grade (92/100) for John Paul Lagura on Database design report",
+      "reference_id": "TXN-0002",
+      "timestamp": "2026-11-28T22:37:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0007",
+      "user_id": "3",
+      "username": "Alex Morgan",
+      "user_role": "Student",
+      "activity_type": "FILE_DOWNLOAD",
+      "module": "Grades",
+      "action": "DOWNLOAD",
+      "description": "Downloaded Fall 2026 grade report CSV",
+      "reference_id": "grade-report-fall-2026.csv",
+      "timestamp": "2026-11-30T01:12:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0008",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Admin workspace",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-11-30T21:17:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0009",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "User Management",
+      "action": "CREATE",
+      "description": "Created student account for Jp Lagura",
+      "reference_id": "CINqRpK8HS4",
+      "timestamp": "2026-11-30T21:42:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0010",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "User Management",
+      "action": "UPDATE",
+      "description": "Updated user status for Alex Morgan",
+      "reference_id": "3",
+      "timestamp": "2026-12-01T23:07:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0011",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "USER_ACTION",
+      "module": "Courses",
+      "action": "UPDATE",
+      "description": "Added Jp Lagura to CS 201 roster",
+      "reference_id": "2",
+      "timestamp": "2026-12-02T01:22:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0012",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "REPORT",
+      "module": "Reports & Analytics",
+      "action": "EXPORT",
+      "description": "Generated and exported course performance report CSV",
+      "reference_id": "turnly-courses-report.csv",
+      "timestamp": "2026-12-03T00:12:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0013",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Settings",
+      "action": "UPDATE",
+      "description": "Updated administrator workspace appearance preferences",
+      "reference_id": "TXN-0007",
+      "timestamp": "2026-12-03T02:17:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0014",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "FILE_DOWNLOAD",
+      "module": "Submissions",
+      "action": "DOWNLOAD",
+      "description": "Downloaded submission attachment wireframes_v2.pdf",
+      "reference_id": "wireframes_v2.pdf",
+      "timestamp": "2026-12-03T03:22:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0015",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "NAVIGATION",
+      "module": "Admin Dashboard",
+      "action": "VIEW",
+      "description": "Viewed Admin Dashboard metrics and calendar",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-03T04:02:24.045Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ACT-0016",
+      "user_id": "3",
+      "username": "Alex Morgan",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Courses",
+      "action": "ACCESS",
+      "description": "Accessed Interaction Design course overview",
+      "reference_id": "/student/courses",
+      "timestamp": "2026-08-05T02:27:24.045Z",
+      "archived": true,
+      "archived_at": "2026-11-18T04:27:24.045Z"
+    },
+    {
+      "id": "hjHYfKkGNUo",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Admin session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-03T05:21:01.034Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "yVcMoHcsJQY",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Student workspace",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-12-03T05:21:11.183Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "OK9RNjEBtx8",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Student session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-03T05:46:16.448Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "rEPpLw3uEYw",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Admin workspace",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-03T05:50:49.773Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "pQ55Q1l10Ts",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Admin workspace",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-03T06:05:56.892Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "2l4GgO_mh9Q",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Admin session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-03T06:09:07.266Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "dP78hiLPYcU",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Instructor workspace",
+      "reference_id": "/instructor/dashboard",
+      "timestamp": "2026-12-03T06:09:18.888Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "_gs-ZofQi04",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Instructor workspace",
+      "reference_id": "/instructor/dashboard",
+      "timestamp": "2026-12-03T09:30:51.498Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "Yhvquj2R1mQ",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Instructor session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-03T09:35:32.100Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "jyTDCkd6z2I",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Student workspace",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-12-03T09:36:14.717Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "e3EztWGeEcI",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Admin workspace",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-03T09:44:24.652Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "vXFjldJRnYk",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Settings",
+      "action": "UPDATE",
+      "description": "Switched interface theme from dark to light",
+      "reference_id": "TXN-DC92Q7622",
+      "timestamp": "2026-12-03T09:45:06.461Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "yGiNdf02wT0",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Settings",
+      "action": "UPDATE",
+      "description": "Switched interface theme from light to dark",
+      "reference_id": "TXN-DF6MZ8019",
+      "timestamp": "2026-12-03T09:47:14.330Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "bS1KI08Gv34",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Admin session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-03T09:48:54.419Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "NMAg5JUwT0E",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Admin workspace",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-03T09:49:14.472Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "peAbPxfLoOM",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Settings",
+      "action": "UPDATE",
+      "description": "Switched interface theme from dark to light",
+      "reference_id": "TXN-DHWCY5847",
+      "timestamp": "2026-12-03T09:49:27.422Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "hdfIjk5JJpM",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Admin session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-03T09:49:27.798Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "AYYZaS5EJ90",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Student workspace",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-12-03T09:49:48.414Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "f4FZxJM6aaI",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Student session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-03T09:51:26.790Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "qaTtwkuuhLk",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Admin workspace",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-03T09:53:36.963Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "GfoiXOIyjJk",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Settings",
+      "action": "UPDATE",
+      "description": "Switched interface theme from light to dark",
+      "reference_id": "TXN-E4ADW9595",
+      "timestamp": "2026-12-03T10:06:54.408Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ZNwTnVaLIIA",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "SEARCH",
+      "module": "Command Palette",
+      "action": "SEARCH",
+      "description": "Searched \"das\" and selected \"Dashboard\"",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-03T10:10:29.139Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "CmDqLbZecJ4",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Admin workspace",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-03T10:26:59.614Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ROPez8JLKvM",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Settings",
+      "action": "UPDATE",
+      "description": "Switched interface theme from dark to light",
+      "reference_id": "TXN-EVU286163",
+      "timestamp": "2026-12-03T10:28:11.704Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "EoudzIXbiCs",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Admin session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-03T10:28:50.293Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ZffKPvGMI9c",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Admin workspace",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-04T06:15:18.853Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "x50TgSvWl5Q",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Settings",
+      "action": "UPDATE",
+      "description": "Switched interface theme from light to dark",
+      "reference_id": "TXN-MIB234185",
+      "timestamp": "2026-12-04T06:49:29.593Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "gF2nU74vVbw",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Course Management",
+      "action": "UPDATE",
+      "description": "Assigned DESIGN 210 · Interaction Design (Section A) to Dr. Amir Patel",
+      "reference_id": "1",
+      "timestamp": "2026-12-04T06:57:57.123Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "jHLEzq3Cvo0",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Course Management",
+      "action": "UPDATE",
+      "description": "Assigned IT 401 · Network Security (Section A) to Dr. Amir Patel",
+      "reference_id": "5",
+      "timestamp": "2026-12-04T06:58:36.221Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "Tp56ZNTpGTg",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Settings",
+      "action": "UPDATE",
+      "description": "Switched interface theme from dark to light",
+      "reference_id": "TXN-N0I6H2548",
+      "timestamp": "2026-12-04T07:03:32.675Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "ebrIvR1wa5Y",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Course Management",
+      "action": "UPDATE",
+      "description": "Unassigned instructor from DESIGN 210 · Interaction Design",
+      "reference_id": "1",
+      "timestamp": "2026-12-04T07:35:52.312Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "-2W_mxaU4ww",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Course Management",
+      "action": "UPDATE",
+      "description": "Unassigned instructor from CS 201 · Database Systems",
+      "reference_id": "2",
+      "timestamp": "2026-12-04T07:35:57.451Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "8n5p9ufsGyc",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Course Management",
+      "action": "UPDATE",
+      "description": "Unassigned instructor from STAT 202 · Applied Statistics",
+      "reference_id": "3",
+      "timestamp": "2026-12-04T07:36:03.663Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "U9GimAwXdAQ",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Course Management",
+      "action": "UPDATE",
+      "description": "Unassigned instructor from RES 110 · Research Methods",
+      "reference_id": "4",
+      "timestamp": "2026-12-04T07:36:09.148Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "n7boz5x9jP8",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Course Management",
+      "action": "UPDATE",
+      "description": "Unassigned instructor from IT 401 · Network Security",
+      "reference_id": "5",
+      "timestamp": "2026-12-04T07:36:19.481Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "D-zB6Y85lt0",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Course Management",
+      "action": "UPDATE",
+      "description": "Unassigned instructor from ENG 105 · Academic Writing",
+      "reference_id": "6",
+      "timestamp": "2026-12-04T07:36:24.504Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "UaLZPUn5w5E",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Admin session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-04T07:36:36.859Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "-YI8T3KC8Yk",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Instructor workspace",
+      "reference_id": "/instructor/dashboard",
+      "timestamp": "2026-12-04T07:36:46.642Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "JixjBNxEd7I",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Instructor session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-04T07:39:47.124Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "NlYn2wgCKLs",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Admin workspace",
+      "reference_id": "/admin/dashboard",
+      "timestamp": "2026-12-04T07:39:52.145Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "nvrvbDu-Al8",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "USER_ACTION",
+      "module": "Course Management",
+      "action": "CREATE",
+      "description": "Created course ITE18 · Emerging Application and Web Technologies and assigned to Mr. Lagura",
+      "reference_id": "zNENkSSAfIc",
+      "timestamp": "2026-12-04T07:41:33.830Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "QNCDMHdBlxQ",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Admin session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-04T07:41:45.928Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "2s6sIS-7JSU",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Instructor workspace",
+      "reference_id": "/instructor/dashboard",
+      "timestamp": "2026-12-04T07:41:57.906Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "awjQhgn0RDg",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "USER_ACTION",
+      "module": "Courses",
+      "action": "CREATE",
+      "description": "Enrolled John Paul Lagura in ITE18",
+      "reference_id": "zNENkSSAfIc",
+      "timestamp": "2026-12-04T07:42:26.367Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "YlrKbkcgRi8",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "USER_ACTION",
+      "module": "Courses",
+      "action": "CREATE",
+      "description": "Enrolled Alex Morgan in ITE18",
+      "reference_id": "zNENkSSAfIc",
+      "timestamp": "2026-12-04T07:42:31.977Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "1AW-YTQqL_I",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "USER_ACTION",
+      "module": "Courses",
+      "action": "CREATE",
+      "description": "Enrolled Jp Lagura in ITE18",
+      "reference_id": "zNENkSSAfIc",
+      "timestamp": "2026-12-04T07:42:36.579Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "shQpM7qQdF8",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "USER_ACTION",
+      "module": "Assignments",
+      "action": "CREATE",
+      "description": "Published assignment \"Create A Portfolio Using NuxtJs\"",
+      "reference_id": "1796370215007",
+      "timestamp": "2026-12-04T07:43:35.148Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "F91N2qHRRP0",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGOUT",
+      "description": "Signed out of Instructor session",
+      "reference_id": "/auth",
+      "timestamp": "2026-12-04T07:43:53.289Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "EFAWL2ICR0A",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Student workspace",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-12-04T07:44:00.585Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "GRoMHUppP48",
+      "user_id": "4",
+      "username": "John Paul Lagura",
+      "user_role": "Admin",
+      "activity_type": "NAVIGATION",
+      "module": "Course Management",
+      "action": "ACCESS",
+      "description": "Accessed Course Management",
+      "reference_id": "/admin/courses",
+      "timestamp": "2026-12-04T07:40:01.477Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "mMo8Jz7eqPs",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "NAVIGATION",
+      "module": "Instructor Dashboard",
+      "action": "VIEW",
+      "description": "Viewed Instructor Dashboard",
+      "reference_id": "/instructor/dashboard",
+      "timestamp": "2026-12-04T07:41:58.084Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "W0CHLRQDn60",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "NAVIGATION",
+      "module": "Assignments",
+      "action": "ACCESS",
+      "description": "Accessed Instructor Assignments",
+      "reference_id": "/instructor/assignments",
+      "timestamp": "2026-12-04T07:42:04.901Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "aFY_3uxWkCo",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "NAVIGATION",
+      "module": "Submissions",
+      "action": "ACCESS",
+      "description": "Accessed Instructor Submissions",
+      "reference_id": "/instructor/submissions",
+      "timestamp": "2026-12-04T07:42:07.701Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "-nPZPD2Gmy4",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "NAVIGATION",
+      "module": "Courses",
+      "action": "ACCESS",
+      "description": "Accessed Instructor Courses",
+      "reference_id": "/instructor/mycourses",
+      "timestamp": "2026-12-04T07:42:19.418Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "CXzCA9TPKMg",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "NAVIGATION",
+      "module": "Assignments",
+      "action": "ACCESS",
+      "description": "Accessed Instructor Assignments",
+      "reference_id": "/instructor/assignments",
+      "timestamp": "2026-12-04T07:42:36.800Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "x5w3_4976L8",
+      "user_id": "2",
+      "username": "Mr. Lagura",
+      "user_role": "Instructor",
+      "activity_type": "NAVIGATION",
+      "module": "Submissions",
+      "action": "ACCESS",
+      "description": "Accessed Instructor Submissions",
+      "reference_id": "/instructor/submissions",
+      "timestamp": "2026-12-04T07:42:48.627Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "77WMXncZ6ME",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Student Dashboard",
+      "action": "VIEW",
+      "description": "Viewed Student Dashboard",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-12-04T07:44:01.525Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "g-qh7W-Yh6o",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Assignments",
+      "action": "ACCESS",
+      "description": "Accessed Student Assignments",
+      "reference_id": "/student/assignments",
+      "timestamp": "2026-12-04T07:44:20.560Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "PfAUO4qhvbU",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Submissions",
+      "action": "ACCESS",
+      "description": "Accessed Student Submissions",
+      "reference_id": "/student/submissions",
+      "timestamp": "2026-12-04T07:45:09.383Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "X255SpDnKCI",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Assignments",
+      "action": "ACCESS",
+      "description": "Accessed Student Assignments",
+      "reference_id": "/student/assignments",
+      "timestamp": "2026-12-04T07:45:13.095Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "2miiCbggJ60",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Submissions",
+      "action": "ACCESS",
+      "description": "Accessed Student Submissions",
+      "reference_id": "/student/submissions",
+      "timestamp": "2026-12-04T07:46:09.418Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "wsvkatEDEy8",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Assignments",
+      "action": "ACCESS",
+      "description": "Accessed Student Assignments",
+      "reference_id": "/student/assignments",
+      "timestamp": "2026-12-04T07:46:13.194Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "j2uSvy1zkeM",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Courses",
+      "action": "ACCESS",
+      "description": "Accessed Student Courses",
+      "reference_id": "/student/courses",
+      "timestamp": "2026-12-04T07:46:13.354Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "Z_M3L8RjTgo",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Student Dashboard",
+      "action": "VIEW",
+      "description": "Viewed Student Dashboard",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-12-04T07:46:13.511Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "so8cL7qaRZI",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "AUTH",
+      "module": "Authentication",
+      "action": "LOGIN",
+      "description": "Signed in to Student workspace",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-12-12T09:25:39.071Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "C9LZfJJf5QY",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Student Dashboard",
+      "action": "VIEW",
+      "description": "Viewed Student Dashboard",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-12-12T09:25:41.311Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "PIs0HpHtymA",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Courses",
+      "action": "ACCESS",
+      "description": "Accessed Student Courses",
+      "reference_id": "/student/courses",
+      "timestamp": "2026-12-12T09:25:57.147Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "PdiloV6raME",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Assignments",
+      "action": "ACCESS",
+      "description": "Accessed Student Assignments",
+      "reference_id": "/student/assignments",
+      "timestamp": "2026-12-12T09:26:03.500Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "dBma4to4Lsc",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Submissions",
+      "action": "ACCESS",
+      "description": "Accessed Student Submissions",
+      "reference_id": "/student/submissions",
+      "timestamp": "2026-12-12T09:26:03.593Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "nECbuK39ttE",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Assignments",
+      "action": "ACCESS",
+      "description": "Accessed Student Assignments",
+      "reference_id": "/student/assignments",
+      "timestamp": "2026-12-12T09:26:37.692Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "tpigu_DiQ3g",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Submissions",
+      "action": "ACCESS",
+      "description": "Accessed Student Submissions",
+      "reference_id": "/student/submissions",
+      "timestamp": "2026-12-12T09:26:38.309Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "q3LIT7D9WFU",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Courses",
+      "action": "ACCESS",
+      "description": "Accessed Student Courses",
+      "reference_id": "/student/courses",
+      "timestamp": "2026-12-12T09:26:46.310Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "HKv7Hacx-9w",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Student Dashboard",
+      "action": "VIEW",
+      "description": "Viewed Student Dashboard",
+      "reference_id": "/student/dashboard",
+      "timestamp": "2026-12-12T09:26:46.372Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "cOqivMLvNbw",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Assignments",
+      "action": "ACCESS",
+      "description": "Accessed Student Assignments",
+      "reference_id": "/student/assignments",
+      "timestamp": "2026-12-12T09:27:00.311Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "QdEBChDuX54",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Submissions",
+      "action": "ACCESS",
+      "description": "Accessed Student Submissions",
+      "reference_id": "/student/submissions",
+      "timestamp": "2026-12-12T09:27:07.818Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "dSgBkuGadwY",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Calendar",
+      "action": "VIEW",
+      "description": "Viewed Student Calendar",
+      "reference_id": "/student/calendar",
+      "timestamp": "2026-12-12T09:29:28.582Z",
+      "archived": false,
+      "archived_at": null
+    },
+    {
+      "id": "YI_F6oqETn0",
+      "user_id": "1",
+      "username": "John Paul Lagura",
+      "user_role": "Student",
+      "activity_type": "NAVIGATION",
+      "module": "Grades",
+      "action": "VIEW",
+      "description": "Viewed Student Grades",
+      "reference_id": "/student/grades",
+      "timestamp": "2026-12-12T09:29:29.926Z",
+      "archived": false,
+      "archived_at": null
+    }
+  ],
+  "audit_logs": [
+    {
+      "id": "AUD-0001",
+      "event_id": "EVT-0001",
+      "actor_id": null,
+      "actor_username": "unknown@turnly.com",
+      "actor_role": "Unauthenticated",
+      "event_category": "AUTHENTICATION",
+      "action": "LOGIN_FAILED",
+      "target_type": "AUTH_SESSION",
+      "target_id": "unknown@turnly.com",
+      "old_values": null,
+      "new_values": {
+        "reason": "Invalid email or password",
+        "identifier": "unknown@turnly.com"
+      },
+      "status": "FAILURE",
+      "ip_address": null,
+      "correlation_id": "TXN-0001",
+      "timestamp": "2026-11-27T20:15:24.045Z",
+      "previous_hash": "GENESIS",
+      "integrity_hash": "f451bc3c3313c9f063c78efc541dbc42fffd7031925cd7139796c12403fed1a9"
+    },
+    {
+      "id": "AUD-0002",
+      "event_id": "EVT-0002",
+      "actor_id": "2",
+      "actor_username": "Mr. Lagura",
+      "actor_role": "Instructor",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "GRADE_PUBLISHED",
+      "target_type": "SUBMISSION",
+      "target_id": "3",
+      "old_values": {
+        "status": "needs-review",
+        "score": null
+      },
+      "new_values": {
+        "status": "graded",
+        "score": 92,
+        "course": "CS 201"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-0002",
+      "timestamp": "2026-11-28T22:37:24.045Z",
+      "previous_hash": "f451bc3c3313c9f063c78efc541dbc42fffd7031925cd7139796c12403fed1a9",
+      "integrity_hash": "c17b834f75a59433a8e7f3daa255d2e419fe422796a1c044aa558f7dba51adb4"
+    },
+    {
+      "id": "AUD-0003",
+      "event_id": "EVT-0003",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "USER_MANAGEMENT",
+      "action": "USER_CREATED",
+      "target_type": "USER",
+      "target_id": "CINqRpK8HS4",
+      "old_values": null,
+      "new_values": {
+        "name": "Jp Lagura",
+        "email": "jp@gmail.com",
+        "role": "student",
+        "status": "Active"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-0003",
+      "timestamp": "2026-11-30T21:42:24.045Z",
+      "previous_hash": "c17b834f75a59433a8e7f3daa255d2e419fe422796a1c044aa558f7dba51adb4",
+      "integrity_hash": "738713f5d4282bbeab97e9a4f99926e080a580400d785095930242130787a435"
+    },
+    {
+      "id": "AUD-0004",
+      "event_id": "EVT-0004",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACCESS_CONTROL",
+      "action": "STATUS_UPDATED",
+      "target_type": "USER",
+      "target_id": "3",
+      "old_values": {
+        "status": "Inactive"
+      },
+      "new_values": {
+        "status": "Active"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-0004",
+      "timestamp": "2026-12-01T23:07:24.045Z",
+      "previous_hash": "738713f5d4282bbeab97e9a4f99926e080a580400d785095930242130787a435",
+      "integrity_hash": "327388c7ad2424990fa28b1239e8f1b2957934fa580914df105748e9de41f392"
+    },
+    {
+      "id": "AUD-0005",
+      "event_id": "EVT-0005",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "AUTHENTICATION",
+      "action": "LOGIN_FAILED",
+      "target_type": "AUTH_SESSION",
+      "target_id": "admin@gmail.com",
+      "old_values": null,
+      "new_values": {
+        "reason": "Invalid email or password",
+        "identifier": "admin@gmail.com"
+      },
+      "status": "FAILURE",
+      "ip_address": null,
+      "correlation_id": "TXN-0005",
+      "timestamp": "2026-12-02T02:12:24.045Z",
+      "previous_hash": "327388c7ad2424990fa28b1239e8f1b2957934fa580914df105748e9de41f392",
+      "integrity_hash": "fa5e94dd19c3d2d4f67d521488c2a114812a372c3ce669dfef203234dd352681"
+    },
+    {
+      "id": "AUD-0006",
+      "event_id": "EVT-0006",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "DATA_EXPORT",
+      "action": "DATA_EXPORTED",
+      "target_type": "REPORT",
+      "target_id": "turnly-courses-report.csv",
+      "old_values": null,
+      "new_values": {
+        "filename": "turnly-courses-report.csv",
+        "rowCount": 4,
+        "dataset": "courses"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-0006",
+      "timestamp": "2026-12-03T00:12:24.045Z",
+      "previous_hash": "fa5e94dd19c3d2d4f67d521488c2a114812a372c3ce669dfef203234dd352681",
+      "integrity_hash": "82ebef3195418d739b8a6618790e846e7b0cf1c929443110f7e04ca3a76cef1b"
+    },
+    {
+      "id": "AUD-0007",
+      "event_id": "EVT-0007",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "SYSTEM_SETTINGS",
+      "action": "SETTINGS_UPDATED",
+      "target_type": "SETTINGS",
+      "target_id": "user-4",
+      "old_values": {
+        "theme": "light",
+        "timeFormat": "12h"
+      },
+      "new_values": {
+        "theme": "dark",
+        "timeFormat": "12h"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-0007",
+      "timestamp": "2026-12-03T02:17:24.045Z",
+      "previous_hash": "82ebef3195418d739b8a6618790e846e7b0cf1c929443110f7e04ca3a76cef1b",
+      "integrity_hash": "87990fface7a293cd60fc6361a2a944a1e89ebb36858ac7888cfa04c539b393b"
+    },
+    {
+      "id": "AUD-0008",
+      "event_id": "EVT-0008",
+      "actor_id": "2",
+      "actor_username": "Mr. Lagura",
+      "actor_role": "Instructor",
+      "event_category": "AUTHENTICATION",
+      "action": "PASSWORD_CHANGED",
+      "target_type": "USER",
+      "target_id": "2",
+      "old_values": {
+        "passwordChangedAt": null
+      },
+      "new_values": {
+        "passwordChangedAt": "2026-12-03T03:07:24.045Z"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-0008",
+      "timestamp": "2026-12-03T03:07:24.045Z",
+      "previous_hash": "87990fface7a293cd60fc6361a2a944a1e89ebb36858ac7888cfa04c539b393b",
+      "integrity_hash": "514285343d160fd10b6fd817925daa5e2218e5fac4b617a7136c5b66cc99710f"
+    },
+    {
+      "id": "uEYnWtoMt_Q",
+      "event_id": "EVT-0009",
+      "actor_id": null,
+      "actor_username": "admin",
+      "actor_role": "Unauthenticated",
+      "event_category": "AUTHENTICATION",
+      "action": "LOGIN_FAILED",
+      "target_type": "AUTH_SESSION",
+      "target_id": "admin",
+      "old_values": null,
+      "new_values": {
+        "identifier": "admin",
+        "reason": "Invalid email or password"
+      },
+      "status": "FAILURE",
+      "ip_address": null,
+      "correlation_id": "TXN-5IDKZ9564",
+      "timestamp": "2026-12-03T06:05:46.346Z",
+      "previous_hash": "514285343d160fd10b6fd817925daa5e2218e5fac4b617a7136c5b66cc99710f",
+      "integrity_hash": "302fab73657f091b801554502f27dc34d5c8bfa699605c352f40a4018797228b"
+    },
+    {
+      "id": "q-iKN0rHwmM",
+      "event_id": "EVT-0010",
+      "actor_id": "2",
+      "actor_username": "Mr. Lagura",
+      "actor_role": "Instructor",
+      "event_category": "AUTHENTICATION",
+      "action": "LOGIN_FAILED",
+      "target_type": "AUTH_SESSION",
+      "target_id": "instructor@turnly.com",
+      "old_values": null,
+      "new_values": {
+        "identifier": "instructor@turnly.com",
+        "reason": "Invalid email or password"
+      },
+      "status": "FAILURE",
+      "ip_address": null,
+      "correlation_id": "TXN-CTHLW6794",
+      "timestamp": "2026-12-03T09:30:22.005Z",
+      "previous_hash": "302fab73657f091b801554502f27dc34d5c8bfa699605c352f40a4018797228b",
+      "integrity_hash": "4d65a588f44fccfc698d96bfe2e0466a3f4306d8219a70dc5018ee83a95a9f01"
+    },
+    {
+      "id": "0IUsV4qiBiw",
+      "event_id": "EVT-0011",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "SYSTEM_SETTINGS",
+      "action": "SETTINGS_UPDATED",
+      "target_type": "SETTINGS",
+      "target_id": "user-4",
+      "old_values": {
+        "theme": "light"
+      },
+      "new_values": {
+        "theme": "dark"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-DF6MZ8019",
+      "timestamp": "2026-12-03T09:47:14.342Z",
+      "previous_hash": "4d65a588f44fccfc698d96bfe2e0466a3f4306d8219a70dc5018ee83a95a9f01",
+      "integrity_hash": "0bc67ebb611a61aa57c64644535a4b5266b96046830a5c5d90f4a676b22c4530"
+    },
+    {
+      "id": "NFPURQ1SSe4",
+      "event_id": "EVT-0012",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "SYSTEM_SETTINGS",
+      "action": "SETTINGS_UPDATED",
+      "target_type": "SETTINGS",
+      "target_id": "user-4",
+      "old_values": {
+        "theme": "dark"
+      },
+      "new_values": {
+        "theme": "light"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-DHWCY5847",
+      "timestamp": "2026-12-03T09:49:26.891Z",
+      "previous_hash": "0bc67ebb611a61aa57c64644535a4b5266b96046830a5c5d90f4a676b22c4530",
+      "integrity_hash": "2176cc1eef595b86e13a44e13f64257522417857443b20f764c5d692678c04d2"
+    },
+    {
+      "id": "azdvVGOopWM",
+      "event_id": "EVT-0013",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "SYSTEM_SETTINGS",
+      "action": "SETTINGS_UPDATED",
+      "target_type": "SETTINGS",
+      "target_id": "user-4",
+      "old_values": {
+        "theme": "dark"
+      },
+      "new_values": {
+        "theme": "light"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-EVU286163",
+      "timestamp": "2026-12-03T10:28:11.706Z",
+      "previous_hash": "2176cc1eef595b86e13a44e13f64257522417857443b20f764c5d692678c04d2",
+      "integrity_hash": "7f264dea39df4fd58131bb7dcd9039a4f623077cdc803b3772fcc9b5ea2c428b"
+    },
+    {
+      "id": "wU_l5S6P-Ww",
+      "event_id": "EVT-0014",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "COURSE_INSTRUCTOR_REASSIGNED",
+      "target_type": "COURSE",
+      "target_id": "1",
+      "old_values": {
+        "courseCode": "DESIGN 210",
+        "facultyId": 1,
+        "instructor": "Prof. Sofia Rivera"
+      },
+      "new_values": {
+        "courseCode": "DESIGN 210",
+        "facultyId": 3,
+        "instructor": "Dr. Amir Patel",
+        "section": "A"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-MTC313792",
+      "timestamp": "2026-12-04T06:57:57.125Z",
+      "previous_hash": "7f264dea39df4fd58131bb7dcd9039a4f623077cdc803b3772fcc9b5ea2c428b",
+      "integrity_hash": "1237036f5e4d17588a95354177df71ddf824f91429271a5a169b656b14564743"
+    },
+    {
+      "id": "C62OSyYIfJI",
+      "event_id": "EVT-0015",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "COURSE_INSTRUCTOR_REASSIGNED",
+      "target_type": "COURSE",
+      "target_id": "5",
+      "old_values": {
+        "courseCode": "IT 401",
+        "facultyId": 7,
+        "instructor": "Mr. Lagura"
+      },
+      "new_values": {
+        "courseCode": "IT 401",
+        "facultyId": 3,
+        "instructor": "Dr. Amir Patel",
+        "section": "A"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-MU6AM1849",
+      "timestamp": "2026-12-04T06:58:36.232Z",
+      "previous_hash": "1237036f5e4d17588a95354177df71ddf824f91429271a5a169b656b14564743",
+      "integrity_hash": "6b6b03df1109b88f67cb812e307332c4d3cdbbc584ab28d863ef4f831ed6758b"
+    },
+    {
+      "id": "G-Q_a41_vBA",
+      "event_id": "EVT-0016",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "SYSTEM_SETTINGS",
+      "action": "SETTINGS_UPDATED",
+      "target_type": "SETTINGS",
+      "target_id": "user-4",
+      "old_values": {
+        "theme": "dark"
+      },
+      "new_values": {
+        "theme": "light"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-N0I6H2548",
+      "timestamp": "2026-12-04T07:03:32.676Z",
+      "previous_hash": "6b6b03df1109b88f67cb812e307332c4d3cdbbc584ab28d863ef4f831ed6758b",
+      "integrity_hash": "fcec14e22ea8ffa504eecd2314914326f333d7600f83e65b9be2f05308edde1d"
+    },
+    {
+      "id": "JNqdaFlcCqI",
+      "event_id": "EVT-0017",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "COURSE_INSTRUCTOR_UNASSIGNED",
+      "target_type": "COURSE",
+      "target_id": "1",
+      "old_values": {
+        "courseCode": "DESIGN 210",
+        "facultyId": 3,
+        "instructor": "Dr. Amir Patel"
+      },
+      "new_values": {
+        "courseCode": "DESIGN 210",
+        "facultyId": null,
+        "instructor": null,
+        "section": "A"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-O63QG9235",
+      "timestamp": "2026-12-04T07:35:52.322Z",
+      "previous_hash": "fcec14e22ea8ffa504eecd2314914326f333d7600f83e65b9be2f05308edde1d",
+      "integrity_hash": "709da714d60b196a46bc80aaca8f33309e2647fcd3d5115140c51eea1bd72a0b"
+    },
+    {
+      "id": "xClcM9MYWrQ",
+      "event_id": "EVT-0018",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "COURSE_INSTRUCTOR_UNASSIGNED",
+      "target_type": "COURSE",
+      "target_id": "2",
+      "old_values": {
+        "courseCode": "CS 201",
+        "facultyId": 7,
+        "instructor": "Mr. Lagura"
+      },
+      "new_values": {
+        "courseCode": "CS 201",
+        "facultyId": null,
+        "instructor": null,
+        "section": "A"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-O67NT5406",
+      "timestamp": "2026-12-04T07:35:57.421Z",
+      "previous_hash": "709da714d60b196a46bc80aaca8f33309e2647fcd3d5115140c51eea1bd72a0b",
+      "integrity_hash": "25138de54f745bedc948a56f5a1bcb15865d734123498ef9016b8a70894a09ae"
+    },
+    {
+      "id": "OV3PflxnEUQ",
+      "event_id": "EVT-0019",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "COURSE_INSTRUCTOR_UNASSIGNED",
+      "target_type": "COURSE",
+      "target_id": "3",
+      "old_values": {
+        "courseCode": "STAT 202",
+        "facultyId": 3,
+        "instructor": "Dr. Amir Patel"
+      },
+      "new_values": {
+        "courseCode": "STAT 202",
+        "facultyId": null,
+        "instructor": null,
+        "section": "A"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-O6CIL5517",
+      "timestamp": "2026-12-04T07:36:03.671Z",
+      "previous_hash": "25138de54f745bedc948a56f5a1bcb15865d734123498ef9016b8a70894a09ae",
+      "integrity_hash": "7810c7d2290a8e19c7611fdd6aa030f775550e657d9aa70c11b61bbc0dc98ee4"
+    },
+    {
+      "id": "5CzM1-83420",
+      "event_id": "EVT-0020",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "COURSE_INSTRUCTOR_UNASSIGNED",
+      "target_type": "COURSE",
+      "target_id": "4",
+      "old_values": {
+        "courseCode": "RES 110",
+        "facultyId": 4,
+        "instructor": "Prof. Daniel Park"
+      },
+      "new_values": {
+        "courseCode": "RES 110",
+        "facultyId": null,
+        "instructor": null,
+        "section": "A"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-O6GPX1043",
+      "timestamp": "2026-12-04T07:36:09.163Z",
+      "previous_hash": "7810c7d2290a8e19c7611fdd6aa030f775550e657d9aa70c11b61bbc0dc98ee4",
+      "integrity_hash": "9a5ba50b6590bcfd3f71a3a0f79ca7a1fe22d489b82a8a305b5a094095d0f890"
+    },
+    {
+      "id": "TGqYzn_Pzv4",
+      "event_id": "EVT-0021",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "COURSE_INSTRUCTOR_UNASSIGNED",
+      "target_type": "COURSE",
+      "target_id": "5",
+      "old_values": {
+        "courseCode": "IT 401",
+        "facultyId": 3,
+        "instructor": "Dr. Amir Patel"
+      },
+      "new_values": {
+        "courseCode": "IT 401",
+        "facultyId": null,
+        "instructor": null,
+        "section": "A"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-O6OQ41162",
+      "timestamp": "2026-12-04T07:36:19.488Z",
+      "previous_hash": "9a5ba50b6590bcfd3f71a3a0f79ca7a1fe22d489b82a8a305b5a094095d0f890",
+      "integrity_hash": "e7f26bf457f02c7082362787ccd56ab8e782c976610109b67801c3cb84e223d3"
+    },
+    {
+      "id": "KdA5Tv1ChrM",
+      "event_id": "EVT-0022",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "COURSE_INSTRUCTOR_UNASSIGNED",
+      "target_type": "COURSE",
+      "target_id": "6",
+      "old_values": {
+        "courseCode": "ENG 105",
+        "facultyId": 6,
+        "instructor": "Prof. Olivia Grant"
+      },
+      "new_values": {
+        "courseCode": "ENG 105",
+        "facultyId": null,
+        "instructor": null,
+        "section": "A"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-O6SJF7606",
+      "timestamp": "2026-12-04T07:36:24.506Z",
+      "previous_hash": "e7f26bf457f02c7082362787ccd56ab8e782c976610109b67801c3cb84e223d3",
+      "integrity_hash": "73a40e49b4712d9fdcb7aa68a2014af99ed236ac16a439b8507a21d60cc9f2f3"
+    },
+    {
+      "id": "NyeYAbLOfgU",
+      "event_id": "EVT-0023",
+      "actor_id": "2",
+      "actor_username": "Mr. Lagura",
+      "actor_role": "Instructor",
+      "event_category": "AUTHENTICATION",
+      "action": "LOGIN_FAILED",
+      "target_type": "AUTH_SESSION",
+      "target_id": "instructor@turnly.com",
+      "old_values": null,
+      "new_values": {
+        "identifier": "instructor@turnly.com",
+        "reason": "Invalid email or password"
+      },
+      "status": "FAILURE",
+      "ip_address": null,
+      "correlation_id": "TXN-O76RO7137",
+      "timestamp": "2026-12-04T07:36:42.788Z",
+      "previous_hash": "73a40e49b4712d9fdcb7aa68a2014af99ed236ac16a439b8507a21d60cc9f2f3",
+      "integrity_hash": "129de0619067a67283d222c2e8481de183a605786faaa9227956612d9fe185d6"
+    },
+    {
+      "id": "ALh_USmOPhE",
+      "event_id": "EVT-0024",
+      "actor_id": "4",
+      "actor_username": "John Paul Lagura",
+      "actor_role": "Admin",
+      "event_category": "ACADEMIC_RECORD",
+      "action": "COURSE_CREATED",
+      "target_type": "COURSE",
+      "target_id": "zNENkSSAfIc",
+      "old_values": null,
+      "new_values": {
+        "code": "ITE18",
+        "name": "Emerging Application and Web Technologies",
+        "semester": "Fall 2026",
+        "section": "A",
+        "facultyId": 7,
+        "instructor": "Mr. Lagura"
+      },
+      "status": "SUCCESS",
+      "ip_address": null,
+      "correlation_id": "TXN-ODF3F3016",
+      "timestamp": "2026-12-04T07:41:33.842Z",
+      "previous_hash": "129de0619067a67283d222c2e8481de183a605786faaa9227956612d9fe185d6",
+      "integrity_hash": "1084a3181a5b49f8247e1b5f257ca51dda38335d5fe0385be55811e7aeb164ad"
+    },
+    {
+      "id": "Z34zPMVxfuc",
+      "event_id": "EVT-0025",
+      "actor_id": "2",
+      "actor_username": "Mr. Lagura",
+      "actor_role": "Instructor",
+      "event_category": "AUTHENTICATION",
+      "action": "LOGIN_FAILED",
+      "target_type": "AUTH_SESSION",
+      "target_id": "instructor@turnly.com",
+      "old_values": null,
+      "new_values": {
+        "identifier": "instructor@turnly.com",
+        "reason": "Invalid email or password"
+      },
+      "status": "FAILURE",
+      "ip_address": null,
+      "correlation_id": "TXN-ODT9Z2528",
+      "timestamp": "2026-12-04T07:41:51.925Z",
+      "previous_hash": "1084a3181a5b49f8247e1b5f257ca51dda38335d5fe0385be55811e7aeb164ad",
+      "integrity_hash": "2b13c5f239d4b0f684dbf6ee70cc3d392690ff1376d208a2a11fb7b09e131221"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

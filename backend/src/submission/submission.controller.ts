@@ -1,0 +1,571 @@
+
+import {
+  Body,
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Param,
+  Req,
+  Res,
+  UploadedFile,
+  UseGuards,
+  UseInterceptors,
+  ParseIntPipe,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
+
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+
+import { mkdirSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+
+import type { Request, Response } from 'express';
+
+import {
+  ApiTags,
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiParam,
+  ApiConsumes,
+  ApiBody,
+  ApiProduces,
+} from '@nestjs/swagger';
+
+import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/roles.guard.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+
+import { SubmissionService } from './submission.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { Prisma } from '../generated/prisma/client.js';
+import {
+  decimal,
+  decimalOrUndefined,
+  dateValue,
+  requiredString,
+  submissionStatus,
+  toInteger,
+} from '../common/resource-api.helpers.js';
+import type { ResourceBody } from '../common/resource-api.helpers.js';
+
+interface AuthenticatedRequest extends Request {
+  user: {
+    userId: number;
+    email: string;
+    role: string;
+  };
+}
+
+const submissionStorage = diskStorage({
+  destination: (req, file, callback) => {
+    const uploadPath = join(process.cwd(), 'uploads', 'submissions');
+
+    mkdirSync(uploadPath, { recursive: true });
+
+    callback(null, uploadPath);
+  },
+
+  filename: (req, file, callback) => {
+    const extension = extname(file.originalname).toLowerCase();
+
+    callback(null, `${randomUUID()}${extension}`);
+  },
+});
+
+const submissionFileFilter = (
+  req: Request,
+  file: Express.Multer.File,
+  callback: (error: Error | null, acceptFile: boolean) => void,
+) => {
+  const allowedExtensions = [
+    '.pdf',
+    '.doc',
+    '.docx',
+    '.png',
+    '.jpg',
+    '.jpeg',
+    '.zip',
+  ];
+
+  const extension = extname(file.originalname).toLowerCase();
+
+  if (!allowedExtensions.includes(extension)) {
+    return callback(
+      new BadRequestException(
+        'Only PDF, DOC, DOCX, PNG, JPG, JPEG, and ZIP files are allowed.',
+      ),
+      false,
+    );
+  }
+
+  callback(null, true);
+};
+
+@ApiTags('Student Submissions')
+@ApiBearerAuth('JWT-auth')
+@Controller()
+@UseGuards(JwtAuthGuard, RolesGuard)
+export class SubmissionController {
+  constructor(
+    private readonly submissionService: SubmissionService,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  @Get('submissions')
+  async findAllWorkspaceSubmissions(@Req() req: AuthenticatedRequest) {
+    const where =
+      req.user.role === 'Student'
+        ? { student: { userId: req.user.userId } }
+        : req.user.role === 'Faculty'
+          ? { assignment: { course: { faculty: { userId: req.user.userId } } } }
+          : {};
+    const rows = await this.prisma.submission.findMany({
+      where,
+      include: { grading: true },
+      orderBy: { submittedAt: 'desc' },
+    });
+    return rows.map((row) => ({
+      id: row.submissionId,
+      assignmentId: row.assignmentId,
+      studentId: row.studentId,
+      fileName: row.fileName,
+      filePath: row.filePath,
+      fileSize: row.fileSize,
+      pages: row.pages,
+      note: row.note,
+      submittedAt: row.submittedAt,
+      status: row.status.toLowerCase(),
+      score: row.grading?.score ?? null,
+      draftScore: row.draftScore,
+      draftRubricScores: row.draftRubricScores,
+      draftFeedback: row.draftFeedback,
+    }));
+  }
+
+  @Post('submissions')
+  @Roles('Student')
+  async createSubmissionMetadata(
+    @Body() body: ResourceBody,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const student = await this.prisma.student.findUnique({
+      where: { userId: req.user.userId },
+    });
+    if (!student) throw new NotFoundException('Student profile not found.');
+
+    const studentId = toInteger(body.studentId, 'studentId');
+    if (studentId !== student.studentId) {
+      throw new NotFoundException('Student profile not found.');
+    }
+
+    const assignmentId = toInteger(body.assignmentId, 'assignmentId');
+    const assignment = await this.prisma.assignment.findUnique({
+      where: { assignmentId },
+    });
+    if (!assignment || assignment.status !== 'published') {
+      throw new NotFoundException('Assignment not found.');
+    }
+
+    const enrollment = await this.prisma.enrollment.findFirst({
+      where: { studentId, courseId: assignment.courseId, status: 'Active' },
+    });
+    if (!enrollment) throw new NotFoundException('Assignment not found.');
+
+    const submittedAt = new Date();
+    const submission = await this.prisma.submission.create({
+      data: {
+        assignmentId,
+        studentId,
+        fileName: requiredString(body.fileName, 'fileName'),
+        filePath: null,
+        fileSize: body.fileSize == null ? null : String(body.fileSize),
+        pages: body.pages == null ? null : toInteger(body.pages, 'pages'),
+        note: body.note == null ? null : String(body.note),
+        submittedAt,
+        status: submittedAt > assignment.dueDate ? 'Late' : 'Submitted',
+      },
+    });
+    return {
+      id: submission.submissionId,
+      assignmentId: submission.assignmentId,
+      studentId: submission.studentId,
+      fileName: submission.fileName,
+      filePath: submission.filePath,
+      fileSize: submission.fileSize,
+      pages: submission.pages,
+      note: submission.note,
+      submittedAt: submission.submittedAt,
+      status: submission.status.toLowerCase(),
+      score: null,
+      draftScore: submission.draftScore,
+      draftRubricScores: submission.draftRubricScores,
+      draftFeedback: submission.draftFeedback,
+    };
+  }
+
+  @Patch('submissions/:id')
+  async updateWorkspaceSubmission(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: ResourceBody,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const existing = await this.prisma.submission.findUnique({
+      where: { submissionId: id },
+      include: { assignment: { include: { course: true } }, grading: true },
+    });
+    if (!existing) throw new NotFoundException('Submission not found.');
+    if (req.user.role === 'Student') {
+      const student = await this.prisma.student.findUnique({
+        where: { userId: req.user.userId },
+      });
+      if (!student || existing.studentId !== student.studentId) {
+        throw new NotFoundException('Submission not found.');
+      }
+      if (existing.status === 'Graded') {
+        throw new BadRequestException('This submission has already been graded.');
+      }
+    } else if (req.user.role === 'Faculty') {
+      const faculty = await this.prisma.faculty.findUnique({
+        where: { userId: req.user.userId },
+      });
+      if (!faculty || existing.assignment.course.facultyId !== faculty.facultyId) {
+        throw new NotFoundException('Submission not found.');
+      }
+    }
+
+    const isStudent = req.user.role === 'Student';
+    const submittedAt = isStudent ? new Date() : undefined;
+    const status = isStudent
+      ? submittedAt !== undefined && submittedAt > existing.assignment.dueDate
+        ? 'Late'
+        : 'Submitted'
+      : submissionStatus(body.status, existing.status);
+    const submission = await this.prisma.submission.update({
+      where: { submissionId: id },
+      data: {
+        status,
+        submittedAt:
+          submittedAt ??
+          (body.submittedAt ? dateValue(body.submittedAt, 'submittedAt') : undefined),
+        fileName: typeof body.fileName === 'string' ? body.fileName : undefined,
+        fileSize:
+          body.fileSize === null
+            ? null
+            : body.fileSize === undefined
+              ? undefined
+              : String(body.fileSize),
+        draftScore: isStudent ? null : decimalOrUndefined(body.draftScore),
+        draftRubricScores: isStudent ? Prisma.DbNull : (body.draftRubricScores as never),
+        draftFeedback: isStudent
+          ? null
+          : typeof body.draftFeedback === 'string'
+            ? body.draftFeedback
+            : undefined,
+        note:
+          typeof body.note === 'string'
+            ? body.note
+            : body.note === null
+              ? null
+              : undefined,
+      },
+    });
+    let grading = existing.grading;
+    if (body.score !== undefined && req.user.role !== 'Student') {
+      const faculty = await this.prisma.faculty.findUnique({
+        where: { userId: req.user.userId },
+      });
+      if (!faculty && req.user.role !== 'Admin') {
+        throw new NotFoundException('Faculty profile not found.');
+      }
+      if (faculty) {
+        grading = await this.prisma.grading.upsert({
+          where: { submissionId: id },
+          create: {
+            submissionId: id,
+            facultyId: faculty.facultyId,
+            score: decimal(body.score, 'score'),
+            feedback: typeof body.feedback === 'string' ? body.feedback : undefined,
+          },
+          update: {
+            score: decimal(body.score, 'score'),
+            feedback: typeof body.feedback === 'string' ? body.feedback : undefined,
+          },
+        });
+      }
+    }
+    return {
+      id: submission.submissionId,
+      assignmentId: submission.assignmentId,
+      studentId: submission.studentId,
+      status: submission.status.toLowerCase(),
+      score: grading?.score ?? null,
+      draftScore: submission.draftScore,
+      draftRubricScores: submission.draftRubricScores,
+      draftFeedback: submission.draftFeedback,
+    };
+  }
+
+  // STUDENT: Submit or replace assignment file
+  @Post('assignments/:assignmentId/submissions')
+  @Roles('Student')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: submissionStorage,
+      fileFilter: submissionFileFilter,
+      limits: {
+        fileSize: 10 * 1024 * 1024,
+      },
+    }),
+  )
+  @ApiOperation({
+    summary: 'Submit or replace an assignment file',
+    description:
+      'Allows a Student to upload or replace their assignment submission. Accepted extensions: PDF, DOC, DOCX, PNG, JPG, JPEG, and ZIP. Maximum file size: 10 MB.',
+  })
+  @ApiParam({
+    name: 'assignmentId',
+    type: Number,
+    description: 'ID of the assignment',
+    example: 1,
+  })
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        file: {
+          type: 'string',
+          format: 'binary',
+          description: 'Assignment file to upload (maximum 10 MB).',
+        },
+      },
+      required: ['file'],
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Assignment submitted successfully.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid file type, missing file, or invalid assignment ID.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. JWT token is missing or invalid.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Only Students can submit assignments.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment not found.',
+  })
+  submit(
+    @Req() req: AuthenticatedRequest,
+    @Param('assignmentId', ParseIntPipe) assignmentId: number,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.submissionService.submit(
+      req.user.userId,
+      assignmentId,
+      file,
+    );
+  }
+
+  // STUDENT: View own submission
+  @Get('assignments/:assignmentId/submissions/my')
+  @Roles('Student')
+  @ApiOperation({
+    summary: 'View my assignment submission',
+    description:
+      'Allows a Student to view their own submission for a specific assignment.',
+  })
+  @ApiParam({
+    name: 'assignmentId',
+    type: Number,
+    description: 'ID of the assignment',
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Student submission retrieved successfully.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. JWT token is missing or invalid.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Only Students can access this endpoint.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment or student submission not found.',
+  })
+  findMySubmission(
+    @Req() req: AuthenticatedRequest,
+    @Param('assignmentId', ParseIntPipe) assignmentId: number,
+  ) {
+    return this.submissionService.findMySubmission(
+      req.user.userId,
+      assignmentId,
+    );
+  }
+
+  // FACULTY: View all submissions for an assignment
+  @Get('assignments/:assignmentId/submissions')
+  @Roles('Faculty')
+  @ApiOperation({
+    summary: 'View all submissions for an assignment',
+    description:
+      'Allows Faculty to view all student submissions for an assignment they manage.',
+  })
+  @ApiParam({
+    name: 'assignmentId',
+    type: Number,
+    description: 'ID of the assignment',
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Assignment submissions retrieved successfully.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. JWT token is missing or invalid.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. Only the Faculty managing the course can access submissions.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment not found.',
+  })
+  findAllForFaculty(
+    @Req() req: AuthenticatedRequest,
+    @Param('assignmentId', ParseIntPipe) assignmentId: number,
+  ) {
+    return this.submissionService.findAllForFaculty(
+      req.user.userId,
+      assignmentId,
+    );
+  }
+
+  // FACULTY OR STUDENT: View one submission
+  @Get('assignments/:assignmentId/submissions/:id')
+  @Roles('Faculty', 'Student')
+  @ApiOperation({
+    summary: 'View one assignment submission',
+    description:
+      'Allows Faculty or a Student to view a specific submission, subject to service-level access checks.',
+  })
+  @ApiParam({
+    name: 'assignmentId',
+    type: Number,
+    description: 'ID of the assignment',
+    example: 1,
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    description: 'ID of the submission',
+    example: 1,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Submission retrieved successfully.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. JWT token is missing or invalid.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. User cannot access this submission.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment or submission not found.',
+  })
+  findOne(
+    @Req() req: AuthenticatedRequest,
+    @Param('assignmentId', ParseIntPipe) assignmentId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.submissionService.findOne(
+      req.user.userId,
+      req.user.role,
+      assignmentId,
+      id,
+    );
+  }
+
+  // FACULTY OR STUDENT: Download submission file
+  @Get('assignments/:assignmentId/submissions/:id/download')
+  @Roles('Faculty', 'Student')
+  @ApiOperation({
+    summary: 'Download a submission file',
+    description:
+      'Allows Faculty or the submitting Student to download an assignment submission file, subject to service-level access checks.',
+  })
+  @ApiParam({
+    name: 'assignmentId',
+    type: Number,
+    description: 'ID of the assignment',
+    example: 1,
+  })
+  @ApiParam({
+    name: 'id',
+    type: Number,
+    description: 'ID of the submission',
+    example: 1,
+  })
+  @ApiProduces('application/octet-stream')
+  @ApiResponse({
+    status: 200,
+    description: 'Submission file downloaded successfully.',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized. JWT token is missing or invalid.',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'Forbidden. User cannot download this submission.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Assignment, submission, or file not found.',
+  })
+  async download(
+    @Req() req: AuthenticatedRequest,
+    @Param('assignmentId', ParseIntPipe) assignmentId: number,
+    @Param('id', ParseIntPipe) id: number,
+    @Res() res: Response,
+  ) {
+    const submission =
+      await this.submissionService.getSubmissionForDownload(
+        req.user.userId,
+        req.user.role,
+        assignmentId,
+        id,
+      );
+
+    if (!submission.filePath) {
+      throw new NotFoundException('Submission file not found.');
+    }
+
+    return res.download(
+      submission.filePath,
+      submission.fileName,
+    );
+  }
+}

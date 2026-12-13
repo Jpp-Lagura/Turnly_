@@ -1,0 +1,522 @@
+/* ------------------------------------------------------------
+   Turnly – Global Animations & Micro-Interactions
+   Covers page navigation, stats, cards, tables, modals,
+   drawers, dropdowns, buttons, rubrics, charts, and toasts.
+   ------------------------------------------------------------ */
+
+@keyframes turnlyFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes turnlyFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes turnlyPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes turnlyModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes turnlyDrawerSlide {
+  from {
+    opacity: 0.6;
+    transform: translateX(36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes turnlyToastIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes turnlyStrokeDraw {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes turnlySpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes turnlyRefreshPulse {
+  0% { opacity: 1; transform: scale(1); }
+  45% { opacity: 0.62; transform: scale(0.994); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.is-spinning {
+  animation: turnlySpin 0.75s linear infinite;
+}
+
+.is-refreshing {
+  animation: turnlyRefreshPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- 0. App Refresh / Boot Splash ---------- */
+.turnly-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: rgba(246, 247, 251, 0.94);
+  backdrop-filter: blur(6px);
+}
+:root[data-theme="dark"] .turnly-splash {
+  background: rgba(13, 17, 26, 0.94);
+}
+.turnly-splash-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+.turnly-splash-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid #e2e6f3;
+  border-top-color: #5b63e6;
+  animation: turnlySpin 0.75s linear infinite;
+}
+:root[data-theme="dark"] .turnly-splash-ring {
+  border-color: #262e40;
+  border-top-color: #8f96f3;
+}
+.turnly-splash-label {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+  letter-spacing: 0.01em;
+}
+:root[data-theme="dark"] .turnly-splash-label {
+  color: #94a3b8;
+}
+
+.turnly-splash-enter-active,
+.turnly-splash-leave-active {
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+.turnly-splash-enter-from,
+.turnly-splash-leave-to {
+  opacity: 0;
+  transform: scale(1.02);
+}
+
+/* ---------- 1. Page Navigation Transitions ---------- */
+.turnly-page-enter-active,
+.turnly-page-leave-active {
+  transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.turnly-page-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.turnly-page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* ---------- 2. Vue Modal / Drawer / Popover / Toast / Panel Transitions ---------- */
+.turnly-modal-enter-active,
+.turnly-modal-leave-active {
+  transition: opacity 0.2s ease;
+}
+.turnly-modal-enter-active > *,
+.turnly-modal-leave-active > * {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.turnly-modal-enter-from,
+.turnly-modal-leave-to {
+  opacity: 0;
+}
+.turnly-modal-enter-from > *,
+.turnly-modal-leave-to > * {
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+}
+
+.turnly-drawer-enter-active,
+.turnly-drawer-leave-active {
+  transition: opacity 0.22s ease;
+}
+.turnly-drawer-enter-active > *,
+.turnly-drawer-leave-active > * {
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.turnly-drawer-enter-from,
+.turnly-drawer-leave-to {
+  opacity: 0;
+}
+.turnly-drawer-enter-from > *,
+.turnly-drawer-leave-to > * {
+  transform: translateX(100%);
+}
+
+.turnly-pop-enter-active,
+.turnly-pop-leave-active {
+  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.turnly-pop-enter-from,
+.turnly-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+}
+
+.turnly-fade-enter-active,
+.turnly-fade-leave-active {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.turnly-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.turnly-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.turnly-slide-enter-active,
+.turnly-slide-leave-active {
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.turnly-slide-enter-from,
+.turnly-slide-leave-to {
+  opacity: 0;
+  transform: translateX(14px);
+}
+
+.turnly-toast-enter-active,
+.turnly-toast-leave-active {
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.turnly-toast-enter-from,
+.turnly-toast-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 14px) scale(0.96);
+}
+
+/* ---------- 3. Page Headers & Hero Sections ---------- */
+.tl-hero,
+.admin-heading,
+.tx-heading,
+.um-heading,
+.page-header,
+.asg-head,
+.page-head {
+  animation: turnlyFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- 4. Stat Cards (Staggered Entrance + Hover Lift) ---------- */
+.tl-stat,
+.admin-stat,
+.tx-stat,
+.um-stat,
+.stat-card,
+.gr-stat {
+  animation: turnlyFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.tl-stat:nth-child(1),
+.admin-stat:nth-child(1),
+.tx-stat:nth-child(1),
+.um-stat:nth-child(1),
+.stat-card:nth-child(1),
+.gr-stat:nth-child(1) { animation-delay: 0.03s; }
+
+.tl-stat:nth-child(2),
+.admin-stat:nth-child(2),
+.tx-stat:nth-child(2),
+.um-stat:nth-child(2),
+.stat-card:nth-child(2),
+.gr-stat:nth-child(2) { animation-delay: 0.07s; }
+
+.tl-stat:nth-child(3),
+.admin-stat:nth-child(3),
+.tx-stat:nth-child(3),
+.um-stat:nth-child(3),
+.stat-card:nth-child(3),
+.gr-stat:nth-child(3) { animation-delay: 0.11s; }
+
+.tl-stat:nth-child(4),
+.admin-stat:nth-child(4),
+.tx-stat:nth-child(4),
+.um-stat:nth-child(4),
+.stat-card:nth-child(4),
+.gr-stat:nth-child(4) { animation-delay: 0.15s; }
+
+.tx-stat:nth-child(5) { animation-delay: 0.19s; }
+
+.tl-stat:hover,
+.admin-stat:hover,
+.tx-stat:hover,
+.um-stat:hover,
+.stat-card:hover,
+.gr-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.14);
+}
+
+.tl-stat-icon,
+.admin-stat-icon,
+.tx-stat-icon,
+.um-stat-icon {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tl-stat:hover .tl-stat-icon,
+.admin-stat:hover .admin-stat-icon,
+.tx-stat:hover .tx-stat-icon,
+.um-stat:hover .um-stat-icon {
+  transform: scale(1.08);
+}
+
+/* ---------- 5. Cards, Panels, Course Cards & Banners ---------- */
+.tl-card,
+.admin-panel,
+.card,
+.tx-card,
+.um-directory,
+.asg-card,
+.course-card,
+.gr-card,
+.tl-course,
+.tl-banner,
+.tl-draft-banner,
+.asg-banner {
+  animation: turnlyFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.2s ease;
+}
+
+.tl-a-card:hover,
+.tl-side.tl-course:hover,
+.course-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.16);
+}
+
+/* ---------- 6. Rows, Queues, Lists, Rubric & Table Interactions ---------- */
+.tl-row,
+.tl-q-row,
+.tl-trow,
+.tl-gb-trow,
+.tl-assign,
+.tl-list li,
+.tl-rubric-row,
+.tl-rubric-item,
+.asg-row,
+.asg-rubric-item,
+.deadline-item,
+.gr-row,
+.gr-fb,
+.um-table tbody tr,
+.tx-table tbody tr,
+.assignments-table tbody tr {
+  transition: background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s ease;
+}
+
+.tl-row:hover,
+.tl-q-row:hover,
+.tl-trow:hover,
+.tl-gb-trow:hover,
+.asg-row:hover,
+.deadline-item:hover,
+.gr-row:hover,
+.um-table tbody tr:hover,
+.tx-table tbody tr:hover,
+.assignments-table tbody tr:hover {
+  background-color: rgba(91, 99, 230, 0.04);
+}
+
+/* ---------- 7. Buttons, Tabs, Pills, Menus & Inputs ---------- */
+.tl-btn,
+.btn-submit,
+.btn-view,
+.asg-submit,
+.asg-page-btn,
+.um-add-button,
+.um-edit-btn,
+.um-delete-btn,
+.um-more-btn,
+.um-pagination button,
+.tx-refresh-btn,
+.tx-export-btn,
+.tl-suggest-add,
+.tl-tabs button,
+.tl-link,
+.tl-link-btn,
+.tl-icon-btn,
+.icon-btn,
+.filter-dropdown {
+  transition: background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tl-btn:not(:disabled):active,
+.btn-submit:not(:disabled):active,
+.btn-view:not(:disabled):active,
+.asg-submit:not(:disabled):active,
+.um-add-button:not(:disabled):active,
+.tx-refresh-btn:not(:disabled):active,
+.tx-export-btn:not(:disabled):active,
+.tl-suggest-add:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.tl-pill,
+.pill,
+.asg-pill,
+.tx-pill,
+.um-role,
+.um-status {
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.tl-menu,
+.um-action-menu,
+.notification-panel {
+  animation: turnlyPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+
+/* ---------- 8. Calendar Days & Deadlines ---------- */
+.tl-cal-grid .tl-day,
+.cal-day,
+.calendar-day {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+.tl-cal-grid .tl-day:hover,
+.cal-day:hover,
+.calendar-day:hover {
+  transform: scale(1.12);
+}
+
+/* ---------- 9. Progress Bars, Charts & Timelines ---------- */
+.tl-bar i,
+.course-progress-fill,
+.rubric .bar i,
+.progress-fill {
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tx-graph-svg path,
+.tx-graph-svg circle {
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tx-timeline-item {
+  animation: turnlyFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tx-timeline-item:nth-child(2) { animation-delay: 0.05s; }
+.tx-timeline-item:nth-child(3) { animation-delay: 0.1s; }
+.tx-timeline-item:nth-child(4) { animation-delay: 0.15s; }
+
+/* ---------- 10. Overlays, Modals, Drawers & Toasts Fallback Animation ---------- */
+.tl-overlay,
+.um-modal-backdrop,
+.modal-backdrop {
+  animation: turnlyFadeIn 0.18s ease both;
+}
+.tl-modal,
+.um-modal,
+.submit-modal {
+  animation: turnlyModalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tx-drawer-backdrop {
+  animation: turnlyFadeIn 0.2s ease both;
+}
+.tx-drawer {
+  animation: turnlyDrawerSlide 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tl-toast,
+.um-toast,
+.tx-toast {
+  animation: turnlyToastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.asg-panel {
+  animation: turnlyFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---------- 11. Reduced Motion Support ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .turnly-page-enter-active,
+  .turnly-page-leave-active,
+  .turnly-modal-enter-active,
+  .turnly-modal-leave-active,
+  .turnly-drawer-enter-active,
+  .turnly-drawer-leave-active,
+  .turnly-pop-enter-active,
+  .turnly-pop-leave-active,
+  .turnly-fade-enter-active,
+  .turnly-fade-leave-active,
+  .turnly-slide-enter-active,
+  .turnly-slide-leave-active,
+  .turnly-toast-enter-active,
+  .turnly-toast-leave-active {
+    transition: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

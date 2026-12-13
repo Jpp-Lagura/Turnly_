@@ -1,0 +1,48 @@
+/* Assignments page — shared styles live in turnly.css */
+.tl-banner { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 10px; background: var(--tl-soft); margin-bottom: 20px; }
+
+.tl-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.tl-toolbar .tl-tabs { border-bottom: 0; margin: 0; }
+.tl-toolbar .tl-tabs button { padding-bottom: 6px; }
+.tl-assignment-search { display: flex; align-items: center; gap: 6px; height: 36px; margin-left: auto; padding: 0 10px; border: 1px solid var(--tl-border); border-radius: 8px; color: var(--tl-muted); }
+.tl-assignment-search input { width: 150px; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--tl-ink); font: inherit; font-size: 11px; }
+.tl-sort { position: relative; }
+.tl-sort .tl-btn { height: 36px; padding: 0 14px; gap: 6px; }
+.tl-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 170px; margin: 0; padding: 6px; list-style: none; background: var(--tl-card); border: 1px solid var(--tl-border); border-radius: 10px; box-shadow: 0 8px 24px rgba(15, 18, 34, .12); }
+.tl-menu button { width: 100%; border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 6px; font-size: 11.5px; }
+.tl-menu button:hover { background: var(--tl-soft-2); }
+.tl-menu button.tl-on { font-weight: 600; background: var(--tl-soft); }
+
+.tl-a-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.tl-span { grid-column: 1 / -1; }
+.tl-a-card { padding: 20px; display: flex; flex-direction: column; }
+.tl-a-card h3 { margin: 0 0 12px; font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.tl-pills { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tl-due { margin: 0 0 8px; font-size: 11px; color: #4b5068; }
+.tl-desc { margin: 0 0 18px; font-size: 11px; line-height: 1.55; color: #4b5068; min-height: 34px; }
+.tl-a-card .tl-progress-row { margin: 0 0 6px; font-size: 11px; }
+.tl-a-card .tl-progress-row span { color: var(--tl-muted); }
+.tl-line { margin: 10px 0 16px; font-size: 10px; color: var(--tl-muted); }
+.tl-a-actions { display: flex; gap: 10px; margin-top: auto; }
+.tl-a-actions .tl-btn { height: 36px; }
+
+.tl-grading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px; }
+.tl-grading h2 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
+.tl-grading p { margin: 0; font-size: 11px; color: var(--tl-muted); line-height: 1.55; }
+.tl-grading .tl-btn { height: 40px; flex-shrink: 0; }
+
+/* modal bits */
+.tl-two { display: grid; grid-template-columns: 1fr 120px; gap: 12px; }
+.tl-textarea { min-height: 80px; margin-bottom: 0; }
+.tl-between { justify-content: space-between; align-items: center; }
+.tl-modal-actions { display: flex; gap: 8px; }
+.tl-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tl-grade { display: flex; align-items: center; gap: 6px; }
+.tl-grade .tl-input { width: 72px; padding: 6px 8px; }
+.tl-list li { gap: 12px; flex-wrap: wrap; }
+.tl-modal-wide { width: min(560px, 100%); }
+
+@media (max-width: 900px) {
+  .tl-a-grid { grid-template-columns: 1fr; }
+  .tl-grading { flex-direction: column; align-items: flex-start; }
+}
