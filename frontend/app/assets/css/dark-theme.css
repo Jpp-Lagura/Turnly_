@@ -1481,6 +1481,92 @@
   }
 }
 
+/* Admin Departments (Create / Assign Instructor modals) */
+:root[data-theme="dark"] .dept-modal-backdrop {
+  background: rgba(5, 8, 16, 0.65);
+}
+
+:root[data-theme="dark"] .dept-modal {
+  background: #151b28;
+  border-color: #262e40;
+  color: #e8ecf4;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+:root[data-theme="dark"] .dept-modal-head {
+  border-bottom-color: #262e40;
+}
+
+:root[data-theme="dark"] .dept-modal-head h2 {
+  color: #e8ecf4;
+}
+
+:root[data-theme="dark"] .dept-modal-head p {
+  color: #8f9bb3;
+}
+
+:root[data-theme="dark"] .dept-icon-button {
+  color: #8f9bb3;
+}
+
+:root[data-theme="dark"] .dept-icon-button:hover:not(:disabled) {
+  background: #1c2332;
+  color: #e8ecf4;
+}
+
+:root[data-theme="dark"] .dept-field {
+  color: #b4bccd;
+}
+
+:root[data-theme="dark"] .dept-field small {
+  color: #7f8aa3;
+}
+
+:root[data-theme="dark"] .dept-field input,
+:root[data-theme="dark"] .dept-field select,
+:root[data-theme="dark"] .dept-field textarea {
+  background: #0f1420;
+  border-color: #2a3347;
+  color: #e8ecf4;
+  color-scheme: dark;
+}
+
+:root[data-theme="dark"] .dept-field input:focus,
+:root[data-theme="dark"] .dept-field select:focus,
+:root[data-theme="dark"] .dept-field textarea:focus {
+  border-color: #8f96f3;
+  box-shadow: 0 0 0 3px rgba(143, 150, 243, 0.16);
+}
+
+:root[data-theme="dark"] .dept-field input::placeholder,
+:root[data-theme="dark"] .dept-field textarea::placeholder {
+  color: #7f8aa3;
+}
+
+:root[data-theme="dark"] .dept-form-error {
+  color: #ff8f94;
+}
+
+:root[data-theme="dark"] .dept-modal .dept-button-secondary {
+  background: #1c2332;
+  border-color: #2a3347;
+  color: #e8ecf4;
+}
+
+:root[data-theme="dark"] .dept-modal .dept-button-secondary:hover:not(:disabled) {
+  background: #252e42;
+}
+
+:root[data-theme="dark"] .dept-modal .dept-button-primary {
+  background: #f1f3f9;
+  border-color: #f1f3f9;
+  color: #0d111a;
+}
+
+:root[data-theme="dark"] .dept-modal .dept-button-primary:hover:not(:disabled) {
+  background: #dbe2f0;
+}
+
 /* ================= Auth & Landing ================= */
 :root[data-theme="dark"] .auth {
   --brand: #f1f3f9;

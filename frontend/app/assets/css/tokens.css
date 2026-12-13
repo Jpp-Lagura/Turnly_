@@ -71,6 +71,11 @@
   --duration-fast: 140ms;
   --duration-base: 200ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 160ms;
+  --motion-base: 220ms;
+  --motion-enter: 340ms;
+  --motion-stagger: 40ms;
   --sidebar-width: 248px;
   --topbar-height: 64px;
 

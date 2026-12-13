@@ -52,6 +52,7 @@ function submitForm() {
     departmentName,
     ...(code ? { code } : {}),
     ...(form.description.trim() ? { description: form.description.trim() } : {}),
+    ...(form.instructorUserId ? { instructorUserId: form.instructorUserId } : {}),
   })
 }
 </script>

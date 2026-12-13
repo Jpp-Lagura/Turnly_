@@ -73,6 +73,11 @@
   }
 }
 
+@keyframes turnlyBarGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @keyframes turnlySpin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
@@ -242,10 +247,12 @@
 .admin-heading,
 .tx-heading,
 .um-heading,
+.rep-head,
+.dept-heading,
 .page-header,
 .asg-head,
 .page-head {
-  animation: turnlyFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: turnlyFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* ---------- 4. Stat Cards (Staggered Entrance + Hover Lift) ---------- */
@@ -253,9 +260,11 @@
 .admin-stat,
 .tx-stat,
 .um-stat,
+.rep-kpi,
+.dept-stat,
 .stat-card,
 .gr-stat {
-  animation: turnlyFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: turnlyFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.2s ease,
     border-color 0.2s ease;
@@ -264,6 +273,8 @@
 .admin-stat:nth-child(1),
 .tx-stat:nth-child(1),
 .um-stat:nth-child(1),
+.rep-kpi:nth-child(1),
+.dept-stat:nth-child(1),
 .stat-card:nth-child(1),
 .gr-stat:nth-child(1) { animation-delay: 0.03s; }
 
@@ -271,6 +282,8 @@
 .admin-stat:nth-child(2),
 .tx-stat:nth-child(2),
 .um-stat:nth-child(2),
+.rep-kpi:nth-child(2),
+.dept-stat:nth-child(2),
 .stat-card:nth-child(2),
 .gr-stat:nth-child(2) { animation-delay: 0.07s; }
 
@@ -278,6 +291,8 @@
 .admin-stat:nth-child(3),
 .tx-stat:nth-child(3),
 .um-stat:nth-child(3),
+.rep-kpi:nth-child(3),
+.dept-stat:nth-child(3),
 .stat-card:nth-child(3),
 .gr-stat:nth-child(3) { animation-delay: 0.11s; }
 
@@ -285,15 +300,20 @@
 .admin-stat:nth-child(4),
 .tx-stat:nth-child(4),
 .um-stat:nth-child(4),
+.rep-kpi:nth-child(4),
+.dept-stat:nth-child(4),
 .stat-card:nth-child(4),
 .gr-stat:nth-child(4) { animation-delay: 0.15s; }
 
-.tx-stat:nth-child(5) { animation-delay: 0.19s; }
+.tx-stat:nth-child(5),
+.rep-kpi:nth-child(5) { animation-delay: 0.19s; }
 
 .tl-stat:hover,
 .admin-stat:hover,
 .tx-stat:hover,
 .um-stat:hover,
+.rep-kpi:hover,
+.dept-stat:hover,
 .stat-card:hover,
 .gr-stat:hover {
   transform: translateY(-2px);
@@ -303,19 +323,25 @@
 .tl-stat-icon,
 .admin-stat-icon,
 .tx-stat-icon,
-.um-stat-icon {
+.um-stat-icon,
+.rep-kpi-icon,
+.dept-stat-icon {
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tl-stat:hover .tl-stat-icon,
 .admin-stat:hover .admin-stat-icon,
 .tx-stat:hover .tx-stat-icon,
-.um-stat:hover .um-stat-icon {
+.um-stat:hover .um-stat-icon,
+.rep-kpi:hover .rep-kpi-icon,
+.dept-stat:hover .dept-stat-icon {
   transform: scale(1.08);
 }
 
 /* ---------- 5. Cards, Panels, Course Cards & Banners ---------- */
 .tl-card,
 .admin-panel,
+.rep-panel,
+.dept-panel,
 .card,
 .tx-card,
 .um-directory,
@@ -326,11 +352,20 @@
 .tl-banner,
 .tl-draft-banner,
 .asg-banner {
-  animation: turnlyFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: turnlyFadeUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   transition: border-color 0.2s ease,
     box-shadow 0.2s ease,
     transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     background-color 0.2s ease;
+}
+
+/* Panel cascade within grouped rows */
+.rep-trend-row .rep-panel:nth-child(2),
+.rep-breakdowns .rep-panel:nth-child(2) {
+  animation-delay: calc(var(--motion-stagger, 40ms) * 2);
+}
+.departments-page .dept-panel {
+  animation-delay: calc(var(--motion-stagger, 40ms) * 3);
 }
 
 .tl-a-card:hover,
@@ -356,6 +391,8 @@
 .gr-fb,
 .um-table tbody tr,
 .tx-table tbody tr,
+.dept-table tbody tr,
+.rep-table tbody tr,
 .assignments-table tbody tr {
   transition: background-color 0.16s ease,
     border-color 0.16s ease,
@@ -372,6 +409,8 @@
 .gr-row:hover,
 .um-table tbody tr:hover,
 .tx-table tbody tr:hover,
+.dept-table tbody tr:hover,
+.rep-table tbody tr:hover,
 .assignments-table tbody tr:hover {
   background-color: rgba(91, 99, 230, 0.04);
 }
@@ -389,6 +428,13 @@
 .um-pagination button,
 .tx-refresh-btn,
 .tx-export-btn,
+.rep-refresh-btn,
+.rep-export-btn,
+.rep-retry-btn,
+.rep-series-btn,
+.dept-button,
+.dept-assign-button,
+.dept-icon-button,
 .tl-suggest-add,
 .tl-tabs button,
 .tl-link,
@@ -410,6 +456,13 @@
 .um-add-button:not(:disabled):active,
 .tx-refresh-btn:not(:disabled):active,
 .tx-export-btn:not(:disabled):active,
+.rep-refresh-btn:not(:disabled):active,
+.rep-export-btn:not(:disabled):active,
+.rep-retry-btn:not(:disabled):active,
+.rep-series-btn:not(:disabled):active,
+.dept-button:not(:disabled):active,
+.dept-assign-button:not(:disabled):active,
+.dept-icon-button:not(:disabled):active,
 .tl-suggest-add:not(:disabled):active {
   transform: scale(0.97);
 }
@@ -448,12 +501,20 @@
 .tl-bar i,
 .course-progress-fill,
 .rubric .bar i,
-.progress-fill {
+.progress-fill,
+.rep-fill {
   transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.rep-fill {
+  animation: turnlyBarGrow 0.6s var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+  transform-origin: left center;
+}
+
 .tx-graph-svg path,
-.tx-graph-svg circle {
+.tx-graph-svg circle,
+.reports-svg path,
+.reports-svg circle {
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -467,11 +528,13 @@
 /* ---------- 10. Overlays, Modals, Drawers & Toasts Fallback Animation ---------- */
 .tl-overlay,
 .um-modal-backdrop,
+.dept-modal-backdrop,
 .modal-backdrop {
   animation: turnlyFadeIn 0.18s ease both;
 }
 .tl-modal,
 .um-modal,
+.dept-modal,
 .submit-modal {
   animation: turnlyModalIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

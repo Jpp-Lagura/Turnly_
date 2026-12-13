@@ -13,6 +13,7 @@ import {
   UserRound,
   UserRoundPlus,
 } from 'lucide-vue-next'
+import AssignDepartmentInstructorModal from '~/components/admin/departments/AssignDepartmentInstructorModal.vue'
 import CreateDepartmentModal from '~/components/admin/departments/CreateDepartmentModal.vue'
 import { useAdminDepartmentsStore } from '~/stores/admin-departments'
 

@@ -108,16 +108,19 @@ onMounted(() => { void loadReports() })
     <div class="rep-stack" :class="{ 'is-refreshing': refreshing }">
       <AdminReportsKpiGrid :cards="kpiCards" :loading="loading" />
 
-      <AdminReportsTrendPanel
-        v-model:period="chartPeriod"
-        :series="dualTrendSeries"
-        :periods="PERIOD_OPTIONS"
-      />
+      <div class="rep-trend-row">
+        <AdminReportsTrendPanel
+          v-model:period="chartPeriod"
+          :series="dualTrendSeries"
+          :periods="PERIOD_OPTIONS"
+        />
+
+        <AdminReportsActivityMixPanel :transaction-mix="transactionMix" />
+      </div>
 
       <AdminReportsBreakdownPanel
         :submission-breakdown="submissionBreakdown"
         :outcome-mastery="outcomeMastery"
-        :transaction-mix="transactionMix"
       />
 
       <AdminReportsTableCard

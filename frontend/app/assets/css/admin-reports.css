@@ -353,10 +353,18 @@
 .rep-legend-dot.is-tx  { background: #4f46e5; }
 .rep-legend-dot.is-sub { background: #16a34a; }
 
-/* 3-Column Breakdowns */
+/* Engagement Graph + Platform Activity Mix Row */
+.rep-trend-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* 2-Column Breakdowns */
 .rep-breakdowns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 .rep-bar-list {
@@ -848,6 +856,7 @@
 /* Responsive */
 @media (max-width: 1120px) {
   .rep-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rep-trend-row { grid-template-columns: 1fr; }
   .rep-breakdowns { grid-template-columns: 1fr; }
 }
 

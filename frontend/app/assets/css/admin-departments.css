@@ -72,6 +72,132 @@
 .dept-toast { position: fixed; z-index: 80; right: 24px; bottom: 24px; gap: 8px; border: 1px solid #bbf7d0; border-radius: 9px; padding: 11px 15px; background: #f0fdf4; color: #166534; box-shadow: 0 8px 26px #0f172a1a; font-size: 12px; }
 .dept-toast-enter-active, .dept-toast-leave-active { transition: opacity .16s ease, transform .16s ease; }
 .dept-toast-enter-from, .dept-toast-leave-to { opacity: 0; transform: translateY(6px); }
+
+/* ---------- Dark Theme ---------- */
+:root[data-theme="dark"] .departments-page {
+  background: #0d111a;
+  color: #e8ecf4;
+}
+:root[data-theme="dark"] .dept-heading h1,
+:root[data-theme="dark"] .dept-title h2,
+:root[data-theme="dark"] .dept-stat strong,
+:root[data-theme="dark"] .dept-name-cell strong {
+  color: #e8ecf4;
+}
+:root[data-theme="dark"] .dept-heading p,
+:root[data-theme="dark"] .dept-date,
+:root[data-theme="dark"] .dept-stat-head,
+:root[data-theme="dark"] .dept-muted,
+:root[data-theme="dark"] .dept-empty {
+  color: #8f9bb3;
+}
+:root[data-theme="dark"] .dept-button {
+  border-color: #262e40;
+}
+:root[data-theme="dark"] .dept-button-secondary {
+  background: #151b28;
+  color: #e8ecf4;
+}
+:root[data-theme="dark"] .dept-button-secondary:hover:not(:disabled) {
+  background: #1c2332;
+}
+:root[data-theme="dark"] .dept-button-primary {
+  border-color: #f1f3f9;
+  background: #f1f3f9;
+  color: #0d111a;
+}
+:root[data-theme="dark"] .dept-button-primary:hover:not(:disabled) {
+  background: #dbe2f0;
+}
+:root[data-theme="dark"] .dept-alert {
+  border-color: rgba(248, 113, 113, 0.35);
+  background: rgba(229, 72, 77, 0.12);
+  color: #ff8f94;
+}
+:root[data-theme="dark"] .dept-stat,
+:root[data-theme="dark"] .dept-panel {
+  background: #151b28;
+  border-color: #262e40;
+}
+:root[data-theme="dark"] .tone-indigo { background: #232b45; color: #aab4ff; }
+:root[data-theme="dark"] .tone-green { background: rgba(76, 201, 160, 0.16); color: #4cc9a0; }
+:root[data-theme="dark"] .tone-amber { background: rgba(246, 173, 85, 0.16); color: #fcd34d; }
+:root[data-theme="dark"] .tone-blue { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+:root[data-theme="dark"] .dept-count {
+  background: #1c2332;
+  color: #8f9bb3;
+}
+:root[data-theme="dark"] .dept-search,
+:root[data-theme="dark"] .dept-status-select {
+  background: #0f1420;
+  border-color: #2a3347;
+  color: #7f8aa3;
+}
+:root[data-theme="dark"] .dept-search:focus-within {
+  border-color: #8f96f3;
+  box-shadow: 0 0 0 3px rgba(143, 150, 243, 0.16);
+}
+:root[data-theme="dark"] .dept-search input {
+  color: #e8ecf4;
+}
+:root[data-theme="dark"] .dept-search input::placeholder {
+  color: #7f8aa3;
+}
+:root[data-theme="dark"] .dept-status-select select {
+  color: #e8ecf4;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .dept-table th {
+  background: #1c2332;
+  color: #8f9bb3;
+}
+:root[data-theme="dark"] .dept-table td {
+  border-top-color: #262e40;
+  color: #b4bccd;
+}
+:root[data-theme="dark"] .dept-table tbody tr:hover td {
+  background: #1a2130;
+}
+:root[data-theme="dark"] .dept-name-cell p {
+  color: #8f9bb3;
+}
+:root[data-theme="dark"] .dept-code {
+  background: #1c2332;
+  color: #aab4ff;
+}
+:root[data-theme="dark"] .dept-instructor-chip {
+  border-color: #2a3347;
+  background: #1c2332;
+  color: #b4bccd;
+}
+:root[data-theme="dark"] .dept-avatar {
+  background: #232b45;
+  color: #aab4ff;
+}
+:root[data-theme="dark"] .dept-status.is-active {
+  background: rgba(76, 201, 160, 0.16);
+  color: #4cc9a0;
+}
+:root[data-theme="dark"] .dept-status.is-unassigned {
+  background: rgba(246, 173, 85, 0.16);
+  color: #fcd34d;
+}
+:root[data-theme="dark"] .dept-assign-button {
+  border-color: #2a3347;
+  background: #1c2332;
+  color: #e8ecf4;
+}
+:root[data-theme="dark"] .dept-assign-button:hover {
+  border-color: #394560;
+  background: #252e42;
+  color: #ffffff;
+}
+:root[data-theme="dark"] .dept-toast {
+  border-color: #303a5e;
+  background: #1c2332;
+  color: #e8ecf4;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
 .is-spinning { animation: dept-spin .8s linear infinite; }
 @keyframes dept-spin { to { transform: rotate(360deg); } }
 @media (max-width: 800px) {
