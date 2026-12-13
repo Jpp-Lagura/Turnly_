@@ -15,9 +15,17 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
+    it('should return welcome message on /test', () => {
       expect(appController.getHello()).toEqual({
         message: 'Welcome to the Assignment Grading System API!',
+      });
+    });
+
+    it('should return health payload on /health', () => {
+      expect(appController.health()).toEqual({
+        ok: true,
+        status: 'ok',
+        service: 'turnly',
       });
     });
   });

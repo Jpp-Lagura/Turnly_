@@ -1,9 +1,13 @@
+import { realpathSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 
-const rootDir = fileURLToPath(new URL('./', import.meta.url))
-const appDir = fileURLToPath(new URL('./app/', import.meta.url))
+const rawRootDir = fileURLToPath(new URL('./', import.meta.url))
+const rootDir = `${realpathSync.native(rawRootDir).replace(/\\/g, '/')}/`
+const appDir = `${realpathSync.native(resolve(rawRootDir, 'app')).replace(/\\/g, '/')}/`
+const setupFile = `${realpathSync.native(resolve(rawRootDir, 'tests/setup/nuxt-globals.js')).replace(/\\/g, '/')}`
 
 const PROJECT_AUTO_IMPORTS = [
   { name: 'useAuthStore', from: '~/stores/auth', fileSuffix: '/app/stores/auth.js' },
@@ -75,6 +79,7 @@ function nuxtProjectAutoImports() {
 
 // Standalone Vitest config so the Nuxt build (`nuxt.config.ts`) stays untouched.
 export default defineConfig({
+  root: rootDir,
   plugins: [nuxtImportMetaFlags(), vue(), nuxtProjectAutoImports()],
   resolve: {
     alias: [
@@ -87,7 +92,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['tests/**/*.test.js'],
-    setupFiles: ['./tests/setup/nuxt-globals.js'],
+    setupFiles: [setupFile],
     clearMocks: true,
     unstubGlobals: false,
     css: false,

@@ -20,8 +20,10 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 
 import { mkdirSync } from 'fs';
-import { extname, join } from 'path';
+import { extname } from 'path';
 import { randomUUID } from 'crypto';
+
+import { resolveUploadsSubdir } from '../common/upload-paths.js';
 
 import { JwtAuthGuard } from '../auth/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/roles.guard.js';
@@ -48,11 +50,7 @@ interface AuthenticatedRequest extends Request {
   };
 }
 
-const uploadDirectory = join(
-  process.cwd(),
-  'uploads',
-  'assignments',
-);
+const getUploadDirectory = () => resolveUploadsSubdir('assignments');
 
 const allowedExtensions = [
   '.pdf',
@@ -97,6 +95,7 @@ export class AssignmentFileController {
     FileInterceptor('file', {
       storage: diskStorage({
         destination: (_req, _file, callback) => {
+          const uploadDirectory = getUploadDirectory();
           mkdirSync(uploadDirectory, { recursive: true });
           callback(null, uploadDirectory);
         },

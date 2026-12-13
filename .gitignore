@@ -11,4 +11,7 @@ node_modules/
 **/*.tsbuildinfo
 **/uploads/
 **/*.log
+backend/src/**/*.js
+backend/src/**/*.js.map
+backend/src/**/*.d.ts
 .DS_Store

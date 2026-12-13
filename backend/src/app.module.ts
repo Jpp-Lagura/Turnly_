@@ -32,6 +32,7 @@ import { FeedbackModule } from './feedback/feedback.module.js';
 import { SettingsModule } from './settings/settings.module.js';
 import { ActivityLogsModule } from './activity-logs/activity-logs.module.js';
 import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
+import { AdminBootstrapService } from './bootstrap/admin-bootstrap.service.js';
 
 @Module({
   imports: [
@@ -59,6 +60,6 @@ import { AuditLogsModule } from './audit-logs/audit-logs.module.js';
     AuditLogsModule,
   ],
   controllers: [AppController, CourseController, AssignmentController, EnrollmentController, AssignmentFileController, GradingController, ResourceApiController],
-  providers: [AssignmentService, CourseService, EnrollmentService, AssignmentFileService, GradingService],
+  providers: [AssignmentService, CourseService, EnrollmentService, AssignmentFileService, GradingService, AdminBootstrapService],
 })
 export class AppModule {}

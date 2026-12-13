@@ -19,9 +19,13 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
 
-import { mkdirSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { existsSync, mkdirSync } from 'node:fs';
+import { extname } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import {
+  resolveStoredUploadPath,
+  resolveUploadsSubdir,
+} from '../common/upload-paths.js';
 
 import type { Request, Response } from 'express';
 
@@ -63,7 +67,7 @@ interface AuthenticatedRequest extends Request {
 
 const submissionStorage = diskStorage({
   destination: (req, file, callback) => {
-    const uploadPath = join(process.cwd(), 'uploads', 'submissions');
+    const uploadPath = resolveUploadsSubdir('submissions');
 
     mkdirSync(uploadPath, { recursive: true });
 
@@ -563,8 +567,16 @@ export class SubmissionController {
       throw new NotFoundException('Submission file not found.');
     }
 
-    return res.download(
+    const resolvedPath = resolveStoredUploadPath(
       submission.filePath,
+      'submissions',
+    );
+    if (!resolvedPath || !existsSync(resolvedPath)) {
+      throw new NotFoundException('The physical submission file was not found.');
+    }
+
+    return res.download(
+      resolvedPath,
       submission.fileName,
     );
   }

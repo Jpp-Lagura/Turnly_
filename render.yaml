@@ -7,7 +7,7 @@ services:
     autoDeployTrigger: commit
     buildCommand: npm ci --include=dev && npm run build
     startCommand: npm run start
-    healthCheckPath: /api/health
+    healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV
         value: production
@@ -18,7 +18,10 @@ services:
       - key: NUXT_PUBLIC_API_BASE
         value: /api
       - key: NUXT_API_PROXY_TARGET
-        sync: false
+        fromService:
+          type: web
+          name: turnly-api
+          envVarKey: RENDER_EXTERNAL_URL
 
   - type: web
     name: turnly-api
@@ -34,12 +37,20 @@ services:
         value: production
       - key: NODE_VERSION
         value: 22.22.3
+      - key: HOST
+        value: 0.0.0.0
       - key: DATABASE_URL
         fromDatabase:
           name: turnly-db
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_ADMIN_NAME
+        value: Administrator
 
 databases:
   - name: turnly-db

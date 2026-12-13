@@ -11,6 +11,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { existsSync } from 'fs';
 import { unlink } from 'fs/promises';
 import path from 'path';
+import { resolveStoredUploadPath } from '../common/upload-paths.js';
 
 @Injectable()
 export class AssignmentFileService {
@@ -228,21 +229,12 @@ export class AssignmentFileService {
     fileName: string;
     filePath: string;
   }) {
-    const absolutePath = path.resolve(
-      process.cwd(),
+    const absolutePath = resolveStoredUploadPath(
       assignmentFile.filePath,
-    );
-
-    const uploadDirectory = path.resolve(
-      process.cwd(),
-      'uploads',
       'assignments',
     );
 
-    if (
-      !absolutePath.startsWith(uploadDirectory + path.sep) ||
-      !existsSync(absolutePath)
-    ) {
+    if (!absolutePath || !existsSync(absolutePath)) {
       throw new NotFoundException('The physical assignment file was not found.');
     }
 
@@ -277,18 +269,12 @@ export class AssignmentFileService {
       );
     }
 
-    const absolutePath = path.resolve(
-      process.cwd(),
+    const absolutePath = resolveStoredUploadPath(
       assignmentFile.filePath,
-    );
-
-    const uploadDirectory = path.resolve(
-      process.cwd(),
-      'uploads',
       'assignments',
     );
 
-    if (!absolutePath.startsWith(uploadDirectory + path.sep)) {
+    if (!absolutePath) {
       throw new BadRequestException('Invalid assignment file path.');
     }
 

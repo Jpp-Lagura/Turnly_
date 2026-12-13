@@ -8,7 +8,9 @@ import {
 
 import { PrismaService } from '../prisma/prisma.service.js';
 
+import path from 'node:path';
 import { unlink } from 'node:fs/promises';
+import { resolveStoredUploadPath } from '../common/upload-paths.js';
 
 @Injectable()
 export class SubmissionService {
@@ -133,6 +135,12 @@ export class SubmissionService {
     const status =
       submittedAt > assignment.dueDate ? 'Late' : 'Submitted';
 
+    const relativeStoredPath = path.posix.join(
+      'uploads',
+      'submissions',
+      file.filename,
+    );
+
     let submission;
 
     if (existingSubmission) {
@@ -142,7 +150,7 @@ export class SubmissionService {
         },
         data: {
           fileName: file.originalname,
-          filePath: file.path,
+          filePath: relativeStoredPath,
           submittedAt,
           status,
         },
@@ -150,8 +158,11 @@ export class SubmissionService {
 
       // Remove the previous uploaded file after successful replacement
       if (existingSubmission.filePath) {
+        const previousPath =
+          resolveStoredUploadPath(existingSubmission.filePath, 'submissions') ??
+          existingSubmission.filePath;
         try {
-          await unlink(existingSubmission.filePath);
+          await unlink(previousPath);
         } catch {
           // Ignore cleanup errors
         }
@@ -162,7 +173,7 @@ export class SubmissionService {
           assignmentId,
           studentId,
           fileName: file.originalname,
-          filePath: file.path,
+          filePath: relativeStoredPath,
           submittedAt,
           status,
         },

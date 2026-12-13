@@ -1,7 +1,6 @@
 import tailwindcss from '@tailwindcss/vite'
 
 const isProd = process.env.NODE_ENV === 'production'
-const externalApiProxy = process.env.NUXT_API_PROXY_TARGET?.trim().replace(/\/+$/, '')
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
@@ -57,6 +56,7 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    apiProxyTarget: '',
     public: {
       apiBase: '/api',
     },
@@ -78,17 +78,15 @@ export default defineNuxtConfig({
     '/student/**': { ssr: false },
     '/instructor/**': { ssr: false },
     '/admin/**': { ssr: false },
+    '/healthz': {
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+      },
+    },
     '/api/**': {
       headers: {
         'Cache-Control': 'no-store, no-cache, must-revalidate',
       },
-      ...(externalApiProxy ? { proxy: `${externalApiProxy}/**` } : {}),
-    },
-  },
-
-  $development: {
-    routeRules: {
-      '/api/**': { proxy: 'http://127.0.0.1:3003/**' },
     },
   },
 })

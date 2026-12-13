@@ -21,6 +21,11 @@ export class PrismaService
   }
 
   async onModuleInit() {
+    if (!process.env.DATABASE_URL?.trim()) {
+      throw new Error(
+        'DATABASE_URL environment variable is required to connect to PostgreSQL.',
+      );
+    }
     await this.$connect();
   }
 

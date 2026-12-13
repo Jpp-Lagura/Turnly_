@@ -74,26 +74,25 @@ npm run start
 
 ## Deploy on Render
 
-The frontend is configured for Render via [`render.yaml`](render.yaml) and [`.node-version`](.node-version). Deploy the NestJS API and PostgreSQL database separately; the frontend requires `NUXT_API_PROXY_TARGET`.
+The full stack (Nuxt frontend, NestJS API, and PostgreSQL database) is configured via the repository-root [`../render.yaml`](../render.yaml) Blueprint and [`.node-version`](.node-version).
 
 ### Option 1: Render Blueprint (Recommended)
 1. Commit and push all changes to your GitHub or GitLab repository.
-2. In the [Render Dashboard](https://dashboard.render.com/), click **New + → Blueprint**.
-3. Select your repository and click **Apply**, then configure `NUXT_API_PROXY_TARGET` to your backend URL.
+2. In the [Render Dashboard](https://dashboard.render.com/), click **New + → Blueprint** and select your repository.
+3. Provide `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` when prompted to create your initial Administrator account, then click **Apply**. `NUXT_API_PROXY_TARGET` is automatically wired to `turnly-api`'s `RENDER_EXTERNAL_URL`.
 
 ### Option 2: Manual Render Web Service
-If creating a **New + → Web Service** manually in Render:
+If creating a **New + → Web Service** manually in Render (`Root Directory`: `frontend`):
 - **Runtime**: `Node`
 - **Build Command**: `npm ci --include=dev && npm run build`
 - **Start Command**: `npm run start`
-- **Health Check Path**: `/api/health`
+- **Health Check Path**: `/healthz` (and `/api/health` to verify backend proxy connectivity)
 - **Environment Variables**:
   - `NODE_ENV` = `production`
-  - `NODE_VERSION` = `22`
+  - `NODE_VERSION` = `22.22.3`
   - `NITRO_HOST` = `0.0.0.0`
   - `NUXT_PUBLIC_API_BASE` = `/api`
-  - `NUXT_API_PROXY_TARGET` = your deployed NestJS API origin
+  - `NUXT_API_PROXY_TARGET` = your deployed NestJS API origin (evaluated at runtime; no rebuild required when updated)
 
 > **Backend setup:**
-> Deploy the NestJS backend separately with `DATABASE_URL` and `JWT_SECRET` configured, then set the frontend's `NUXT_API_PROXY_TARGET` to its HTTPS origin.
-# Turnly---Frontend
+> See the root [`../README.md`](../README.md) for full backend environment variables (`DATABASE_URL`, `JWT_SECRET`, `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD`, and optional `UPLOADS_DIR`).
