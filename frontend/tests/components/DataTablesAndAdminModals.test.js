@@ -1,6 +1,8 @@
 import { reactive } from 'vue'
 import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import AdminSidebar from '~/components/layout/AdminSidebar.vue'
+import { useAuthStore } from '~/stores/auth'
 import DashboardAssignmentsTable from '~/components/student/dashboard/DashboardAssignmentsTable.vue'
 import UsersTableCard from '~/components/admin/users/UsersTableCard.vue'
 import UsersModals from '~/components/admin/users/UsersModals.vue'
@@ -302,6 +304,33 @@ describe('Data tables, admin modals, and loading/empty/error UI states', () => {
 
       await buttons[0].trigger('click')
       expect(wrapper.emitted('select-card')?.[0]).toEqual([cards[0]])
+    })
+
+    it('renders an SVG icon for every AdminSidebar navigation link including Department (/admin/departments)', () => {
+      globalThis.$fetch = vi.fn().mockResolvedValue([])
+      const auth = useAuthStore()
+      auth.user = { id: 1, name: 'Site Admin', email: 'admin@turnly.com', role: 'admin' }
+
+      const wrapper = mount(AdminSidebar, {
+        global: {
+          stubs: {
+            LayoutTopbar: true,
+            Icon: false,
+          },
+        },
+      })
+
+      const navLinks = wrapper.findAll('nav[aria-label="Administration workspace"] a')
+      expect(navLinks.length).toBeGreaterThanOrEqual(8)
+
+      const departmentLink = navLinks.find((link) => link.attributes('href') === '/admin/departments')
+      expect(departmentLink).toBeDefined()
+      expect(departmentLink.text()).toContain('Department')
+      expect(departmentLink.find('svg').exists()).toBe(true)
+
+      for (const link of navLinks) {
+        expect(link.find('svg').exists()).toBe(true)
+      }
     })
   })
 })

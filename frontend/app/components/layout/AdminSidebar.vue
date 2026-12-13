@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
   LayoutGrid,
@@ -17,7 +17,7 @@ import { useSettingsStore } from '~/stores/settings'
 import { initialsOf } from '~/utils/db'
 import { hasPermission } from '~/utils/permissions'
 
-const ICONS = {
+const ICONS: Record<string, unknown> = {
   LayoutGrid,
   Users,
   BookOpen,
@@ -120,7 +120,7 @@ async function logout() {
           :exact-active-class="item.exact ? 'active' : undefined"
           :active-class="item.exact ? undefined : 'active'"
         >
-          <component :is="ICONS[item.icon]" :size="18" />
+          <component :is="ICONS[item.icon] || LayoutGrid" :size="18" />
           <span>{{ item.label }}</span>
         </NuxtLink>
 

@@ -8,7 +8,7 @@
 .departments-page * { box-sizing: border-box; }
 .dept-heading, .dept-heading-actions, .dept-button, .dept-date, .dept-panel-head,
 .dept-title, .dept-filters, .dept-search, .dept-status-select, .dept-stat-head,
-.dept-instructor-chip, .dept-toast {
+.dept-stat-icon, .dept-instructor-chip, .dept-toast {
   display: flex;
   align-items: center;
 }
@@ -29,7 +29,7 @@
 .dept-stat, .dept-panel { border: 1px solid #e5e9f0; border-radius: 11px; background: #fff; }
 .dept-stat { padding: 14px 16px 16px; }
 .dept-stat-head { justify-content: space-between; gap: 8px; color: #4b556b; font-size: 11px; font-weight: 600; }
-.dept-stat-icon { width: 28px; height: 28px; justify-content: center; border-radius: 7px; }
+.dept-stat-icon { width: 28px; height: 28px; flex-shrink: 0; justify-content: center; border-radius: 7px; }
 .tone-indigo { background: #eef2ff; color: #4f46e5; }
 .tone-green { background: #dcfce7; color: #16a34a; }
 .tone-amber { background: #fef3c7; color: #d97706; }
