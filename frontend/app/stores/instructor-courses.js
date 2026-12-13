@@ -95,21 +95,24 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
           id: st.id,
           userId: st.userId ?? null,
           name: st.name || matchedUser?.name || 'Student',
-          email: matchedUser?.email || '',
-          studentId: matchedUser?.studentId || '',
+          email: st.email || matchedUser?.email || '',
+          studentId: st.studentId || matchedUser?.studentId || '',
+          department: st.department || matchedUser?.department || '',
           persisted: true,
         })
       }
       for (const u of users) {
         if (String(u.role || '').toLowerCase() !== 'student') continue
+        if (String(u.status || 'Active') !== 'Active') continue
         if (seenUserIds.has(String(u.id))) continue
         directory.push({
-          id: `stu-${u.id}`,
+          id: u.studentProfileId ?? `stu-${u.id}`,
           userId: u.id,
           name: u.name,
           email: u.email || '',
           studentId: u.studentId || '',
-          persisted: false,
+          department: u.department || '',
+          persisted: u.studentProfileId != null,
         })
       }
       this.studentDirectory = directory
@@ -277,11 +280,12 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
               st.studentId.toLowerCase() === q
           ) ?? null
 
-      const studentId = matched?.id || `stu-${Date.now()}`
+      const tempStudentId = matched?.id ?? `stu-${Date.now()}`
       const name = matched?.name || rawName
       const alreadyEnrolled = this.courseStudents.some(
         (s) =>
-          String(s.studentId) === String(studentId) ||
+          String(s.studentId) === String(tempStudentId) ||
+          (matched?.userId != null && s.userId != null && String(s.userId) === String(matched.userId)) ||
           s.name.trim().toLowerCase() === name.trim().toLowerCase()
       )
       if (alreadyEnrolled) {
@@ -289,70 +293,129 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
         return false
       }
 
-      if (matched && !matched.persisted) {
-        matched.persisted = true
-        void apiFetch('students', {
-          method: 'POST',
-          body: { id: studentId, userId: matched.userId, name },
-        }).catch(() => {})
-      } else if (!matched) {
-        const entry = {
-          id: studentId,
+      const courseRef = this.selectedCourse
+      const courseIdKey = this.selectedCourseId
+      const tempEnrollmentId = `enr-${Date.now()}-${++uid}`
+      const tempRowId = `${courseIdKey}-${tempStudentId}`
+
+      let directoryEntry = matched
+      if (!directoryEntry) {
+        directoryEntry = {
+          id: tempStudentId,
           userId: null,
           name,
           email: '',
           studentId: '',
-          persisted: true,
+          department: '',
+          persisted: false,
         }
-        this.studentDirectory.push(entry)
-        void apiFetch('students', {
-          method: 'POST',
-          body: { id: studentId, userId: null, name },
-        }).catch(() => {})
+        this.studentDirectory.push(directoryEntry)
       }
 
-      const enrollmentId = `enr-${Date.now()}-${++uid}`
-      const numericCourseId = Number(this.selectedCourse.id)
-      const courseIdForDb = Number.isFinite(numericCourseId) ? numericCourseId : this.selectedCourse.id
-      void apiFetch('enrollments', {
-        method: 'POST',
-        body: { id: enrollmentId, studentId, courseId: courseIdForDb },
-      }).catch(() => {})
-
-      this.students.push({
-        id: `${this.selectedCourseId}-${studentId}`,
-        enrollmentId,
-        studentId,
-        userId: matched?.userId ?? null,
+      const optimisticRow = {
+        id: tempRowId,
+        enrollmentId: tempEnrollmentId,
+        studentId: tempStudentId,
+        userId: directoryEntry?.userId ?? null,
         submissionId: null,
-        courseId: this.selectedCourseId,
+        courseId: courseIdKey,
         name,
-        section: this.selectedCourse.section,
+        section: courseRef.section,
         report: 'Not submitted',
         score: null,
         reviewStatus: 'not-submitted',
         sql: '—',
-      })
-      this.selectedCourse.students += 1
+      }
+      this.students.push(optimisticRow)
+      courseRef.students += 1
+
+      const parsedCourseId = Number(courseRef.id)
+      const validCourseId =
+        Number.isInteger(parsedCourseId) && parsedCourseId > 0 ? parsedCourseId : courseRef.id
+      const parsedStudentId = Number(directoryEntry?.id)
+      const validStudentId =
+        Number.isInteger(parsedStudentId) && parsedStudentId > 0 ? parsedStudentId : undefined
+      const parsedUserId = Number(directoryEntry?.userId)
+      const validUserId =
+        Number.isInteger(parsedUserId) && parsedUserId > 0 ? parsedUserId : undefined
+
+      void (async () => {
+        try {
+          let resolvedStudentId = validStudentId
+          if (!resolvedStudentId && !validUserId) {
+            const createdStudent = await apiFetch('students', {
+              method: 'POST',
+              body: { userId: null, name },
+            })
+            const newId = Number(createdStudent?.id)
+            if (Number.isInteger(newId) && newId > 0) {
+              resolvedStudentId = newId
+              directoryEntry.id = newId
+              directoryEntry.persisted = true
+            }
+          }
+
+          const enrollPayload = {
+            courseId: validCourseId,
+            ...(resolvedStudentId ? { studentId: resolvedStudentId } : {}),
+            ...(validUserId ? { userId: validUserId } : {}),
+          }
+          const createdEnrollment = await apiFetch('enrollments', {
+            method: 'POST',
+            body: enrollPayload,
+          })
+
+          const realEnrollmentId = createdEnrollment?.id ?? createdEnrollment?.enrollmentId
+          const realStudentId = createdEnrollment?.studentId ?? resolvedStudentId
+          const targetRow = this.students.find((r) => r.id === tempRowId)
+          if (targetRow) {
+            if (realEnrollmentId != null) targetRow.enrollmentId = realEnrollmentId
+            if (realStudentId != null) {
+              targetRow.studentId = realStudentId
+              targetRow.id = `${courseIdKey}-${realStudentId}`
+              directoryEntry.id = realStudentId
+              directoryEntry.persisted = true
+            }
+          }
+        } catch (err) {
+          const idx = this.students.findIndex((r) => r.id === tempRowId)
+          if (idx >= 0) this.students.splice(idx, 1)
+          courseRef.students = Math.max(0, courseRef.students - 1)
+          const msg = err?.data?.message ?? err?.response?._data?.message
+          this.flash(typeof msg === 'string' && msg ? msg : `Unable to enroll ${name}`)
+        }
+      })()
 
       const auth = useAuthStore()
+      const corrId = createCorrelationId()
       void recordTransaction({
         type: 'Enrollment',
         actor: auth.user?.name || 'Instructor',
         actorRole: 'Instructor',
         actorEmail: auth.user?.email || '',
         userId: auth.user?.id ?? null,
-        description: `Added ${name} to ${this.selectedCourse.code} roster`,
+        description: `Assigned ${name} to ${courseRef.code} roster`,
         status: 'Success',
-        course: `${this.selectedCourse.code} · ${this.selectedCourse.title}`,
+        course: `${courseRef.code} · ${courseRef.title}`,
       })
       void logActivity({
         user: auth.user,
         activity_type: 'USER_ACTION',
         module: 'Courses',
         action: 'CREATE',
-        description: `Enrolled ${name} in ${this.selectedCourse.code}`,
-        reference_id: String(this.selectedCourse.id),
+        description: `Assigned student ${name} to ${courseRef.code}`,
+        reference_id: String(courseRef.id),
+      })
+      void logAudit({
+        actor: auth.user,
+        event_category: 'ACADEMIC_RECORD',
+        action: 'STUDENT_COURSE_ASSIGNED',
+        target_type: 'ENROLLMENT',
+        target_id: String(courseRef.id),
+        old_values: null,
+        new_values: { studentName: name, courseId: courseRef.id, courseCode: courseRef.code },
+        status: 'SUCCESS',
+        correlation_id: corrId,
       })
 
       this.flash(`${name} added`)

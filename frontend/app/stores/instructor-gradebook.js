@@ -7,7 +7,9 @@ import { logAudit } from '~/utils/audit-logs'
 import {
   fetchTables,
   formatCourseBanner,
+  pickFeedback,
   pickInstructorCourse,
+  resolveInstructorFacultyIds,
   toInstructorSubmissionStatus,
 } from '~/utils/db'
 import {
@@ -16,6 +18,7 @@ import {
   evaluateRubricEntry,
   normalizeAssignmentRubric,
   sumRubricMax,
+  syncSubmissionFeedback,
   syncSubmissionRubricScores,
 } from '~/utils/rubrics'
 
@@ -30,6 +33,7 @@ export const STATUS_FILTERS = [
 export const useInstructorGradebookStore = defineStore('instructor-gradebook', {
   state: () => ({
     loaded: false,
+    ownerFacultyId: null,
     course: { id: null, code: '', title: '', term: '', section: '', students: 0 },
     assignments: [],
     records: [],
@@ -216,15 +220,25 @@ export const useInstructorGradebookStore = defineStore('instructor-gradebook', {
     async load(force = false) {
       if (this.loaded && !force) return
       const auth = useAuthStore()
-      const { courses, assignments, submissions, students, enrollments, faculty, rubricScores } = await fetchTables([
-        'courses',
-        'assignments',
-        'submissions',
-        'students',
-        'enrollments',
-        'faculty',
-        'rubricScores',
+      const [tables, feedbackRows] = await Promise.all([
+        fetchTables([
+          'courses',
+          'assignments',
+          'submissions',
+          'students',
+          'enrollments',
+          'faculty',
+          'rubricScores',
+        ]),
+        Promise.resolve(apiFetch('feedback')).catch(() => []),
       ])
+      const { courses, assignments, submissions, students, enrollments, faculty, rubricScores } = tables
+      const feedbackList = Array.isArray(feedbackRows) ? feedbackRows : []
+
+      const facIds = [...resolveInstructorFacultyIds(auth.user, faculty)]
+      this.ownerFacultyId = facIds.length
+        ? (Number.isFinite(Number(facIds[0])) ? Number(facIds[0]) : facIds[0])
+        : null
 
       const primaryCourse = pickInstructorCourse(courses, auth.user, faculty)
       const courseId = primaryCourse?.id
@@ -235,15 +249,23 @@ export const useInstructorGradebookStore = defineStore('instructor-gradebook', {
       )
       const courseStudents = students.filter((s) => enrolledIds.has(String(s.id)))
       const courseAssigns = assignments.filter((a) => String(a.courseId) === String(courseId))
+      const fallbackWeight = Math.round((100 / Math.max(1, courseAssigns.length)) * 100) / 100
 
       this.course = formatCourseBanner(primaryCourse, courseStudents.length)
       this.assignments = courseAssigns.map((a) => {
         const rubric = normalizeAssignmentRubric(a)
+        const rawWeight = Number(a.courseWeightPercentage)
+        const courseWeightPercentage =
+          Number.isFinite(rawWeight) && rawWeight > 0 && !(rawWeight === 100 && courseAssigns.length > 1)
+            ? rawWeight
+            : fallbackWeight
         return {
           id: a.id,
           title: a.title,
           points: sumRubricMax(rubric) || (a.maxPoints ?? 100),
           dueAt: a.dueDate,
+          courseWeightPercentage,
+          performanceLevels: Array.isArray(a.performanceLevels) ? a.performanceLevels : [],
           rubric,
         }
       })
@@ -255,16 +277,29 @@ export const useInstructorGradebookStore = defineStore('instructor-gradebook', {
             (s) => String(s.assignmentId) === String(a.id) && String(s.studentId) === String(st.id)
           )
           const status = sub ? toInstructorSubmissionStatus(sub.status) : 'missing'
+          const frontendScores = sub
+            ? rubricScores.filter((r) => String(r.submissionId) === String(sub.id))
+            : []
           const savedRows = sub
             ? (Array.isArray(sub.draftRubricScores) && sub.draftRubricScores.length
                 ? sub.draftRubricScores
-                : rubricScores.filter((r) => String(r.submissionId) === String(sub.id)))
+                : frontendScores.length
+                  ? frontendScores
+                  : (Array.isArray(sub.gradingRubricScores) ? sub.gradingRubricScores : []))
             : []
+          const fb = sub ? pickFeedback(feedbackList, sub.id, 'submissions') : null
           scores[a.id] = {
             submissionId: sub?.id ?? null,
+            fileName: sub?.fileName ?? null,
+            fileSize: sub?.fileSize ?? null,
+            pages: sub?.pages ?? 1,
+            note: sub?.note ?? '',
+            submittedAt: sub?.submittedAt ?? null,
             status,
-            score: sub?.score ?? null,
-            draftScore: sub?.draftScore ?? null,
+            score: sub?.score != null ? Number(sub.score) : null,
+            draftScore: sub?.draftScore != null ? Number(sub.draftScore) : null,
+            remarks: sub?.remarks ?? '',
+            feedback: sub?.feedback ?? fb?.comment ?? sub?.draftFeedback ?? '',
             rubricRows: buildSubmissionRubricRows(
               a.rubric,
               savedRows,
@@ -299,11 +334,23 @@ export const useInstructorGradebookStore = defineStore('instructor-gradebook', {
       this.assignmentMenuOpen = false
     },
 
-    openModal(type, record = null) {
+    openModal(type, record = null, assignmentId = null) {
       this.statusMenuOpen = false
       this.assignmentMenuOpen = false
       if (record) this.selectedId = record.id
-      this.modal = { type, record }
+      let resolvedAssignmentId = assignmentId
+      if (type === 'view-grade' && !resolvedAssignmentId) {
+        if (this.assignmentFilter !== 'all') {
+          resolvedAssignmentId = this.assignmentFilter
+        } else {
+          const preferred =
+            this.orderedAssignments.find((a) => record?.scores?.[a.id]?.status === 'graded') ||
+            this.orderedAssignments.find((a) => record?.scores?.[a.id]?.submissionId != null) ||
+            this.orderedAssignments[0]
+          resolvedAssignmentId = preferred?.id ?? null
+        }
+      }
+      this.modal = { type, record, assignmentId: resolvedAssignmentId }
     },
 
     closeModal() {
@@ -514,6 +561,129 @@ export const useInstructorGradebookStore = defineStore('instructor-gradebook', {
           correlation_id: corrId,
         })
         this.flash(`Published ${drafts.length} draft grade${drafts.length === 1 ? '' : 's'}`)
+      } finally {
+        this.saving = false
+      }
+    },
+
+    async updateAssignmentGrade({ recordId, assignmentId, rubricRows = [], remarks = '', feedback = '' }) {
+      const rec = this.records.find((r) => String(r.id) === String(recordId))
+      const assignment = this.orderedAssignments.find((a) => String(a.id) === String(assignmentId))
+      if (!rec || !assignment) return false
+
+      const check = evaluateRubricEntry(rubricRows)
+      if (!check.valid) {
+        this.flash(`${assignment.title}: ${check.error}`)
+        return false
+      }
+
+      const cleanRows = rubricRows.map((r) => ({
+        criterionId: r.criterionId,
+        courseOutcome: r.courseOutcome,
+        criterion: r.criterion,
+        description: r.description || '',
+        maxScore: Number(r.maxScore),
+        score: Number(r.score),
+        ...(r.category ? { category: r.category } : {}),
+        ...(r.weightPercentage != null ? { weightPercentage: r.weightPercentage } : {}),
+      }))
+
+      const prev = rec.scores?.[assignment.id] ?? {
+        submissionId: null,
+        status: 'missing',
+        score: null,
+        draftScore: null,
+        remarks: '',
+        feedback: '',
+        rubricRows: [],
+      }
+      const prevScore = prev.score ?? null
+      const finalPoints = check.total
+      const cleanRemarks = String(remarks ?? '').trim()
+      const cleanFeedback = String(feedback ?? '').trim()
+
+      this.saving = true
+      try {
+        const patches = []
+        if (prev.submissionId != null) {
+          patches.push(
+            apiFetch(`submissions/${prev.submissionId}`, {
+              method: 'PATCH',
+              body: {
+                status: 'graded',
+                score: finalPoints,
+                remarks: cleanRemarks || null,
+                feedback: cleanFeedback || null,
+                draftScore: null,
+                draftRubricScores: null,
+              },
+            }).catch(() => {})
+          )
+          patches.push(syncSubmissionRubricScores(apiFetch, prev.submissionId, cleanRows))
+          if (cleanFeedback) {
+            patches.push(
+              syncSubmissionFeedback(apiFetch, {
+                submissionId: prev.submissionId,
+                facultyId: this.ownerFacultyId,
+                comment: cleanFeedback,
+              })
+            )
+          }
+        }
+        await Promise.all(patches)
+
+        rec.scores = {
+          ...rec.scores,
+          [assignment.id]: {
+            ...prev,
+            status: 'graded',
+            score: finalPoints,
+            draftScore: null,
+            remarks: cleanRemarks,
+            feedback: cleanFeedback,
+            rubricRows: buildSubmissionRubricRows(assignment.rubric || [], cleanRows),
+          },
+        }
+
+        const auth = useAuthStore()
+        const corrId = createCorrelationId()
+        void recordTransaction({
+          type: 'Grade',
+          actor: auth.user?.name || 'Instructor',
+          actorRole: 'Instructor',
+          actorEmail: auth.user?.email || '',
+          userId: auth.user?.id ?? null,
+          description: `Updated grade for ${rec.name} on ${assignment.title} (${finalPoints} / ${assignment.points})`,
+          status: 'Success',
+          course: this.course ? `${this.course.code} · ${this.course.title}` : null,
+        })
+        void logActivity({
+          user: auth.user,
+          activity_type: 'USER_ACTION',
+          module: 'GradeBook',
+          action: 'UPDATE',
+          description: `Updated grade for ${rec.name} on ${assignment.title}`,
+          reference_id: corrId,
+        })
+        void logAudit({
+          actor: auth.user,
+          event_category: 'ACADEMIC_RECORD',
+          action: 'GRADE_PUBLISHED',
+          target_type: 'GRADEBOOK',
+          target_id: String(prev.submissionId ?? rec.studentId ?? rec.id),
+          old_values: { [assignment.title]: prevScore },
+          new_values: {
+            [assignment.title]: finalPoints,
+            remarks: cleanRemarks || null,
+            feedback: cleanFeedback || null,
+          },
+          status: 'SUCCESS',
+          correlation_id: corrId,
+        })
+
+        this.closeModal()
+        this.flash(`Updated grade for ${rec.name}`)
+        return true
       } finally {
         this.saving = false
       }

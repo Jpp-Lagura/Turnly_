@@ -119,6 +119,12 @@ const emit = defineEmits([
                 >
                   Assign courses
                 </NuxtLink>
+                <NuxtLink
+                  v-if="user.role === 'Student'"
+                  :to="`/admin/courses?assignStudent=${user.id}`"
+                >
+                  Assign to course
+                </NuxtLink>
                 <button type="button" @click="emit('toggleStatus', user)">
                   Mark {{ user.status === 'Active' ? 'inactive' : 'active' }}
                 </button>

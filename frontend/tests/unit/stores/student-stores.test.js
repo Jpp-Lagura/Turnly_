@@ -219,4 +219,90 @@ describe('student Pinia stores', () => {
       'text/csv;charset=utf-8'
     )
   })
+
+  it('useGradesStore falls back to an enrolled course semester when the saved workspace term has no courses', async () => {
+    const fixture = buildNormalizedFixture()
+    fixture.courses = fixture.courses.map((course) => ({ ...course, semester: 'Spring 2027' }))
+    fixture.settings = [{ userId: 10, workspace: { semester: 'Fall 2026' } }]
+    fetchTables.mockResolvedValueOnce(fixture)
+
+    const store = useGradesStore()
+    await store.load()
+
+    expect(store.semester).toBe('Spring 2027')
+    expect(store.semesters).toContain('Spring 2027')
+    expect(store.semesters).not.toContain('Fall 2026')
+    expect(store.graded).toHaveLength(1)
+    expect(store.overall).toBe(92)
+    expect(store.courseRows.find((r) => r.code === 'IT202')).toMatchObject({
+      avg: 92,
+      letter: 'A',
+      gradedCount: 1,
+    })
+    expect(store.updatedLabel).not.toBe('')
+  })
+
+  it('useGradesStore keeps a saved workspace term when it matches an enrolled course', async () => {
+    const fixture = buildNormalizedFixture()
+    fixture.settings = [{ userId: 10, workspace: { semester: 'Fall 2026' } }]
+    fetchTables.mockResolvedValueOnce(fixture)
+
+    const store = useGradesStore()
+    await store.load()
+
+    expect(store.semester).toBe('Fall 2026')
+    expect(store.semesters[0]).toBe('Fall 2026')
+  })
+
+  it('useGradesStore renders numeric backend records for a Spring 2027 enrollment', async () => {
+    fetchTables.mockResolvedValueOnce({
+      students: [{ id: 1, userId: 2, name: 'Jpp Lagura' }],
+      enrollments: [{ id: 1, studentId: 1, courseId: 1 }],
+      courses: [{ id: 1, code: 'IT110', name: 'Web Technologies', semester: 'Spring 2027' }],
+      assignments: [
+        { id: 1, courseId: 1, title: 'html css', maxPoints: 100 },
+        { id: 2, courseId: 1, title: 'javascript', maxPoints: 100 },
+      ],
+      submissions: [
+        {
+          id: 1,
+          assignmentId: 1,
+          studentId: 1,
+          status: 'graded',
+          score: 55,
+          gradedAt: '2026-12-13T07:00:25.742Z',
+          feedback: 'Good effort.',
+        },
+      ],
+      feedback: [],
+      faculty: [],
+      settings: [{ userId: 2, workspace: { semester: 'Fall 2026' } }],
+    })
+    const auth = useAuthStore()
+    auth.user = { id: 2, name: 'Jpp Lagura', role: 'student' }
+
+    const store = useGradesStore()
+    await store.load()
+
+    expect(store.semester).toBe('Spring 2027')
+    expect(store.overall).toBe(55)
+    expect(store.pendingCount).toBe(0)
+    expect(store.courseRows).toEqual([
+      {
+        code: 'IT110',
+        name: 'Web Technologies',
+        total: 2,
+        gradedCount: 1,
+        avg: 55,
+        letter: 'F',
+      },
+    ])
+    expect(store.recentFeedback[0]).toMatchObject({
+      assignment: 'html css',
+      score: 55,
+      points: 100,
+      comment: 'Good effort.',
+    })
+    expect(store.updatedLabel).not.toBe('')
+  })
 })

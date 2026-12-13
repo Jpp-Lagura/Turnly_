@@ -3,6 +3,8 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import RubricGrader from '~/components/instructor/RubricGrader.vue'
 import AssignmentsModals from '~/components/instructor/assignments/AssignmentsModals.vue'
+import GradebookTableCard from '~/components/instructor/gradebook/GradebookTableCard.vue'
+import GradebookViewGradeModal from '~/components/instructor/gradebook/GradebookViewGradeModal.vue'
 import { buildStarterRubric } from '~/utils/rubrics'
 
 const sampleRubricRows = [
@@ -170,6 +172,126 @@ describe('RubricGrader and instructor AssignmentsModals components', () => {
 
       await wrapper.find('button.tl-link').trigger('click')
       expect(store.togglePublish).toHaveBeenCalledWith('a-7')
+    })
+  })
+
+  describe('GradebookTableCard and GradebookViewGradeModal', () => {
+    const sampleAssignment = {
+      id: 'a-db',
+      title: 'Database Design Activity',
+      points: 200,
+      courseWeightPercentage: 20,
+      rubric: [
+        { id: 'r1', category: 'Database Structures', courseOutcome: 'CO 1', criterion: 'Identification of Entities and Attributes', description: 'Entities & attributes', maxScore: 30, weightPercentage: 30 },
+        { id: 'r2', category: 'Database Structures', courseOutcome: 'CO 2', criterion: 'Primary Keys, Foreign Keys, and Relationships', description: 'Keys & relationships', maxScore: 40, weightPercentage: 40 },
+        { id: 'r3', category: 'Database Structures', courseOutcome: 'CO 3', criterion: 'ERD Clarity and Organization', description: 'ERD readability', maxScore: 30, weightPercentage: 30 },
+        { id: 'r4', category: 'Accuracy', courseOutcome: 'CO 1', criterion: 'Accuracy of Information', description: 'Reliable info', maxScore: 20, weightPercentage: 40 },
+        { id: 'r5', category: 'Accuracy', courseOutcome: 'CO 2', criterion: 'Correct Application of Concepts', description: 'Applies principles', maxScore: 20, weightPercentage: 30 },
+        { id: 'r6', category: 'Accuracy', courseOutcome: 'CO 3', criterion: 'Completeness and Consistency', description: 'Complete info', maxScore: 20, weightPercentage: 30 },
+        { id: 'r7', category: 'Presentation', courseOutcome: 'CO 3', criterion: 'Organization and Structure', description: 'Logical ideas', maxScore: 20, weightPercentage: 50 },
+        { id: 'r8', category: 'Presentation', courseOutcome: 'CO 3', criterion: 'Visual Design and Clarity', description: 'Formatting & layout', maxScore: 20, weightPercentage: 50 },
+      ],
+    }
+
+    const marioRow = {
+      id: 'gb-1',
+      studentId: 1,
+      name: 'Mario Dela Cruz',
+      section: 'Section A',
+      statusLabel: 'Published',
+      statusPill: 'tl-pill-green',
+      coursePct: '73%',
+      scores: {
+        'a-db': {
+          submissionId: 42,
+          fileName: 'Mario-Dela-Cruz-DatabaseDesignActivity.pdf',
+          submittedAt: '2026-12-05T23:52:00',
+          status: 'graded',
+          score: 145,
+          draftScore: null,
+          remarks: 'The submission demonstrates weaknesses in accuracy and consistency',
+          feedback: 'Review the correctness of the database information.',
+          rubricRows: [
+            { criterionId: 'r1', score: 27 },
+            { criterionId: 'r2', score: 32 },
+            { criterionId: 'r3', score: 24 },
+            { criterionId: 'r4', score: 10 },
+            { criterionId: 'r5', score: 11 },
+            { criterionId: 'r6', score: 12 },
+            { criterionId: 'r7', score: 15 },
+            { criterionId: 'r8', score: 14 },
+          ],
+        },
+      },
+    }
+
+    it('renders View grade alongside Edit in GradebookTableCard and emits view-grade and edit-row', async () => {
+      const wrapper = mount(GradebookTableCard, {
+        props: {
+          course: { id: 1, code: 'IT202', title: 'Database Systems' },
+          assignments: [sampleAssignment],
+          displayedAssignments: [sampleAssignment],
+          totalPoints: 200,
+          rows: [marioRow],
+          totalStudents: 1,
+          selectedId: 'gb-1',
+          search: '',
+          statusFilter: 'all',
+          assignmentFilter: 'all',
+          statusMenuOpen: false,
+          assignmentMenuOpen: false,
+        },
+      })
+
+      const viewBtn = wrapper.find('button.tl-gb-view-btn')
+      expect(viewBtn.exists()).toBe(true)
+      expect(viewBtn.text()).toBe('View grade')
+
+      await viewBtn.trigger('click')
+      expect(wrapper.emitted('view-grade')?.[0]).toEqual([marioRow])
+
+      const editBtn = wrapper.findAll('.tl-gb-actions button').find((b) => b.text() === 'Edit')
+      await editBtn.trigger('click')
+      expect(wrapper.emitted('edit-row')?.[0]).toEqual([marioRow])
+    })
+
+    it('displays normalized CO weights, performance levels, CO cards, and emits update-grade in GradebookViewGradeModal', async () => {
+      const wrapper = mount(GradebookViewGradeModal, {
+        props: {
+          open: true,
+          record: marioRow,
+          course: { id: 1, code: 'IT202', title: 'Database Systems' },
+          assignments: [sampleAssignment],
+          initialAssignmentId: 'a-db',
+          saving: false,
+        },
+      })
+
+      expect(wrapper.text()).toContain('Mario Dela Cruz')
+      expect(wrapper.text()).toContain('Database Design Activity')
+      expect(wrapper.text()).toContain('Mario-Dela-Cruz-DatabaseDesignActivity.pdf')
+      expect(wrapper.text()).toContain('Graded')
+      expect(wrapper.text()).toContain('145.00 / 200.00')
+      expect(wrapper.text()).toContain('69.3%')
+      expect(wrapper.text()).toContain('13.87 / 20.00')
+      expect(wrapper.text()).toContain('Excellent')
+      expect(wrapper.text()).toContain('Proficient')
+      expect(wrapper.text()).toContain('Developing')
+      expect(wrapper.text()).toContain('Needs Improvement')
+
+      const headerBtns = wrapper.findAll('.vg-outline-btn')
+      await headerBtns[0].trigger('click')
+      expect(wrapper.emitted('view-submission')).toHaveLength(1)
+      await headerBtns[1].trigger('click')
+      expect(wrapper.emitted('download-submission')).toHaveLength(1)
+
+      await wrapper.find('#vg-remarks-input').setValue('Updated remarks')
+      await wrapper.find('button.vg-update-btn').trigger('click')
+      expect(wrapper.emitted('update-grade')?.[0]?.[0]).toMatchObject({
+        recordId: 'gb-1',
+        assignmentId: 'a-db',
+        remarks: 'Updated remarks',
+      })
     })
   })
 })

@@ -3,12 +3,14 @@ import {
   MIN_COURSE_OUTCOMES,
   buildStarterRubric,
   buildSubmissionRubricRows,
+  computeWeightedRubricSummary,
   countDistinctOutcomes,
   distributeScoreToRubric,
   evaluateRubricEntry,
   normalizeAssignmentRubric,
   outcomeKey,
   outcomeShortTag,
+  resolvePerformanceLevel,
   splitPointsAcrossCriteria,
   sumRubricMax,
   syncSubmissionFeedback,
@@ -238,6 +240,48 @@ describe('rubrics utilities', () => {
           body: expect.objectContaining({ comment: 'Updated note', facultyId: 3 }),
         })
       )
+    })
+  })
+
+  describe('computeWeightedRubricSummary and resolvePerformanceLevel', () => {
+    it('normalizes per-CO criterion weights to 100%, averages CO scores equally, and computes course-weight contribution', () => {
+      const criteria = [
+        { category: 'Database Structures', courseOutcome: 'CO 1', criterion: 'Entities & Attributes', maxScore: 30, weightPercentage: 30, score: 27 },
+        { category: 'Database Structures', courseOutcome: 'CO 2', criterion: 'Keys & Relationships', maxScore: 40, weightPercentage: 40, score: 32 },
+        { category: 'Database Structures', courseOutcome: 'CO 3', criterion: 'ERD Clarity', maxScore: 30, weightPercentage: 30, score: 24 },
+        { category: 'Accuracy', courseOutcome: 'CO 1', criterion: 'Accuracy of Information', maxScore: 20, weightPercentage: 40, score: 10 },
+        { category: 'Accuracy', courseOutcome: 'CO 2', criterion: 'Correct Application', maxScore: 20, weightPercentage: 30, score: 11 },
+        { category: 'Accuracy', courseOutcome: 'CO 3', criterion: 'Completeness', maxScore: 20, weightPercentage: 30, score: 12 },
+        { category: 'Presentation', courseOutcome: 'CO 3', criterion: 'Organization', maxScore: 20, weightPercentage: 50, score: 15 },
+        { category: 'Presentation', courseOutcome: 'CO 3', criterion: 'Visual Design', maxScore: 20, weightPercentage: 50, score: 14 },
+      ]
+
+      const summary = computeWeightedRubricSummary(criteria, { courseWeightPercentage: 20 })
+
+      expect(summary.studentPointsEarned).toBe(145)
+      expect(summary.studentPointsMax).toBe(200)
+      expect(summary.outcomeCount).toBe(3)
+      expect(summary.weightedAssignmentGradePct.toFixed(1)).toBe('69.3')
+      expect(summary.courseWeightEarned.toFixed(2)).toBe('13.87')
+      expect(summary.courseWeightMax).toBe(20)
+
+      expect(summary.coSummaries.map((c) => ({
+        label: c.label,
+        entered: c.enteredWeightSum,
+        points: `${c.earnedPoints.toFixed(2)} / ${c.maxPoints.toFixed(2)}`,
+        pct: c.weightedCoScorePct.toFixed(1),
+      }))).toEqual([
+        { label: 'CO 1', entered: 70, points: '37.00 / 50.00', pct: '67.1' },
+        { label: 'CO 2', entered: 70, points: '43.00 / 60.00', pct: '69.3' },
+        { label: 'CO 3', entered: 160, points: '65.00 / 90.00', pct: '71.6' },
+      ])
+
+      expect(summary.criteria[0].normalizedWeightPct.toFixed(1)).toBe('42.9')
+      expect(summary.criteria[0].performance?.levelName).toBe('Excellent')
+      expect(summary.criteria[1].performance?.levelName).toBe('Proficient')
+      expect(summary.criteria[3].performance?.levelName).toBe('Needs Improvement')
+      expect(summary.criteria[5].performance?.levelName).toBe('Developing')
+      expect(resolvePerformanceLevel('', 30)).toBeNull()
     })
   })
 })

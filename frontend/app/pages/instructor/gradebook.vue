@@ -1,7 +1,10 @@
 <script setup>
+import { reactive } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useInstructorGradebookStore } from '@/stores/instructor-gradebook'
+import { apiFetch } from '~/utils/api'
 import { downloadBlob } from '~/utils/download'
+import { buildSubmissionPdfBlob } from '~/utils/pdf'
 import '@/assets/css/instructor-dashboard.css'
 import '@/assets/css/instructor-gradebook.css'
 
@@ -40,7 +43,83 @@ function exportGradebook() {
   store.flash(`Exported ${records.value.length} student grades`)
 }
 
+const pdfPreview = reactive({
+  open: false,
+  fileName: '',
+  studentName: '',
+  title: '',
+  courseCode: '',
+  submittedAt: '',
+  size: '',
+  pages: 1,
+  note: '',
+})
+
+function buildFallbackFileName(record, assignment, entry) {
+  if (entry?.fileName) return entry.fileName
+  const studentSlug = String(record?.name || 'Student').trim().replace(/\s+/g, '-')
+  const assignSlug = String(assignment?.title || 'Submission').trim().replace(/\s+/g, '')
+  return `${studentSlug}-${assignSlug}.pdf`
+}
+
+function openSubmissionPreview({ record, assignment, entry }) {
+  if (!record || !assignment) return
+  pdfPreview.fileName = buildFallbackFileName(record, assignment, entry)
+  pdfPreview.studentName = record.name || 'Student'
+  pdfPreview.title = assignment.title || 'Submission'
+  pdfPreview.courseCode = course.value?.code || ''
+  pdfPreview.submittedAt = entry?.submittedAt
+    ? new Date(entry.submittedAt).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      })
+    : ''
+  pdfPreview.size = entry?.fileSize || ''
+  pdfPreview.pages = entry?.pages || 1
+  pdfPreview.note = entry?.note || ''
+  pdfPreview.open = true
+}
+
+async function downloadSubmission({ record, assignment, entry }) {
+  if (!record || !assignment) return
+  const fileName = buildFallbackFileName(record, assignment, entry)
+
+  if (entry?.submissionId != null) {
+    try {
+      const blob = await apiFetch(
+        `assignments/${encodeURIComponent(assignment.id)}/submissions/${encodeURIComponent(entry.submissionId)}/download`,
+        { responseType: 'blob' }
+      )
+      downloadBlob(blob, fileName, 'application/octet-stream')
+      store.flash(`Downloading ${fileName}`)
+      return
+    } catch {
+      // Fall back to generated submission PDF receipt when physical upload is absent
+    }
+  }
+
+  const pdfBlob = buildSubmissionPdfBlob({
+    title: assignment.title || 'Submission Document',
+    studentName: record.name || 'Student',
+    courseCode: course.value?.code || '',
+    submittedAt: entry?.submittedAt || '',
+    fileName,
+    size: entry?.fileSize || '1.0 MB',
+    pages: entry?.pages || 1,
+    note: entry?.note || '',
+  })
+  downloadBlob(pdfBlob, fileName.endsWith('.pdf') ? fileName : `${fileName}.pdf`, 'application/pdf')
+  store.flash(`Downloaded ${fileName}`)
+}
+
 useEscapeKey(() => {
+  if (pdfPreview.open) {
+    pdfPreview.open = false
+    return
+  }
   store.closeModal()
   store.statusMenuOpen = false
   store.assignmentMenuOpen = false
@@ -94,6 +173,7 @@ useEscapeKey(() => {
       :status-menu-open="statusMenuOpen"
       :assignment-menu-open="assignmentMenuOpen"
       @select-row="store.selectRow"
+      @view-grade="(r) => store.openModal('view-grade', r)"
       @edit-row="(r) => store.openModal('edit', r)"
       @set-status-filter="store.setStatusFilter"
       @set-assignment-filter="store.setAssignmentFilter"
@@ -123,12 +203,38 @@ useEscapeKey(() => {
     <footer class="tl-footer">{{ footer }}</footer>
 
     <InstructorGradebookModals
-      :modal="modal"
+      :modal="modal?.type !== 'view-grade' ? modal : null"
       :course="course"
       :assignments="orderedAssignments"
       :saving="saving"
       @close="store.closeModal()"
       @save-grades="store.saveStudentGrades"
+    />
+
+    <InstructorGradebookViewGradeModal
+      :open="modal?.type === 'view-grade'"
+      :record="modal?.type === 'view-grade' ? modal.record : null"
+      :course="course"
+      :assignments="orderedAssignments"
+      :initial-assignment-id="modal?.assignmentId ?? null"
+      :saving="saving"
+      @close="store.closeModal()"
+      @update-grade="store.updateAssignmentGrade"
+      @view-submission="openSubmissionPreview"
+      @download-submission="downloadSubmission"
+    />
+
+    <LazyCommonPdfViewerModal
+      :open="pdfPreview.open"
+      :file-name="pdfPreview.fileName"
+      :student-name="pdfPreview.studentName"
+      :title="pdfPreview.title"
+      :course-code="pdfPreview.courseCode"
+      :submitted-at="pdfPreview.submittedAt"
+      :size="pdfPreview.size"
+      :pages="pdfPreview.pages"
+      :note="pdfPreview.note"
+      @close="pdfPreview.open = false"
     />
 
     <Transition name="turnly-toast">

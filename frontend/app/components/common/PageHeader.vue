@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { DEFAULT_SEMESTER, SEMESTERS } from '~/constants/semesters'
+
 withDefaults(defineProps<{
   title?: string
   subtitle?: string
@@ -7,8 +9,8 @@ withDefaults(defineProps<{
 }>(), {
   title: 'My Courses',
   subtitle: 'Your semester, organized. Explore your courses and keep learning.',
-  semesters: () => ['Fall 2026', 'Spring 2026', 'Fall 2025'],
-  modelValue: 'Fall 2026'
+  semesters: () => [...SEMESTERS],
+  modelValue: DEFAULT_SEMESTER
 })
 
 const emit = defineEmits<{

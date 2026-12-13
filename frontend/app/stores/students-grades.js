@@ -3,6 +3,11 @@ import { downloadBlob, toCsv } from '~/utils/download'
 import { logActivity } from '~/utils/activity-logs'
 import { useAuthStore } from '~/stores/auth'
 import {
+  DEFAULT_SEMESTER,
+  SEMESTERS,
+  sortSemesters,
+} from '~/constants/semesters'
+import {
   facultyDisplayName,
   fetchTables,
   pickFeedback,
@@ -12,7 +17,7 @@ import {
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const day = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00`)
 const shortDate = (iso) => `${MONTHS[day(iso).getMonth()]} ${day(iso).getDate()}`
-const pct = (a) => Math.round((a.score / a.points) * 100)
+const pct = (a) => (a.points ? Math.round((a.score / a.points) * 100) : 0)
 const mean = (list) => (list.length ? list.reduce((s, n) => s + n, 0) / list.length : null)
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`
 
@@ -36,9 +41,9 @@ const letterFor = (value, scale) => {
 export const useGradesStore = defineStore('grades', {
   state: () => ({
     loaded: false,
-    semester: 'Fall 2026',
-    semesters: ['Fall 2026', 'Spring 2026'],
-    updated: '2026-10-13',
+    semester: DEFAULT_SEMESTER,
+    semesters: [...SEMESTERS],
+    updated: null,
     scale: DEFAULT_GRADE_SCALE,
     students: [],
     enrollments: [],
@@ -56,7 +61,10 @@ export const useGradesStore = defineStore('grades', {
     },
 
     updatedLabel(state) {
-      return day(state.updated).toLocaleDateString('en-US', {
+      if (!state.updated) return ''
+      const parsed = day(state.updated)
+      if (Number.isNaN(parsed.getTime())) return ''
+      return parsed.toLocaleDateString('en-US', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
@@ -104,7 +112,7 @@ export const useGradesStore = defineStore('grades', {
           const a = byId.get(String(s.assignmentId))
           if (!a) return null
           const fb = pickFeedback(state.feedbackRecords, s.id, 'gradebook')
-          const rawDate = fb?.createdAt || s.submittedAt || ''
+          const rawDate = fb?.createdAt || s.gradedAt || s.submittedAt || ''
           return {
             id: s.id,
             assignmentId: a.id,
@@ -115,6 +123,10 @@ export const useGradesStore = defineStore('grades', {
             status: s.status,
             score: s.score,
             gradedAt: rawDate ? String(rawDate).slice(0, 10) : null,
+            comment: fb?.comment ?? s.feedback ?? null,
+            facultyId: fb?.facultyId ?? s.gradedByFacultyId ?? null,
+            feedbackAt: fb?.createdAt || s.gradedAt || null,
+            feedbackId: fb?.id ?? `submission-${s.id}`,
           }
         })
         .filter(Boolean)
@@ -235,35 +247,29 @@ export const useGradesStore = defineStore('grades', {
     },
 
     recentFeedback(state) {
-      const gradedMap = new Map(this.graded.map((r) => [String(r.id), r]))
       const facultyById = new Map(state.faculty.map((f) => [String(f.id), f]))
-      const items = []
 
-      for (const [subId, r] of gradedMap.entries()) {
-        const fb = pickFeedback(state.feedbackRecords, subId, 'gradebook')
-        if (!fb) continue
-        const fac = facultyById.get(String(fb.facultyId))
-        items.push({
-          id: fb.id,
-          instructor: facultyDisplayName(fac) || 'Instructor',
+      return this.graded
+        .filter((r) => r.comment)
+        .sort((a, b) => String(b.feedbackAt || '').localeCompare(String(a.feedbackAt || '')))
+        .slice(0, 2)
+        .map((r) => ({
+          id: r.feedbackId,
+          instructor: facultyDisplayName(facultyById.get(String(r.facultyId))) || 'Instructor',
           courseCode: r.courseCode,
           assignment: r.title,
           score: r.score,
           points: r.points,
-          comment: fb.comment,
-          givenAt: String(fb.createdAt || '').slice(0, 10),
-        })
-      }
-
-      return items
-        .sort((a, b) => b.givenAt.localeCompare(a.givenAt))
-        .slice(0, 2)
+          comment: r.comment,
+          givenAt: String(r.feedbackAt || '').slice(0, 10),
+        }))
     },
   },
 
   actions: {
     async load(force = false) {
       if (this.loaded && !force) return
+      const userId = useAuthStore().user?.id
       const tables = await fetchTables([
         'students',
         'enrollments',
@@ -283,17 +289,50 @@ export const useGradesStore = defineStore('grades', {
       this.feedbackRecords = tables.feedback
       this.faculty = tables.faculty
 
-      const semList = [...new Set(tables.courses.map((c) => c.semester).filter(Boolean))]
-      if (!semList.includes('Spring 2026')) semList.push('Spring 2026')
-      this.semesters = semList.length ? semList : ['Fall 2026', 'Spring 2026']
-      this.semester = tables.settings[0]?.workspace?.semester || this.semesters[0]
+      // Build the term list from the courses this student is actually enrolled
+      // in. Trusting the saved workspace semester alone can select a term with
+      // no courses and leave the whole page empty.
+      const st = resolveStudentRecord(tables.students, userId)
+      const enrolledCourseIds = new Set(
+        st
+          ? tables.enrollments
+              .filter((e) => String(e.studentId) === String(st.id))
+              .map((e) => String(e.courseId))
+          : []
+      )
+      const courseTerms = sortSemesters(
+        tables.courses
+          .filter((c) => c.semester && enrolledCourseIds.has(String(c.id)))
+          .map((c) => c.semester)
+      )
 
-      const latestDate = tables.feedback
-        .map((f) => String(f.createdAt || '').slice(0, 10))
+      const settingsRecord =
+        tables.settings.find(
+          (row) => userId != null && String(row.userId) === String(userId)
+        ) ?? null
+      const preferredSemester = settingsRecord?.workspace?.semester || ''
+      const termOptions = courseTerms.length ? courseTerms : SEMESTERS
+      const preferredIsAvailable =
+        Boolean(preferredSemester) && termOptions.includes(preferredSemester)
+
+      this.semesters = sortSemesters(
+        preferredIsAvailable ? [...termOptions, preferredSemester] : termOptions
+      )
+      this.semester = preferredIsAvailable
+        ? preferredSemester
+        : courseTerms.length
+          ? this.semesters[0]
+          : DEFAULT_SEMESTER
+
+      const latestDate = [
+        ...tables.feedback.map((f) => f.createdAt),
+        ...tables.submissions.flatMap((s) => [s.gradedAt, s.submittedAt]),
+      ]
+        .map((value) => String(value || '').slice(0, 10))
         .filter(Boolean)
         .sort()
         .pop()
-      if (latestDate) this.updated = latestDate
+      this.updated = latestDate || null
 
       this.loaded = true
     },

@@ -24,6 +24,7 @@ import { useFocusTrap } from '~/composables/useFocusTrap'
 import { useAdminCoursesStore } from '~/stores/admin-courses'
 import { createCorrelationId, logActivity } from '~/utils/activity-logs'
 import { logAudit } from '~/utils/audit-logs'
+import { DEFAULT_SEMESTER, SEMESTERS } from '~/constants/semesters'
 import {
   facultyDisplayName,
   initialsOf,
@@ -40,7 +41,7 @@ const route = useRoute()
 const router = useRouter()
 const { toast, showToast } = useToast(2600)
 
-const TERMS = ['Fall 2026', 'Spring 2027', 'Summer 2027']
+const TERMS = SEMESTERS
 const THEMES = ['cs', 'it', 'design', 'stat', 'res', 'eng']
 
 const store = useAdminCoursesStore()
@@ -51,6 +52,7 @@ const {
   courses: coursesRaw,
   users: usersRaw,
   faculty: facultyRaw,
+  students: studentsRaw,
   enrollments: enrollmentsRaw,
   assignments: assignmentsRaw,
 } = storeToRefs(store)
@@ -83,13 +85,21 @@ const courseFormError = ref('')
 const courseForm = reactive({
   code: '',
   name: '',
-  semester: 'Fall 2026',
+  semester: DEFAULT_SEMESTER,
   section: 'A',
   credits: 3,
   schedule: '',
   description: '',
   instructorKey: 'none',
 })
+
+// Student course enrollment modal
+const studentsModalOpen = ref(false)
+const studentsModalRef = ref(null)
+const rosterCourseId = ref(null)
+const rosterStudentSearch = ref('')
+const rosterActionBusyKey = ref('')
+const rosterError = ref('')
 
 useFocusTrap(assignModalRef, assignModalOpen, {
   onClose: closeAssignModal,
@@ -101,9 +111,17 @@ useFocusTrap(courseModalRef, courseModalOpen, {
   initialFocusSelector: '#ac-course-code',
 })
 
+useFocusTrap(studentsModalRef, studentsModalOpen, {
+  onClose: closeStudentsModal,
+  initialFocusSelector: '#ac-student-search, #ac-students-close',
+})
+
 async function loadAll({ manual = false } = {}) {
   const loaded = await store.load()
   if (manual && loaded) showToast('Course assignments synced')
+  if (loaded && typeof route.query.assignStudent === 'string' && route.query.assignStudent) {
+    openStudentsModalForUser(route.query.assignStudent)
+  }
 }
 
 function onSlashShortcut(event) {
@@ -513,7 +531,7 @@ function openCreateCourseModal(preselectedInstructorKey = '') {
   Object.assign(courseForm, {
     code: '',
     name: '',
-    semester: 'Fall 2026',
+    semester: DEFAULT_SEMESTER,
     section: 'A',
     credits: 3,
     schedule: '',
@@ -720,6 +738,277 @@ async function toggleArchiveCourse(course) {
     saving.value = false
   }
 }
+
+/**
+ * Unified student directory combining registered Student users and Student profiles
+ * so Admins can assign any active student to any course.
+ */
+const studentDirectory = computed(() => {
+  const items = []
+  const seenUserIds = new Set()
+  const seenStudentIds = new Set()
+  const studentByUserId = new Map()
+
+  for (const st of studentsRaw.value) {
+    if (st?.userId != null) {
+      studentByUserId.set(String(st.userId), st)
+    }
+  }
+
+  for (const u of usersRaw.value) {
+    if (String(u.role || '').toLowerCase() !== 'student') continue
+    if (String(u.status || 'Active') === 'Inactive') continue
+    const linkedStu =
+      studentByUserId.get(String(u.id)) ||
+      (u.studentProfileId != null
+        ? studentsRaw.value.find((s) => String(s.id) === String(u.studentProfileId))
+        : null)
+
+    const resolvedStudentId = linkedStu?.id ?? u.studentProfileId ?? null
+    seenUserIds.add(String(u.id))
+    if (resolvedStudentId != null) seenStudentIds.add(String(resolvedStudentId))
+
+    items.push({
+      key: `user:${u.id}`,
+      userId: u.id,
+      studentId: resolvedStudentId,
+      name: u.name || linkedStu?.name || u.email || 'Student',
+      email: u.email || linkedStu?.email || '',
+      studentNumber: u.studentId || linkedStu?.studentId || '',
+      department: u.department || linkedStu?.department || 'General',
+    })
+  }
+
+  for (const st of studentsRaw.value) {
+    if (!st || seenStudentIds.has(String(st.id))) continue
+    if (st.userId != null && seenUserIds.has(String(st.userId))) continue
+    if (String(st.status || 'Active') === 'Inactive') continue
+    items.push({
+      key: `stu:${st.id}`,
+      userId: st.userId ?? null,
+      studentId: st.id,
+      name: st.name || 'Student',
+      email: st.email || '',
+      studentNumber: st.studentId || '',
+      department: st.department || 'General',
+    })
+  }
+
+  return items.sort((a, b) => a.name.localeCompare(b.name))
+})
+
+const rosterTargetCourse = computed(() =>
+  enrichedCourses.value.find((c) => String(c.id) === String(rosterCourseId.value)) ||
+  activeCourses.value[0] ||
+  enrichedCourses.value[0] ||
+  null
+)
+
+const enrolledStudentsForModal = computed(() => {
+  const course = rosterTargetCourse.value
+  if (!course) return []
+  const byStudentId = new Map()
+  const byUserId = new Map()
+  for (const st of studentDirectory.value) {
+    if (st.studentId != null) byStudentId.set(String(st.studentId), st)
+    if (st.userId != null) byUserId.set(String(st.userId), st)
+  }
+
+  return enrollmentsRaw.value
+    .filter(
+      (e) =>
+        String(e.courseId) === String(course.id) &&
+        String(e.status || 'Active') === 'Active'
+    )
+    .map((e) => {
+      const matched =
+        (e.studentId != null ? byStudentId.get(String(e.studentId)) : null) ||
+        (e.student?.userId != null ? byUserId.get(String(e.student.userId)) : null)
+      return {
+        enrollmentId: e.id ?? e.enrollmentId,
+        studentId: e.studentId ?? matched?.studentId ?? null,
+        userId: matched?.userId ?? e.student?.userId ?? null,
+        name: matched?.name || e.student?.name || `Student #${e.studentId}`,
+        email: matched?.email || '',
+        studentNumber: matched?.studentNumber || e.student?.studentNumber || '',
+        department: matched?.department || '',
+      }
+    })
+})
+
+const availableStudentsForModal = computed(() => {
+  const course = rosterTargetCourse.value
+  if (!course) return []
+  const enrolledStuIds = new Set(
+    enrolledStudentsForModal.value.map((e) => (e.studentId != null ? String(e.studentId) : '')).filter(Boolean)
+  )
+  const enrolledUserIds = new Set(
+    enrolledStudentsForModal.value.map((e) => (e.userId != null ? String(e.userId) : '')).filter(Boolean)
+  )
+  const q = rosterStudentSearch.value.trim().toLowerCase()
+
+  return studentDirectory.value.filter((st) => {
+    if (st.studentId != null && enrolledStuIds.has(String(st.studentId))) return false
+    if (st.userId != null && enrolledUserIds.has(String(st.userId))) return false
+    if (!q) return true
+    return (
+      st.name.toLowerCase().includes(q) ||
+      st.email.toLowerCase().includes(q) ||
+      st.studentNumber.toLowerCase().includes(q) ||
+      st.department.toLowerCase().includes(q)
+    )
+  })
+})
+
+function openStudentsModal(course = null, initialQuery = '') {
+  const target = course || activeCourses.value[0] || enrichedCourses.value[0] || null
+  if (!target) {
+    showToast('Create a course first before assigning students')
+    return
+  }
+  rosterCourseId.value = target.id
+  rosterStudentSearch.value = initialQuery
+  rosterError.value = ''
+  studentsModalOpen.value = true
+}
+
+function openStudentsModalForUser(userIdParam) {
+  const targetStudent = studentDirectory.value.find(
+    (s) => String(s.userId) === String(userIdParam) || String(s.studentId) === String(userIdParam)
+  )
+  const defaultCourse = activeCourses.value[0] || enrichedCourses.value[0] || null
+  if (!defaultCourse) return
+  openStudentsModal(defaultCourse, targetStudent?.email || targetStudent?.name || '')
+}
+
+function closeStudentsModal() {
+  studentsModalOpen.value = false
+  rosterError.value = ''
+  if (route.query.assignStudent) {
+    const nextQuery = { ...route.query }
+    delete nextQuery.assignStudent
+    router.replace({ query: nextQuery })
+  }
+}
+
+async function handleAssignStudentToCourse(student) {
+  const course = rosterTargetCourse.value
+  if (!course || !student || rosterActionBusyKey.value) return
+  rosterActionBusyKey.value = `add:${student.key}`
+  rosterError.value = ''
+
+  try {
+    const created = await store.enrollStudent({
+      courseId: course.id,
+      studentId: student.studentId,
+      userId: student.userId,
+    })
+
+    const auth = useAuthStore()
+    const corrId = createCorrelationId()
+    const desc = `Assigned student ${student.name} to ${course.code} · ${course.name}`
+
+    void recordTransaction({
+      type: 'Enrollment',
+      actor: auth.user?.name || 'Admin',
+      actorRole: 'Admin',
+      actorEmail: auth.user?.email || '',
+      userId: auth.user?.id ?? null,
+      description: desc,
+      status: 'Success',
+      course: `${course.code} · ${course.name}`,
+    })
+    void logActivity({
+      user: auth.user,
+      activity_type: 'USER_ACTION',
+      module: 'Course Management',
+      action: 'CREATE',
+      description: desc,
+      reference_id: String(course.id),
+    })
+    void logAudit({
+      actor: auth.user,
+      event_category: 'ACADEMIC_RECORD',
+      action: 'STUDENT_COURSE_ASSIGNED',
+      target_type: 'ENROLLMENT',
+      target_id: String(created?.id ?? course.id),
+      old_values: null,
+      new_values: {
+        courseId: course.id,
+        courseCode: course.code,
+        studentName: student.name,
+        studentId: created?.studentId ?? student.studentId,
+        userId: student.userId,
+      },
+      status: 'SUCCESS',
+      correlation_id: corrId,
+    })
+
+    showToast(`Assigned ${student.name} to ${course.code}`)
+  } catch (err) {
+    const msg = err?.data?.message ?? err?.response?._data?.message ?? err?.message
+    rosterError.value = typeof msg === 'string' && msg ? msg : `Unable to assign ${student.name} to ${course.code}.`
+  } finally {
+    rosterActionBusyKey.value = ''
+  }
+}
+
+async function handleRemoveStudentFromCourse(enrolled) {
+  const course = rosterTargetCourse.value
+  if (!course || !enrolled?.enrollmentId || rosterActionBusyKey.value) return
+  rosterActionBusyKey.value = `rm:${enrolled.enrollmentId}`
+  rosterError.value = ''
+
+  try {
+    await store.unenrollStudent(enrolled.enrollmentId)
+
+    const auth = useAuthStore()
+    const corrId = createCorrelationId()
+    const desc = `Removed student ${enrolled.name} from ${course.code} · ${course.name}`
+
+    void recordTransaction({
+      type: 'Enrollment',
+      actor: auth.user?.name || 'Admin',
+      actorRole: 'Admin',
+      actorEmail: auth.user?.email || '',
+      userId: auth.user?.id ?? null,
+      description: desc,
+      status: 'Success',
+      course: `${course.code} · ${course.name}`,
+    })
+    void logActivity({
+      user: auth.user,
+      activity_type: 'USER_ACTION',
+      module: 'Course Management',
+      action: 'DELETE',
+      description: desc,
+      reference_id: String(course.id),
+    })
+    void logAudit({
+      actor: auth.user,
+      event_category: 'ACADEMIC_RECORD',
+      action: 'ENROLLMENT_REMOVED',
+      target_type: 'ENROLLMENT',
+      target_id: String(enrolled.enrollmentId),
+      old_values: {
+        courseId: course.id,
+        courseCode: course.code,
+        studentName: enrolled.name,
+        studentId: enrolled.studentId,
+      },
+      new_values: null,
+      status: 'SUCCESS',
+      correlation_id: corrId,
+    })
+
+    showToast(`Removed ${enrolled.name} from ${course.code}`)
+  } catch (err) {
+    const msg = err?.data?.message ?? err?.response?._data?.message ?? err?.message
+    rosterError.value = typeof msg === 'string' && msg ? msg : `Unable to remove ${enrolled.name}.`
+  } finally {
+    rosterActionBusyKey.value = ''
+  }
+}
 </script>
 
 <template>
@@ -728,7 +1017,7 @@ async function toggleArchiveCourse(course) {
     <header class="ac-heading">
       <div>
         <h1>Course Management</h1>
-        <p>Create academic courses and assign or reassign sections to workspace instructors.</p>
+        <p>Create academic courses, assign sections to workspace instructors, and enroll students.</p>
       </div>
       <div class="ac-heading-actions">
         <button
@@ -739,6 +1028,15 @@ async function toggleArchiveCourse(course) {
         >
           <RefreshCw :size="14" :class="{ 'is-spinning': loading }" aria-hidden="true" />
           {{ loading ? 'Syncing…' : 'Refresh' }}
+        </button>
+        <button
+          type="button"
+          class="ac-btn ac-btn-ghost"
+          :disabled="loading || !enrichedCourses.length"
+          @click="openStudentsModal()"
+        >
+          <GraduationCap :size="15" aria-hidden="true" />
+          Assign Student to Course
         </button>
         <button
           type="button"
@@ -1020,14 +1318,28 @@ async function toggleArchiveCourse(course) {
                 </td>
 
                 <td data-label="Enrollment">
-                  <div class="ac-enroll-cell">
+                  <button
+                    type="button"
+                    class="ac-enroll-trigger"
+                    :aria-label="`Manage enrolled students for ${course.code}`"
+                    @click="openStudentsModal(course)"
+                  >
                     <strong>{{ course.studentsCount }} {{ course.studentsCount === 1 ? 'student' : 'students' }}</strong>
-                    <small>{{ course.assignmentsCount }} {{ course.assignmentsCount === 1 ? 'assignment' : 'assignments' }}</small>
-                  </div>
+                    <small>{{ course.assignmentsCount }} {{ course.assignmentsCount === 1 ? 'assignment' : 'assignments' }} · Manage →</small>
+                  </button>
                 </td>
 
                 <td class="ac-actions-td" data-label="Actions">
                   <div class="ac-row-actions">
+                    <button
+                      type="button"
+                      class="ac-assign-btn"
+                      :aria-label="`Assign students to ${course.code}`"
+                      @click="openStudentsModal(course)"
+                    >
+                      <GraduationCap :size="13" aria-hidden="true" />
+                      Students
+                    </button>
                     <button
                       type="button"
                       class="ac-assign-btn"
@@ -1074,7 +1386,7 @@ async function toggleArchiveCourse(course) {
     </section>
 
     <footer class="ac-page-foot">
-      Turnly · Administration · Course Management · Only administrators can create courses and assign instructors.
+      Turnly · Administration · Course Management · Manage courses, instructor sections, and student enrollments.
     </footer>
 
     <!-- MODAL 1: Assign / Reassign Instructor -->
@@ -1294,6 +1606,150 @@ async function toggleArchiveCourse(course) {
             </button>
           </footer>
         </form>
+      </div>
+    </Transition>
+
+    <!-- MODAL 3: Assign & Manage Course Students -->
+    <Transition name="turnly-modal">
+      <div v-if="studentsModalOpen && rosterTargetCourse" class="ac-backdrop" @click.self="closeStudentsModal">
+        <div
+          ref="studentsModalRef"
+          class="ac-modal ac-modal-roster"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="ac-students-modal-title"
+        >
+          <header class="ac-modal-head">
+            <div>
+              <span class="ac-modal-kicker">
+                {{ rosterTargetCourse.code }} · {{ rosterTargetCourse.semesterLabel }} · {{ rosterTargetCourse.sectionLabel }}
+              </span>
+              <h2 id="ac-students-modal-title">Assign Students to {{ rosterTargetCourse.name }}</h2>
+            </div>
+            <button
+              id="ac-students-close"
+              type="button"
+              class="ac-icon-btn"
+              aria-label="Close student enrollment modal"
+              @click="closeStudentsModal"
+            >
+              <X :size="16" aria-hidden="true" />
+            </button>
+          </header>
+
+          <div class="ac-modal-body">
+            <p v-if="rosterError" class="ac-form-error" role="alert">{{ rosterError }}</p>
+
+            <div class="ac-field">
+              <label for="ac-roster-course-select">Target Course</label>
+              <select id="ac-roster-course-select" v-model="rosterCourseId">
+                <optgroup v-if="activeCourses.length" label="Active Courses">
+                  <option v-for="c in activeCourses" :key="c.id" :value="c.id">
+                    {{ c.code }} — {{ c.name }} ({{ c.sectionLabel }} · {{ c.studentsCount }} enrolled)
+                  </option>
+                </optgroup>
+                <optgroup v-if="archivedCourses.length" label="Archived Courses">
+                  <option v-for="c in archivedCourses" :key="c.id" :value="c.id">
+                    {{ c.code }} — {{ c.name }} (Archived)
+                  </option>
+                </optgroup>
+              </select>
+            </div>
+
+            <div class="ac-field">
+              <label for="ac-student-search">Find Student to Assign</label>
+              <input
+                id="ac-student-search"
+                v-model="rosterStudentSearch"
+                type="search"
+                placeholder="Search by student name, ID, email, or department..."
+              >
+            </div>
+
+            <div class="ac-roster-section">
+              <div class="ac-roster-section-head">
+                <span class="ac-group-caption">Available Students (Not Enrolled)</span>
+                <span class="ac-load-pill" :class="{ 'is-zero': !availableStudentsForModal.length }">
+                  {{ availableStudentsForModal.length }}
+                </span>
+              </div>
+
+              <div v-if="availableStudentsForModal.length" class="ac-roster-list">
+                <div
+                  v-for="student in availableStudentsForModal"
+                  :key="student.key"
+                  class="ac-roster-item"
+                >
+                  <span class="ac-avatar" aria-hidden="true">{{ initialsOf(student.name) }}</span>
+                  <div class="ac-radio-info">
+                    <strong>{{ student.name }}</strong>
+                    <small>
+                      {{ [student.studentNumber, student.department, student.email].filter(Boolean).join(' · ') || 'Student account' }}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    class="ac-assign-btn is-primary"
+                    :disabled="Boolean(rosterActionBusyKey)"
+                    @click="handleAssignStudentToCourse(student)"
+                  >
+                    <Plus :size="13" aria-hidden="true" />
+                    {{ rosterActionBusyKey === `add:${student.key}` ? 'Assigning…' : 'Assign' }}
+                  </button>
+                </div>
+              </div>
+              <div v-else class="ac-strip-empty">
+                {{
+                  !studentDirectory.length
+                    ? 'No active student accounts exist yet. Create a Student account in User Management first.'
+                    : rosterStudentSearch.trim()
+                      ? 'No unenrolled students match your search.'
+                      : 'All active students are already enrolled in this course.'
+                }}
+              </div>
+            </div>
+
+            <div class="ac-roster-section">
+              <div class="ac-roster-section-head">
+                <span class="ac-group-caption">Enrolled in {{ rosterTargetCourse.code }}</span>
+                <span class="ac-load-pill" :class="{ 'is-zero': !enrolledStudentsForModal.length }">
+                  {{ enrolledStudentsForModal.length }}
+                </span>
+              </div>
+
+              <div v-if="enrolledStudentsForModal.length" class="ac-roster-list">
+                <div
+                  v-for="enrolled in enrolledStudentsForModal"
+                  :key="enrolled.enrollmentId"
+                  class="ac-roster-item"
+                >
+                  <span class="ac-avatar is-catalog" aria-hidden="true">{{ initialsOf(enrolled.name) }}</span>
+                  <div class="ac-radio-info">
+                    <strong>{{ enrolled.name }}</strong>
+                    <small>
+                      {{ [enrolled.studentNumber, enrolled.department, enrolled.email].filter(Boolean).join(' · ') || rosterTargetCourse.sectionLabel }}
+                    </small>
+                  </div>
+                  <button
+                    type="button"
+                    class="ac-btn ac-btn-ghost ac-roster-remove"
+                    :disabled="Boolean(rosterActionBusyKey)"
+                    @click="handleRemoveStudentFromCourse(enrolled)"
+                  >
+                    {{ rosterActionBusyKey === `rm:${enrolled.enrollmentId}` ? 'Removing…' : 'Remove' }}
+                  </button>
+                </div>
+              </div>
+              <div v-else class="ac-strip-empty">
+                No students are enrolled in {{ rosterTargetCourse.code }} yet.
+              </div>
+            </div>
+          </div>
+
+          <footer class="ac-modal-foot">
+            <button type="button" class="ac-btn ac-btn-primary" @click="closeStudentsModal">Done</button>
+          </footer>
+        </div>
       </div>
     </Transition>
 

@@ -135,24 +135,24 @@ function confirmRosterAction() {
 
     <!-- roster -->
     <div v-else-if="modal.type === 'roster' && selectedCourse" class="tl-modal tl-modal-wide" role="dialog" aria-modal="true">
-      <div class="tl-modal-head"><h3>{{ selectedCourse.code }} roster</h3><button class="tl-icon-btn" aria-label="Close" @click="store.closeModal()"><X :size="16" /></button></div>
+      <div class="tl-modal-head"><h3>Assign &amp; Manage Students · {{ selectedCourse.code }}</h3><button class="tl-icon-btn" aria-label="Close" @click="store.closeModal()"><X :size="16" /></button></div>
       <form class="tl-inline" @submit.prevent="submitStudent">
-        <input v-model="newStudent" class="tl-input" placeholder="Add a student by name or pick below" aria-label="Student name" />
-        <button class="tl-btn tl-btn-dark">Add</button>
+        <input v-model="newStudent" class="tl-input" placeholder="Search or add student by name, ID, or email..." aria-label="Student name" />
+        <button class="tl-btn tl-btn-dark">Assign</button>
       </form>
 
       <div class="tl-suggest-wrap">
         <div class="tl-suggest-head">
-          <span>Suggested students (not enrolled)</span>
+          <span>Available students (not enrolled)</span>
           <small>{{ suggestedStudents.length }}</small>
         </div>
         <ul v-if="suggestedStudents.length" class="tl-list tl-suggest-list">
           <li v-for="s in suggestedStudents" :key="s.id">
             <span>
               <b>{{ s.name }}</b>
-              <small>{{ [s.studentId, s.email].filter(Boolean).join(' · ') || 'Student account' }}</small>
+              <small>{{ [s.studentId, s.department, s.email].filter(Boolean).join(' · ') || 'Student account' }}</small>
             </span>
-            <button type="button" class="tl-suggest-add" @click="enrollSuggested(s)">+ Add</button>
+            <button type="button" class="tl-suggest-add" @click="enrollSuggested(s)">+ Assign</button>
           </li>
         </ul>
         <p v-else class="tl-suggest-empty">

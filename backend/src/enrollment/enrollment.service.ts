@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -12,24 +13,81 @@ import { EnrollCourseDto } from './dto/enroll-course.dto.js';
 export class EnrollmentService {
   constructor(private prisma: PrismaService) {}
 
-  // Student: Enroll in a course using its code
+  private async resolveTargetStudentId(dto: EnrollCourseDto): Promise<number> {
+    if (dto.studentId) {
+      const byStudentId = await this.prisma.student.findUnique({
+        where: { studentId: dto.studentId },
+      });
+      if (byStudentId) {
+        return byStudentId.studentId;
+      }
+    }
+
+    if (dto.userId) {
+      const byUserId = await this.prisma.student.findUnique({
+        where: { userId: dto.userId },
+      });
+      if (byUserId) {
+        return byUserId.studentId;
+      }
+
+      const user = await this.prisma.user.findUnique({
+        where: { userId: dto.userId },
+      });
+      if (!user) {
+        throw new NotFoundException('Student user account not found.');
+      }
+      if (user.role !== 'Student') {
+        throw new BadRequestException('Only student accounts can be enrolled in courses.');
+      }
+
+      const department = await this.prisma.department.upsert({
+        where: { departmentName: 'General' },
+        update: {},
+        create: { departmentName: 'General' },
+      });
+
+      const createdStudent = await this.prisma.student.create({
+        data: {
+          userId: user.userId,
+          name: user.name ?? user.email,
+          departmentId: department.departmentId,
+        },
+      });
+      return createdStudent.studentId;
+    }
+
+    throw new NotFoundException('Student not found.');
+  }
+
+  // Student, Faculty, or Admin: Enroll a student in a course
   async enroll(userId: number, dto: EnrollCourseDto, role = 'Student') {
     let studentId: number;
     let course;
-    if (role === 'Faculty') {
-      if (!dto.courseId || !dto.studentId) {
-        throw new NotFoundException('Course and student are required.');
+
+    if (role === 'Admin' || role === 'Faculty') {
+      if ((!dto.courseId && !dto.code) || (!dto.studentId && !dto.userId)) {
+        throw new BadRequestException('Course and student are required.');
       }
-      const faculty = await this.prisma.faculty.findUnique({ where: { userId } });
-      if (!faculty) throw new NotFoundException('Faculty profile not found.');
-      course = await this.prisma.course.findFirst({
-        where: { courseId: dto.courseId, facultyId: faculty.facultyId },
-      });
-      const student = await this.prisma.student.findUnique({
-        where: { studentId: dto.studentId },
-      });
-      if (!student) throw new NotFoundException('Student not found.');
-      studentId = student.studentId;
+
+      if (role === 'Faculty') {
+        const faculty = await this.prisma.faculty.findUnique({ where: { userId } });
+        if (!faculty) throw new NotFoundException('Faculty profile not found.');
+        course = dto.courseId
+          ? await this.prisma.course.findFirst({
+              where: { courseId: dto.courseId, facultyId: faculty.facultyId },
+            })
+          : await this.prisma.course.findFirst({
+              where: { code: dto.code, facultyId: faculty.facultyId },
+            });
+      } else {
+        course = dto.courseId
+          ? await this.prisma.course.findUnique({ where: { courseId: dto.courseId } })
+          : await this.prisma.course.findUnique({ where: { code: dto.code! } });
+      }
+
+      if (!course) throw new NotFoundException('Course not found.');
+      studentId = await this.resolveTargetStudentId(dto);
     } else {
       const student = await this.prisma.student.findUnique({ where: { userId } });
       if (!student) throw new NotFoundException('Student profile not found.');
@@ -39,9 +97,8 @@ export class EnrollmentService {
         : dto.code
           ? await this.prisma.course.findUnique({ where: { code: dto.code } })
           : null;
+      if (!course) throw new NotFoundException('Course not found.');
     }
-
-    if (!course) throw new NotFoundException('Course not found.');
 
     const existingEnrollment = await this.prisma.enrollment.findUnique({
       where: {
@@ -54,12 +111,14 @@ export class EnrollmentService {
 
     if (existingEnrollment?.status === 'Active') {
       throw new ConflictException(
-        'You are already enrolled in this course.',
+        role === 'Student'
+          ? 'You are already enrolled in this course.'
+          : 'This student is already enrolled in this course.',
       );
     }
 
     if (existingEnrollment?.status === 'Dropped') {
-      return this.prisma.enrollment.update({
+      const reactivated = await this.prisma.enrollment.update({
         where: {
           enrollmentId: existingEnrollment.enrollmentId,
         },
@@ -68,11 +127,16 @@ export class EnrollmentService {
         },
         include: {
           course: true,
+          student: true,
         },
       });
+      return {
+        ...reactivated,
+        id: reactivated.enrollmentId,
+      };
     }
 
-    return this.prisma.enrollment.create({
+    const created = await this.prisma.enrollment.create({
       data: {
         studentId,
         courseId: course.courseId,
@@ -80,8 +144,13 @@ export class EnrollmentService {
       },
       include: {
         course: true,
+        student: true,
       },
     });
+    return {
+      ...created,
+      id: created.enrollmentId,
+    };
   }
 
   // Student: View their enrolled courses
@@ -111,7 +180,7 @@ export class EnrollmentService {
   async findAll(userId: number, role: string) {
     const where =
       role === 'Admin'
-        ? {}
+        ? { status: 'Active' as const }
         : role === 'Faculty'
           ? { status: 'Active' as const, course: { faculty: { userId } } }
           : { status: 'Active' as const, student: { userId } };
@@ -285,25 +354,32 @@ export class EnrollmentService {
     };
   }
 
-  // Faculty: View students enrolled in their course
-  async findCourseStudents(userId: number, courseId: number) {
-    const faculty = await this.prisma.faculty.findUnique({
-      where: { userId },
-    });
+  // Faculty or Admin: View students enrolled in a course
+  async findCourseStudents(userId: number, courseId: number, role = 'Faculty') {
+    if (role === 'Admin') {
+      const course = await this.prisma.course.findUnique({ where: { courseId } });
+      if (!course) {
+        throw new NotFoundException('Course not found.');
+      }
+    } else {
+      const faculty = await this.prisma.faculty.findUnique({
+        where: { userId },
+      });
 
-    if (!faculty) {
-      throw new NotFoundException('Faculty profile not found.');
-    }
+      if (!faculty) {
+        throw new NotFoundException('Faculty profile not found.');
+      }
 
-    const course = await this.prisma.course.findFirst({
-      where: {
-        courseId,
-        facultyId: faculty.facultyId,
-      },
-    });
+      const course = await this.prisma.course.findFirst({
+        where: {
+          courseId,
+          facultyId: faculty.facultyId,
+        },
+      });
 
-    if (!course) {
-      throw new NotFoundException('Course not found.');
+      if (!course) {
+        throw new NotFoundException('Course not found.');
+      }
     }
 
     return this.prisma.enrollment.findMany({

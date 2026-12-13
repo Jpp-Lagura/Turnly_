@@ -122,57 +122,124 @@ export class SubmissionController {
 
   @Get('submissions')
   async findAllWorkspaceSubmissions(@Req() req: AuthenticatedRequest) {
-    const where =
-      req.user.role === 'Student'
-        ? { student: { userId: req.user.userId } }
-        : req.user.role === 'Faculty'
-          ? { assignment: { course: { faculty: { userId: req.user.userId } } } }
-          : {};
+    const isStudent = req.user.role === 'Student';
+    const where = isStudent
+      ? { student: { userId: req.user.userId } }
+      : req.user.role === 'Faculty'
+        ? { assignment: { course: { faculty: { userId: req.user.userId } } } }
+        : {};
     const rows = await this.prisma.submission.findMany({
       where,
-      include: { grading: true },
+      include: {
+        grading: {
+          include: {
+            rubricScores: {
+              include: {
+                rubric: { include: { courseOutcome: true, category: true } },
+                performanceLevel: true,
+              },
+            },
+          },
+        },
+        frontendFeedback: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
+      },
       orderBy: { submittedAt: 'desc' },
     });
-    return rows.map((row) => ({
-      id: row.submissionId,
-      assignmentId: row.assignmentId,
-      studentId: row.studentId,
-      fileName: row.fileName,
-      filePath: row.filePath,
-      fileSize: row.fileSize,
-      pages: row.pages,
-      note: row.note,
-      submittedAt: row.submittedAt,
-      status: row.status.toLowerCase(),
-      score: row.grading?.score ?? null,
-      draftScore: row.draftScore,
-      draftRubricScores: row.draftRubricScores,
-      draftFeedback: row.draftFeedback,
-    }));
+    return rows.map((row) => {
+      const isGraded = row.status === 'Graded';
+      const visibleScores =
+        isStudent && !isGraded ? [] : (row.grading?.rubricScores ?? []);
+      const gradingFeedback = row.grading?.feedback ?? null;
+      const frontendFeedback = row.frontendFeedback?.[0]?.comment ?? null;
+      // Students only see feedback once the submission has been graded.
+      const feedback = isStudent
+        ? isGraded
+          ? (gradingFeedback ?? frontendFeedback)
+          : null
+        : (gradingFeedback ?? frontendFeedback ?? row.draftFeedback ?? null);
+      return {
+        id: row.submissionId,
+        assignmentId: row.assignmentId,
+        studentId: row.studentId,
+        fileName: row.fileName,
+        filePath: row.filePath,
+        fileSize: row.fileSize,
+        pages: row.pages,
+        note: row.note,
+        submittedAt: row.submittedAt,
+        status: row.status.toLowerCase(),
+        score:
+          isStudent && !isGraded
+            ? null
+            : row.grading?.score != null
+              ? Number(row.grading.score)
+              : null,
+        remarks: isStudent && !isGraded ? null : (row.grading?.remarks ?? null),
+        feedback,
+        gradedAt:
+          isStudent && !isGraded ? null : (row.grading?.gradedAt ?? null),
+        gradedByFacultyId:
+          isStudent && !isGraded ? null : (row.grading?.facultyId ?? null),
+        gradingRubricScores: visibleScores.map((rs) => ({
+          rubricId: rs.rubricId,
+          criterionId: String(rs.rubricId),
+          criterion: rs.rubric.criterionName,
+          category: rs.rubric.category?.categoryName ?? '',
+          courseOutcome: rs.rubric.courseOutcome?.coCode ?? '',
+          score: Number(rs.pointsAwarded),
+          maxScore: Number(rs.rubric.maxPoints),
+          weightPercentage: Number(rs.rubric.weightPercentage),
+          levelName: rs.performanceLevel.levelName,
+        })),
+        draftScore: isStudent
+          ? null
+          : row.draftScore != null
+            ? Number(row.draftScore)
+            : null,
+        draftRubricScores: isStudent ? null : row.draftRubricScores,
+        draftFeedback: isStudent ? null : row.draftFeedback,
+      };
+    });
   }
 
   @Post('submissions')
-  @Roles('Student')
+  @Roles('Student', 'Faculty', 'Admin')
   async createSubmissionMetadata(
     @Body() body: ResourceBody,
     @Req() req: AuthenticatedRequest,
   ) {
-    const student = await this.prisma.student.findUnique({
-      where: { userId: req.user.userId },
-    });
-    if (!student) throw new NotFoundException('Student profile not found.');
-
+    const isStudent = req.user.role === 'Student';
     const studentId = toInteger(body.studentId, 'studentId');
-    if (studentId !== student.studentId) {
-      throw new NotFoundException('Student profile not found.');
+    const assignmentId = toInteger(body.assignmentId, 'assignmentId');
+
+    if (isStudent) {
+      const student = await this.prisma.student.findUnique({
+        where: { userId: req.user.userId },
+      });
+      if (!student || studentId !== student.studentId) {
+        throw new NotFoundException('Student profile not found.');
+      }
     }
 
-    const assignmentId = toInteger(body.assignmentId, 'assignmentId');
     const assignment = await this.prisma.assignment.findUnique({
       where: { assignmentId },
+      include: { course: true },
     });
-    if (!assignment || assignment.status !== 'published') {
+    if (!assignment || (isStudent && assignment.status !== 'published')) {
       throw new NotFoundException('Assignment not found.');
+    }
+
+    let faculty: { facultyId: number } | null = null;
+    if (req.user.role === 'Faculty') {
+      faculty = await this.prisma.faculty.findUnique({
+        where: { userId: req.user.userId },
+      });
+      if (!faculty || assignment.course.facultyId !== faculty.facultyId) {
+        throw new NotFoundException('Assignment not found.');
+      }
     }
 
     const enrollment = await this.prisma.enrollment.findFirst({
@@ -180,20 +247,133 @@ export class SubmissionController {
     });
     if (!enrollment) throw new NotFoundException('Assignment not found.');
 
-    const submittedAt = new Date();
-    const submission = await this.prisma.submission.create({
-      data: {
+    if (isStudent) {
+      const submittedAt = new Date();
+      const nextStatus = submittedAt > assignment.dueDate ? 'Late' : 'Submitted';
+      const submission = await this.prisma.submission.upsert({
+        where: { assignmentId_studentId: { assignmentId, studentId } },
+        create: {
+          assignmentId,
+          studentId,
+          fileName: requiredString(body.fileName, 'fileName'),
+          filePath: null,
+          fileSize: body.fileSize == null ? null : String(body.fileSize),
+          pages: body.pages == null ? null : toInteger(body.pages, 'pages'),
+          note: body.note == null ? null : String(body.note),
+          submittedAt,
+          status: nextStatus,
+        },
+        update: {
+          fileName: requiredString(body.fileName, 'fileName'),
+          fileSize: body.fileSize == null ? null : String(body.fileSize),
+          pages: body.pages == null ? null : toInteger(body.pages, 'pages'),
+          note: body.note == null ? null : String(body.note),
+          submittedAt,
+          status: nextStatus,
+          draftScore: null,
+          draftRubricScores: Prisma.DbNull,
+          draftFeedback: null,
+        },
+      });
+      return {
+        id: submission.submissionId,
+        assignmentId: submission.assignmentId,
+        studentId: submission.studentId,
+        fileName: submission.fileName,
+        filePath: submission.filePath,
+        fileSize: submission.fileSize,
+        pages: submission.pages,
+        note: submission.note,
+        submittedAt: submission.submittedAt,
+        status: submission.status.toLowerCase(),
+        score: null,
+        draftScore: null,
+        draftRubricScores: null,
+        draftFeedback: null,
+      };
+    }
+
+    const targetStatus = submissionStatus(
+      body.status,
+      body.score !== undefined && body.score !== null ? 'Graded' : 'Draft',
+    );
+    const fileName =
+      typeof body.fileName === 'string' && body.fileName.trim()
+        ? body.fileName.trim()
+        : 'Recorded in gradebook';
+    const draftRubricScores =
+      body.draftRubricScores === null
+        ? Prisma.DbNull
+        : body.draftRubricScores === undefined
+          ? undefined
+          : (body.draftRubricScores as Prisma.InputJsonValue);
+    const draftFeedback =
+      body.draftFeedback === null
+        ? null
+        : typeof body.draftFeedback === 'string'
+          ? body.draftFeedback
+          : undefined;
+
+    const submission = await this.prisma.submission.upsert({
+      where: { assignmentId_studentId: { assignmentId, studentId } },
+      create: {
         assignmentId,
         studentId,
-        fileName: requiredString(body.fileName, 'fileName'),
+        fileName,
         filePath: null,
         fileSize: body.fileSize == null ? null : String(body.fileSize),
         pages: body.pages == null ? null : toInteger(body.pages, 'pages'),
         note: body.note == null ? null : String(body.note),
-        submittedAt,
-        status: submittedAt > assignment.dueDate ? 'Late' : 'Submitted',
+        submittedAt: body.submittedAt
+          ? dateValue(body.submittedAt, 'submittedAt')
+          : null,
+        status: targetStatus,
+        draftScore: decimalOrUndefined(body.draftScore),
+        draftRubricScores,
+        draftFeedback,
+      },
+      update: {
+        status: targetStatus,
+        draftScore: decimalOrUndefined(body.draftScore),
+        draftRubricScores,
+        draftFeedback,
       },
     });
+
+    let grading = null;
+    if (body.score !== undefined && body.score !== null) {
+      const gradingFacultyId =
+        faculty?.facultyId ?? assignment.course.facultyId;
+      const remarksValue =
+        body.remarks === null
+          ? null
+          : typeof body.remarks === 'string'
+            ? body.remarks
+            : undefined;
+      const feedbackValue =
+        body.feedback === null
+          ? null
+          : typeof body.feedback === 'string'
+            ? body.feedback
+            : undefined;
+      grading = await this.prisma.grading.upsert({
+        where: { submissionId: submission.submissionId },
+        create: {
+          submissionId: submission.submissionId,
+          facultyId: gradingFacultyId,
+          score: decimal(body.score, 'score'),
+          remarks: remarksValue ?? undefined,
+          feedback: feedbackValue ?? undefined,
+        },
+        update: {
+          score: decimal(body.score, 'score'),
+          gradedAt: new Date(),
+          ...(remarksValue !== undefined ? { remarks: remarksValue } : {}),
+          ...(feedbackValue !== undefined ? { feedback: feedbackValue } : {}),
+        },
+      });
+    }
+
     return {
       id: submission.submissionId,
       assignmentId: submission.assignmentId,
@@ -205,8 +385,12 @@ export class SubmissionController {
       note: submission.note,
       submittedAt: submission.submittedAt,
       status: submission.status.toLowerCase(),
-      score: null,
-      draftScore: submission.draftScore,
+      score: grading?.score != null ? Number(grading.score) : null,
+      remarks: grading?.remarks ?? null,
+      feedback: grading?.feedback ?? null,
+      gradedAt: grading?.gradedAt ?? null,
+      draftScore:
+        submission.draftScore != null ? Number(submission.draftScore) : null,
       draftRubricScores: submission.draftRubricScores,
       draftFeedback: submission.draftFeedback,
     };
@@ -249,6 +433,20 @@ export class SubmissionController {
         ? 'Late'
         : 'Submitted'
       : submissionStatus(body.status, existing.status);
+    const draftRubricScores = isStudent
+      ? Prisma.DbNull
+      : body.draftRubricScores === null
+        ? Prisma.DbNull
+        : body.draftRubricScores === undefined
+          ? undefined
+          : (body.draftRubricScores as Prisma.InputJsonValue);
+    const draftFeedback = isStudent
+      ? null
+      : body.draftFeedback === null
+        ? null
+        : typeof body.draftFeedback === 'string'
+          ? body.draftFeedback
+          : undefined;
     const submission = await this.prisma.submission.update({
       where: { submissionId: id },
       data: {
@@ -264,12 +462,8 @@ export class SubmissionController {
               ? undefined
               : String(body.fileSize),
         draftScore: isStudent ? null : decimalOrUndefined(body.draftScore),
-        draftRubricScores: isStudent ? Prisma.DbNull : (body.draftRubricScores as never),
-        draftFeedback: isStudent
-          ? null
-          : typeof body.draftFeedback === 'string'
-            ? body.draftFeedback
-            : undefined,
+        draftRubricScores,
+        draftFeedback,
         note:
           typeof body.note === 'string'
             ? body.note
@@ -279,36 +473,60 @@ export class SubmissionController {
       },
     });
     let grading = existing.grading;
-    if (body.score !== undefined && req.user.role !== 'Student') {
+    if (body.score === null && !isStudent) {
+      await this.prisma.grading.deleteMany({ where: { submissionId: id } });
+      grading = null;
+    } else if (body.score !== undefined && !isStudent) {
       const faculty = await this.prisma.faculty.findUnique({
         where: { userId: req.user.userId },
       });
-      if (!faculty && req.user.role !== 'Admin') {
+      const gradingFacultyId =
+        faculty?.facultyId ??
+        (req.user.role === 'Admin'
+          ? existing.assignment.course.facultyId
+          : null);
+      if (!gradingFacultyId) {
         throw new NotFoundException('Faculty profile not found.');
       }
-      if (faculty) {
-        grading = await this.prisma.grading.upsert({
-          where: { submissionId: id },
-          create: {
-            submissionId: id,
-            facultyId: faculty.facultyId,
-            score: decimal(body.score, 'score'),
-            feedback: typeof body.feedback === 'string' ? body.feedback : undefined,
-          },
-          update: {
-            score: decimal(body.score, 'score'),
-            feedback: typeof body.feedback === 'string' ? body.feedback : undefined,
-          },
-        });
-      }
+      const remarksValue =
+        body.remarks === null
+          ? null
+          : typeof body.remarks === 'string'
+            ? body.remarks
+            : undefined;
+      const feedbackValue =
+        body.feedback === null
+          ? null
+          : typeof body.feedback === 'string'
+            ? body.feedback
+            : undefined;
+      grading = await this.prisma.grading.upsert({
+        where: { submissionId: id },
+        create: {
+          submissionId: id,
+          facultyId: gradingFacultyId,
+          score: decimal(body.score, 'score'),
+          remarks: remarksValue ?? undefined,
+          feedback: feedbackValue ?? undefined,
+        },
+        update: {
+          score: decimal(body.score, 'score'),
+          gradedAt: new Date(),
+          ...(remarksValue !== undefined ? { remarks: remarksValue } : {}),
+          ...(feedbackValue !== undefined ? { feedback: feedbackValue } : {}),
+        },
+      });
     }
     return {
       id: submission.submissionId,
       assignmentId: submission.assignmentId,
       studentId: submission.studentId,
       status: submission.status.toLowerCase(),
-      score: grading?.score ?? null,
-      draftScore: submission.draftScore,
+      score: grading?.score != null ? Number(grading.score) : null,
+      remarks: grading?.remarks ?? null,
+      feedback: grading?.feedback ?? null,
+      gradedAt: grading?.gradedAt ?? null,
+      draftScore: submission.draftScore != null ? Number(submission.draftScore) : null,
       draftRubricScores: submission.draftRubricScores,
       draftFeedback: submission.draftFeedback,
     };

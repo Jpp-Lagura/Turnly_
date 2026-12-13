@@ -50,11 +50,21 @@ export class FeedbackController {
   async create(@Body() body: ResourceBody, @Req() req: ResourceRequest) {
     const submissionId = toInteger(body.submissionId, 'submissionId');
     await assertFacultySubmission(this.prisma, submissionId, req);
+    let resolvedFacultyId =
+      body.facultyId != null && String(body.facultyId).trim()
+        ? String(body.facultyId).trim()
+        : null;
+    if (!resolvedFacultyId) {
+      const faculty = await this.prisma.faculty.findUnique({
+        where: { userId: req.user.userId },
+      });
+      resolvedFacultyId = String(faculty?.facultyId ?? req.user.userId);
+    }
     return this.prisma.rubricFeedback.create({
       data: {
         id: String(body.id ?? randomUUID()),
         submissionId,
-        facultyId: String(body.facultyId ?? req.user.userId),
+        facultyId: resolvedFacultyId,
         comment: requiredString(body.comment, 'comment'),
         source: typeof body.source === 'string' ? body.source : 'submissions',
         revise: body.revise == null ? undefined : (body.revise as never),
@@ -75,6 +85,10 @@ export class FeedbackController {
       where: { id },
       data: {
         comment: typeof body.comment === 'string' ? body.comment : undefined,
+        facultyId:
+          body.facultyId != null && String(body.facultyId).trim()
+            ? String(body.facultyId).trim()
+            : undefined,
         revise: body.revise == null ? undefined : (body.revise as never),
       },
     });

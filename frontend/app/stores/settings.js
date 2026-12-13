@@ -5,6 +5,7 @@ import { formatDate, formatTime } from '~/utils/datetime'
 import { capitalizeRole, recordTransaction } from '~/utils/transactions'
 import { createCorrelationId, logActivity } from '~/utils/activity-logs'
 import { computeAuditDiff, logAudit } from '~/utils/audit-logs'
+import { DEFAULT_SEMESTER, SEMESTERS } from '~/constants/semesters'
 
 const clone = (v) => JSON.parse(JSON.stringify(v))
 const KEY = (id) => `submithub:settings:${id}`
@@ -17,7 +18,6 @@ let themeTransitionTimer
 let pendingLoadPromise = null
 let pendingLoadUid = null
 
-const DEFAULT_SEMESTERS = ['Fall 2026', 'Spring 2026']
 const DEFAULT_OPTIONS = {
   themes: [
     { value: 'light', label: 'Light' },
@@ -61,7 +61,7 @@ const DEFAULT_OPTIONS = {
 
 const emptyPreferences = () => ({
   profile: { firstName: '', lastName: '', displayName: '', email: '', avatar: null },
-  workspace: { semester: 'Fall 2026' },
+  workspace: { semester: DEFAULT_SEMESTER },
   appearance: { theme: 'light', timezone: 'America/New_York', dateFormat: 'mdy-short', timeFormat: '12h' },
   notifications: {
     assignmentReminders: true,
@@ -85,7 +85,7 @@ export const useSettingsStore = defineStore('settings', {
     saved: emptyPreferences(),
     draft: emptyPreferences(),
     account: { role: 'Student', passwordChangedAt: null, twoFactor: false, sessions: [] },
-    semesters: DEFAULT_SEMESTERS,
+    semesters: [...SEMESTERS],
     options: clone(DEFAULT_OPTIONS)
   }),
 
@@ -206,7 +206,7 @@ export const useSettingsStore = defineStore('settings', {
           twoFactor: Boolean(record?.account?.twoFactorEnabled),
           sessions: clone(userSessions.length ? userSessions : sessions)
         }
-        this.semesters = DEFAULT_SEMESTERS
+        this.semesters = [...SEMESTERS]
         this.options = clone(DEFAULT_OPTIONS)
 
         try {

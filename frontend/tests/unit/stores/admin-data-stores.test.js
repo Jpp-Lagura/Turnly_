@@ -122,4 +122,35 @@ describe('admin courses store', () => {
     })
     expect(store.courses[0].archived).toBe(true)
   })
+
+  it('enrolls and unenrolls students in a course through the enrollments API', async () => {
+    apiFetch.mockResolvedValueOnce({
+      id: 55,
+      enrollmentId: 55,
+      courseId: 4,
+      studentId: 9,
+      status: 'Active',
+      student: { studentId: 9, userId: 12, name: 'Lin Chen', studentNumber: '261-00999' },
+    })
+    apiFetch.mockResolvedValueOnce({ enrollmentId: 55 })
+
+    const store = useAdminCoursesStore()
+    const created = await store.enrollStudent({ courseId: '4', userId: '12' })
+
+    expect(apiFetch).toHaveBeenNthCalledWith(1, 'enrollments', {
+      method: 'POST',
+      body: { courseId: 4, userId: 12 },
+    })
+    expect(created).toMatchObject({ id: 55, courseId: 4, studentId: 9 })
+    expect(store.enrollments).toHaveLength(1)
+    expect(store.students).toContainEqual(
+      expect.objectContaining({ id: 9, userId: 12, name: 'Lin Chen' })
+    )
+
+    await store.unenrollStudent(55)
+    expect(apiFetch).toHaveBeenNthCalledWith(2, 'enrollments/55', {
+      method: 'DELETE',
+    })
+    expect(store.enrollments).toHaveLength(0)
+  })
 })

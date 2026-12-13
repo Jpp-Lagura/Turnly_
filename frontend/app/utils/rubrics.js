@@ -8,6 +8,198 @@ export const DEFAULT_COURSE_OUTCOMES = [
   'CO5: Presentation & Clarity',
 ]
 
+export const DEFAULT_PERFORMANCE_LEVELS = [
+  {
+    levelName: 'Excellent',
+    minimumPercentage: 90,
+    maximumPercentage: 100,
+    description: 'The student demonstrates excellent understanding and meets all expectations.',
+  },
+  {
+    levelName: 'Proficient',
+    minimumPercentage: 80,
+    maximumPercentage: 89.99,
+    description: 'The student demonstrates good understanding and meets most expectations.',
+  },
+  {
+    levelName: 'Developing',
+    minimumPercentage: 60,
+    maximumPercentage: 79.99,
+    description: 'The student demonstrates basic understanding but still needs improvement.',
+  },
+  {
+    levelName: 'Needs Improvement',
+    minimumPercentage: 0,
+    maximumPercentage: 59.99,
+    description: 'The student demonstrates limited understanding and needs significant improvement.',
+  },
+]
+
+export function formatCoDisplayLabel(value) {
+  const raw = String(value || '').trim()
+  if (!raw) return 'CO 1'
+  const match = raw.match(/^CO\s*(\d+)/i)
+  if (match) return `CO ${match[1]}`
+  return outcomeShortTag(raw)
+}
+
+export function inferCriterionCategory(row) {
+  const explicit = String(row?.category || '').trim()
+  if (explicit) return explicit.toUpperCase()
+  const rawCo = String(row?.courseOutcome || '').trim()
+  const colonIdx = rawCo.indexOf(':')
+  if (colonIdx !== -1) {
+    const subtitle = rawCo.slice(colonIdx + 1).trim()
+    if (subtitle) return subtitle.toUpperCase()
+  }
+  return 'ASSESSMENT CRITERION'
+}
+
+export function resolvePerformanceLevel(score, maxScore, customLevels = []) {
+  if (score === '' || score == null || !Number.isFinite(Number(score))) {
+    return null
+  }
+  const max = Math.max(0, Number(maxScore) || 0)
+  const pct = max > 0 ? Math.max(0, Math.min(100, (Number(score) / max) * 100)) : 0
+  const source =
+    Array.isArray(customLevels) && customLevels.length
+      ? customLevels
+      : DEFAULT_PERFORMANCE_LEVELS
+
+  const sorted = [...source].sort(
+    (a, b) => Number(b.minimumPercentage || 0) - Number(a.minimumPercentage || 0)
+  )
+  const matched =
+    sorted.find((lvl) => pct + 1e-6 >= Number(lvl.minimumPercentage || 0)) ||
+    sorted[sorted.length - 1]
+
+  const min = Number(matched?.minimumPercentage ?? 0)
+  const maxPct = Number(matched?.maximumPercentage ?? 100)
+  const rangeLabel = `${min}–${maxPct}%`
+  const tone =
+    pct >= 90
+      ? 'excellent'
+      : pct >= 80
+        ? 'proficient'
+        : pct >= 60
+          ? 'developing'
+          : 'needs-improvement'
+
+  return {
+    levelName: String(matched?.levelName || 'Scored'),
+    rangeLabel,
+    description: String(matched?.description || ''),
+    percentage: pct,
+    tone,
+  }
+}
+
+export function computeWeightedRubricSummary(rows = [], options = {}) {
+  const list = Array.isArray(rows) ? rows : []
+  const performanceLevels = options?.performanceLevels ?? []
+  const rawCourseWeight = Number(options?.courseWeightPercentage)
+  const courseWeightMax =
+    Number.isFinite(rawCourseWeight) && rawCourseWeight > 0 ? rawCourseWeight : 20
+
+  const coOrder = []
+  const coBuckets = new Map()
+
+  list.forEach((row, index) => {
+    const key = outcomeKey(row?.courseOutcome) || `CO${index + 1}`
+    if (!coBuckets.has(key)) {
+      coBuckets.set(key, {
+        key,
+        label: formatCoDisplayLabel(row?.courseOutcome || key),
+        items: [],
+      })
+      coOrder.push(key)
+    }
+    const rawEnteredWeight = Number(row?.weightPercentage ?? row?.weight ?? row?.maxScore)
+    const enteredWeight =
+      Number.isFinite(rawEnteredWeight) && rawEnteredWeight > 0 ? rawEnteredWeight : 0
+    coBuckets.get(key).items.push({ row, index, enteredWeight })
+  })
+
+  coOrder.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+
+  const enrichedMetaByIndex = new Map()
+  const coSummaries = coOrder.map((key) => {
+    const bucket = coBuckets.get(key)
+    const enteredWeightSum = bucket.items.reduce((s, i) => s + i.enteredWeight, 0)
+    let earnedPoints = 0
+    let maxPoints = 0
+    let weightedCoScorePct = 0
+
+    for (const item of bucket.items) {
+      const max = Math.max(0, Number(item.row?.maxScore) || 0)
+      const hasScore =
+        item.row?.score !== '' &&
+        item.row?.score != null &&
+        Number.isFinite(Number(item.row.score))
+      const earned = hasScore ? Math.max(0, Number(item.row.score)) : 0
+      const criterionPct = max > 0 ? (earned / max) * 100 : 0
+      const normalizedWeightPct =
+        enteredWeightSum > 0
+          ? (item.enteredWeight / enteredWeightSum) * 100
+          : 100 / Math.max(1, bucket.items.length)
+
+      earnedPoints += earned
+      maxPoints += max
+      weightedCoScorePct += criterionPct * (normalizedWeightPct / 100)
+
+      enrichedMetaByIndex.set(item.index, {
+        categoryLabel: inferCriterionCategory(item.row),
+        coLabel: bucket.label,
+        enteredWeight: item.enteredWeight,
+        normalizedWeightPct,
+        criterionPct,
+        performance: resolvePerformanceLevel(item.row?.score, max, performanceLevels),
+      })
+    }
+
+    return {
+      key,
+      label: bucket.label,
+      enteredWeightSum,
+      earnedPoints,
+      maxPoints,
+      weightedCoScorePct,
+    }
+  })
+
+  const criteria = list.map((row, index) => ({
+    ...row,
+    ...(enrichedMetaByIndex.get(index) || {
+      categoryLabel: inferCriterionCategory(row),
+      coLabel: formatCoDisplayLabel(row?.courseOutcome),
+      enteredWeight: Number(row?.weightPercentage ?? row?.maxScore) || 0,
+      normalizedWeightPct: 100,
+      criterionPct: 0,
+      performance: null,
+    }),
+  }))
+
+  const studentPointsEarned = coSummaries.reduce((s, c) => s + c.earnedPoints, 0)
+  const studentPointsMax = coSummaries.reduce((s, c) => s + c.maxPoints, 0)
+  const outcomeCount = coSummaries.length
+  const weightedAssignmentGradePct =
+    outcomeCount > 0
+      ? coSummaries.reduce((s, c) => s + c.weightedCoScorePct, 0) / outcomeCount
+      : 0
+  const courseWeightEarned = (weightedAssignmentGradePct / 100) * courseWeightMax
+
+  return {
+    criteria,
+    coSummaries,
+    studentPointsEarned,
+    studentPointsMax,
+    outcomeCount,
+    weightedAssignmentGradePct,
+    courseWeightEarned,
+    courseWeightMax,
+  }
+}
+
 export function outcomeKey(value) {
   const raw = String(value || '').trim()
   if (!raw) return ''
@@ -67,6 +259,13 @@ export function normalizeAssignmentRubric(assignment) {
       criterion: String(c.criterion || `Criterion ${idx + 1}`).trim(),
       description: String(c.description || '').trim(),
       maxScore: Math.max(1, Number(c.maxScore ?? c.max ?? 0) || 1),
+      ...(c.category && String(c.category).trim()
+        ? { category: String(c.category).trim() }
+        : {}),
+      ...(c.weightPercentage != null && Number.isFinite(Number(c.weightPercentage))
+        ? { weightPercentage: Number(c.weightPercentage) }
+        : {}),
+      ...(c.rubricId != null ? { rubricId: c.rubricId } : {}),
     }))
   }
   return buildStarterRubric(assignment?.maxPoints ?? assignment?.points ?? 100).map((c, idx) => ({
@@ -155,6 +354,8 @@ export function distributeScoreToRubric(rubric, totalScore) {
       description: c.description || '',
       maxScore: c.maxScore,
       score: '',
+      ...(c.category ? { category: c.category } : {}),
+      ...(c.weightPercentage != null ? { weightPercentage: c.weightPercentage } : {}),
     }))
   }
 
@@ -177,6 +378,8 @@ export function distributeScoreToRubric(rubric, totalScore) {
       description: c.description || '',
       maxScore: c.maxScore,
       score: val,
+      ...(c.category ? { category: c.category } : {}),
+      ...(c.weightPercentage != null ? { weightPercentage: c.weightPercentage } : {}),
     }
   })
 }
@@ -202,6 +405,8 @@ export function buildSubmissionRubricRows(rubric, savedScores = [], fallbackTota
       description: c.description || '',
       maxScore: c.maxScore,
       score: match?.score != null ? Number(match.score) : '',
+      ...(c.category ? { category: c.category } : {}),
+      ...(c.weightPercentage != null ? { weightPercentage: c.weightPercentage } : {}),
     }
   })
 }

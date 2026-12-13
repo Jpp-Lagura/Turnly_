@@ -45,12 +45,13 @@ export class EnrollmentController {
     private readonly enrollmentService: EnrollmentService,
   ) {}
 
-  // Student: Enroll in a course using its code
+  // Student, Faculty, or Admin: Enroll a student in a course
   @Post()
-  @Roles('Student', 'Faculty')
+  @Roles('Student', 'Faculty', 'Admin')
   @ApiOperation({
-    summary: 'Enroll in a course',
-    description: 'Allows a student to enroll in a course using its course code.',
+    summary: 'Enroll in or assign a student to a course',
+    description:
+      'Allows a student to enroll using a course code, or an instructor/admin to assign a student to a course.',
   })
   @ApiResponse({
     status: 201,
@@ -160,9 +161,9 @@ export class EnrollmentController {
     );
   }
 
-  // Faculty: View students enrolled in their course
+  // Faculty or Admin: View students enrolled in a course
   @Get('course/:courseId/students')
-  @Roles('Faculty')
+  @Roles('Faculty', 'Admin')
   @ApiOperation({
     summary: 'View students enrolled in a course',
     description: 'Allows faculty to view students enrolled in their own course.',
@@ -196,6 +197,7 @@ export class EnrollmentController {
     return this.enrollmentService.findCourseStudents(
       req.user.userId,
       courseId,
+      req.user.role,
     );
   }
 
@@ -243,7 +245,7 @@ export class EnrollmentController {
   }
 
   @Delete(':id')
-  @Roles('Student', 'Faculty')
+  @Roles('Student', 'Faculty', 'Admin')
   removeEnrollment(
     @Req() req: AuthenticatedRequest,
     @Param('id', ParseIntPipe) enrollmentId: number,

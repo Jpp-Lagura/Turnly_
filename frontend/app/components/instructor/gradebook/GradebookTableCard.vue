@@ -21,6 +21,7 @@ const props = defineProps({
 const emit = defineEmits([
   'update:search',
   'select-row',
+  'view-grade',
   'edit-row',
   'set-status-filter',
   'set-assignment-filter',
@@ -49,7 +50,7 @@ const assignmentLabel = computed(() => {
 
 const gridTemplate = computed(() => {
   const assignCols = props.displayedAssignments.map(() => '1.15fr').join(' ')
-  return `minmax(180px, 1.8fr) ${assignCols} 1fr .8fr 80px`
+  return `minmax(180px, 1.8fr) ${assignCols} 1fr .8fr 186px`
 })
 
 function formatScoreCell(record, assignment) {
@@ -201,7 +202,14 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
               {{ r.coursePct }}
             </span>
 
-            <div style="text-align: right;">
+            <div class="tl-gb-actions">
+              <button
+                type="button"
+                class="tl-btn tl-btn-sm tl-gb-view-btn"
+                @click.stop="emit('view-grade', r)"
+              >
+                View grade
+              </button>
               <button
                 type="button"
                 class="tl-btn tl-btn-dark tl-btn-sm"
@@ -217,7 +225,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
     </div>
 
     <p class="tl-gb-foot">
-      Showing {{ rows.length }} of {{ totalStudents }} students · Click Edit to update or publish grades
+      Showing {{ rows.length }} of {{ totalStudents }} students · Click View grade for rubric &amp; CO breakdown or Edit for quick scores
     </p>
   </section>
 </template>

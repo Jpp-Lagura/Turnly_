@@ -18,7 +18,7 @@ const { semester } = storeToRefs(store)
           <h1 class="gr-title">Grades</h1>
           <p class="gr-sub">See your progress, celebrate your strengths, and learn from feedback.</p>
         </div>
-        <p class="gr-updated">Updated {{ store.updatedLabel }}</p>
+        <p v-if="store.updatedLabel" class="gr-updated">Updated {{ store.updatedLabel }}</p>
       </div>
 
       <div class="gr-head-side">

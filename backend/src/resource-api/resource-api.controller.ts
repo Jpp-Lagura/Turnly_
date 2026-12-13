@@ -41,14 +41,8 @@ export class ResourceApiController {
             OR: [
               { userId: req.user.userId },
               {
-                student: {
-                  enrollments: {
-                    some: {
-                      status: 'Active' as const,
-                      course: { faculty: { userId: req.user.userId } },
-                    },
-                  },
-                },
+                role: 'Student' as const,
+                status: 'Active' as const,
               },
             ],
           }
@@ -64,6 +58,7 @@ export class ResourceApiController {
       email: user.email,
       role: user.role === 'Faculty' ? 'instructor' : user.role.toLowerCase(),
       studentId: user.student?.studentNumber ?? '',
+      studentProfileId: user.student?.studentId ?? null,
       department: user.student?.department.departmentName ?? user.faculty?.department.departmentName ?? '',
       status: user.status,
       createdAt: user.createdAt,
@@ -521,11 +516,21 @@ export class ResourceApiController {
     const where =
       req.user.role === 'Student'
         ? { userId: req.user.userId }
-        : req.user.role === 'Faculty'
-          ? { enrollments: { some: { course: { faculty: { userId: req.user.userId } }, status: 'Active' as const } } }
-          : {};
-    const rows = await this.prisma.student.findMany({ where, orderBy: { studentId: 'asc' } });
-    return rows.map((row) => ({ id: row.studentId, userId: row.userId, name: row.name, studentId: row.studentNumber }));
+        : {};
+    const rows = await this.prisma.student.findMany({
+      where,
+      include: { user: true, department: true },
+      orderBy: { studentId: 'asc' },
+    });
+    return rows.map((row) => ({
+      id: row.studentId,
+      userId: row.userId,
+      name: row.name,
+      email: row.user?.email ?? '',
+      department: row.department.departmentName,
+      status: row.user?.status ?? 'Active',
+      studentId: row.studentNumber,
+    }));
   }
 
   @Post('students')

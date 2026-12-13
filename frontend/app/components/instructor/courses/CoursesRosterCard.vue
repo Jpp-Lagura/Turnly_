@@ -31,7 +31,7 @@ const emit = defineEmits(['update:search', 'open-modal'])
               @input="emit('update:search', $event.target.value.trim())"
             />
           </label>
-          <button class="tl-btn" @click="emit('open-modal', 'roster')">Manage roster</button>
+          <button class="tl-btn tl-btn-dark" @click="emit('open-modal', 'roster')">Assign / Manage Students</button>
         </div>
       </div>
 
@@ -44,7 +44,7 @@ const emit = defineEmits(['update:search', 'open-modal'])
             <span><span class="tl-pill tl-pill-green"><span class="tl-dot" /> Enrolled</span></span>
           </div>
           <p v-if="!rosterRows.length" class="tl-empty">
-            {{ search ? `No students match “${search}”.` : 'No students enrolled yet. Use Manage roster to add one.' }}
+            {{ search ? `No students match “${search}”.` : 'No students enrolled yet. Use Assign / Manage Students to add one.' }}
           </p>
         </div>
       </div>

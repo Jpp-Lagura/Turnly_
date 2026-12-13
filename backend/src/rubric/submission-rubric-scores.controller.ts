@@ -31,7 +31,7 @@ export class SubmissionRubricScoresController {
   constructor(private readonly prisma: PrismaService) {}
 
   @Get('rubricScores')
-  findAll(@Req() req: ResourceRequest) {
+  async findAll(@Req() req: ResourceRequest) {
     const where =
       req.user.role === 'Student'
         ? { submission: { student: { userId: req.user.userId } } }
@@ -42,14 +42,19 @@ export class SubmissionRubricScoresController {
               },
             }
           : {};
-    return this.prisma.submissionRubricScore.findMany({ where });
+    const rows = await this.prisma.submissionRubricScore.findMany({ where });
+    return rows.map((row) => ({
+      ...row,
+      score: Number(row.score),
+      maxScore: Number(row.maxScore),
+    }));
   }
 
   @Post('rubricScores')
   async create(@Body() body: ResourceBody, @Req() req: ResourceRequest) {
     const submissionId = toInteger(body.submissionId, 'submissionId');
     await assertFacultySubmission(this.prisma, submissionId, req);
-    return this.prisma.submissionRubricScore.create({
+    const created = await this.prisma.submissionRubricScore.create({
       data: {
         id: String(body.id ?? randomUUID()),
         submissionId,
@@ -60,6 +65,11 @@ export class SubmissionRubricScoresController {
         courseOutcome: body.courseOutcome == null ? undefined : String(body.courseOutcome),
       },
     });
+    return {
+      ...created,
+      score: Number(created.score),
+      maxScore: Number(created.maxScore),
+    };
   }
 
   @Delete('rubricScores/:id')

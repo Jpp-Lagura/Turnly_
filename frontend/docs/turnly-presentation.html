@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Turnly — System Architecture &amp; Functional Presentation</title>
+  <style>
+    /* ==========================================================================
+       Turnly Presentation Deck — Self-Contained HTML5 + CSS3 (Offline Ready)
+       Aligned with Turnly's Three-Layer Design Token System (tokens.css)
+       ========================================================================== */
+
+    :root {
+      --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+      /* Light Theme Tokens */
+      --bg-stage: #e9ecf5;
+      --bg-slide: #f8f9fc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f3f9;
+      --bg-code: #0f1424;
+      --fg-code: #e6edf8;
+
+      --border: #dfe3ee;
+      --border-strong: #c8d0e2;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #525e73;
+
+      --brand-ink: #0f1222;
+      --brand-fg: #ffffff;
+
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+
+      --emerald: #15803d;
+      --emerald-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --rose: #b42318;
+      --rose-soft: #fee2e2;
+      --sky: #0369a1;
+      --sky-soft: #e0f2fe;
+
+      --shadow-slide: 0 24px 60px -15px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      --shadow-card: 0 4px 14px -4px rgba(15, 23, 42, 0.07);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-stage: #070a11;
+      --bg-slide: #0d111a;
+      --bg-card: #151b28;
+      --bg-subtle: #1c2333;
+      --bg-code: #090d16;
+      --fg-code: #e2e8f5;
+
+      --border: #262f42;
+      --border-strong: #37445f;
+
+      --text-primary: #f1f4fb;
+      --text-secondary: #c6cfe0;
+      --text-muted: #94a0b8;
+
+      --brand-ink: #f1f4fb;
+      --brand-fg: #0d111a;
+
+      --accent: #818cf8;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --accent-border: rgba(129, 140, 248, 0.35);
+
+      --emerald: #4cc9a0;
+      --emerald-soft: rgba(76, 201, 160, 0.14);
+      --amber: #fcd34d;
+      --amber-soft: rgba(252, 211, 77, 0.14);
+      --rose: #ff8f94;
+      --rose-soft: rgba(255, 143, 148, 0.14);
+      --sky: #7dd3fc;
+      --sky-soft: rgba(125, 211, 252, 0.14);
+
+      --shadow-slide: 0 28px 70px -16px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.07);
+      --shadow-card: 0 6px 18px -6px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-stage);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       APP SHELL & STAGE LAYOUT
+       ========================================================================== */
+    .deck-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .stage-viewport {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 20px;
+      position: relative;
+    }
+
+    .slide-frame {
+      width: min(96vw, calc((100vh - 82px) * 16 / 9));
+      max-width: 1360px;
+      aspect-ratio: 16 / 9;
+      max-height: 100%;
+      background: var(--bg-slide);
+      border-radius: 18px;
+      box-shadow: var(--shadow-slide);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.notes-open .slide-frame {
+      width: min(96vw, calc((100vh - 200px) * 16 / 9));
+    }
+
+    /* Decorative subtle top accent bar */
+    .slide-progress-track {
+      height: 4px;
+      width: 100%;
+      background: var(--bg-subtle);
+      flex-shrink: 0;
+    }
+
+    .slide-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #818cf8, #4cc9a0);
+      width: 8.33%;
+      transition: width 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    /* ==========================================================================
+       INDIVIDUAL SLIDES
+       ========================================================================== */
+    .slides-wrapper {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: clamp(20px, 2.8vw, 40px) clamp(24px, 3.4vw, 48px);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(12px, 1.5vw, 20px);
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      display: flex;
+      animation: slideFadeIn 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    @keyframes slideFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Slide Header & Footer */
+    .slide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: clamp(10px, 1.2vw, 15px);
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .slide-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 2.15vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .slide-subtitle {
+      font-size: clamp(0.82rem, 1.05vw, 0.96rem);
+      color: var(--text-muted);
+      margin: 4px 0 0;
+      line-height: 1.4;
+    }
+
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(10px, 1.3vw, 18px);
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       TYPOGRAPHY, GRIDS, CARDS & BADGES
+       ========================================================================== */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.3vw, 18px); }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.1vw, 14px); }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: clamp(12px, 1.4vw, 18px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-accent {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, var(--accent-soft), var(--bg-card) 75%);
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: clamp(0.92rem, 1.15vw, 1.05rem);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: clamp(0.78rem, 0.92vw, 0.875rem);
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .clean-list {
+      margin: 8px 0 0;
+      padding-left: 16px;
+      font-size: clamp(0.76rem, 0.9vw, 0.85rem);
+      color: var(--text-secondary);
+      line-height: 1.52;
+    }
+
+    .clean-list li + li {
+      margin-top: 4px;
+    }
+
+    .clean-list strong {
+      color: var(--text-primary);
+    }
+
+    /* Pills & Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .badge-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-sky { background: var(--sky-soft); color: var(--sky); }
+    .badge-mono {
+      font-family: var(--font-mono);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.72rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+    }
+
+    .code-block {
+      background: var(--bg-code);
+      color: var(--fg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: var(--font-mono);
+      font-size: clamp(0.7rem, 0.82vw, 0.78rem);
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 0;
+    }
+
+    .code-block .kw { color: #a5b4fc; }
+    .code-block .fn { color: #7dd3fc; }
+    .code-block .str { color: #6ee7b7; }
+    .code-block .cm { color: #7c8aa5; }
+
+    /* ==========================================================================
+       TITLE SLIDE HERO
+       ========================================================================== */
+    .hero-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: clamp(18px, 2.5vw, 34px);
+      align-items: center;
+      height: 100%;
+    }
+
+    .hero-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    .hero-brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.6vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin: 0 0 12px;
+    }
+
+    .hero-gradient {
+      background: linear-gradient(135deg, var(--accent), var(--emerald));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-lead {
+      font-size: clamp(0.9rem, 1.15vw, 1.06rem);
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin: 0 0 18px;
+    }
+
+    .stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    /* ==========================================================================
+       PIPELINE, FLOWS & TABLES
+       ========================================================================== */
+    .pipeline-step {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flow-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      flex-wrap: wrap;
+    }
+
+    .flow-arrow {
+      color: var(--accent);
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: clamp(0.74rem, 0.86vw, 0.82rem);
+    }
+
+    .data-table th,
+    .data-table td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .data-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+    }
+
+    /* Hash Chain Visual */
+    .hash-chain {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .hash-block {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--emerald);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.76rem;
+    }
+
+    .hash-digest {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      word-break: break-all;
+    }
+
+    /* Mock Split Grader UI */
+    .mock-window {
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    .mock-titlebar {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .mock-dots {
+      display: inline-flex;
+      gap: 5px;
+    }
+
+    .mock-dots span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border-strong);
+    }
+
+    .rubric-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .rubric-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       SPEAKER NOTES DRAWER & CONTROL BAR
+       ========================================================================== */
+    .notes-drawer {
+      display: none;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 10px 24px;
+      max-height: 118px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    body.notes-open .notes-drawer {
+      display: block;
+    }
+
+    .notes-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+
+    .notes-content {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      margin: 0;
+    }
+
+    .control-bar {
+      height: 52px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      font-size: 0.8rem;
+    }
+
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-btn {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .slide-indicator {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      min-width: 74px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       SLIDE OVERVIEW MODAL (Press 'G')
+       ========================================================================== */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 17, 0.86);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      max-width: 1200px;
+      width: 100%;
+      margin: 16px auto 0;
+    }
+
+    .overview-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      transition: transform 140ms ease, border-color 140ms ease;
+    }
+
+    .overview-item:hover,
+    .overview-item.current {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
+       RESPONSIVE & PRINT-TO-PDF RULES
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .stage-viewport { padding: 8px; align-items: stretch; }
+      .slide-frame { width: 100% !important; aspect-ratio: auto; height: 100%; }
+      .hero-layout, .grid-2, .grid-3, .grid-4, .grid-5, .hash-chain {
+        grid-template-columns: 1fr;
+      }
+      .hide-mobile { display: none; }
+    }
+
+    @media print {
+      @page {
+        size: 16in 9in;
+        margin: 0;
+      }
+      html, body {
+        background: var(--bg-slide) !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .deck-shell { height: auto; overflow: visible; display: block; }
+      .stage-viewport { padding: 0; display: block; }
+      .slide-frame {
+        width: 100%;
+        max-width: none;
+        aspect-ratio: auto;
+        box-shadow: none;
+        border-radius: 0;
+        overflow: visible;
+      }
+      .slide-progress-track, .notes-drawer, .control-bar, .overview-modal {
+        display: none !important;
+      }
+      .slides-wrapper { position: static; }
+      .slide {
+        position: relative !important;
+        display: flex !important;
+        width: 16in;
+        height: 9in;
+        page-break-after: always;
+        break-after: page;
+        overflow: hidden;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+
+    <!-- MAIN 16:9 SLIDE STAGE -->
+    <main class="stage-viewport">
+      <div class="slide-frame">
+        <div class="slide-progress-track">
+          <div id="progress-fill" class="slide-progress-fill"></div>
+        </div>
+
+        <div class="slides-wrapper">
+
+          <!-- ================================================================
+               SLIDE 1: TITLE & EXECUTIVE OVERVIEW
+               ================================================================ -->
+          <section class="slide active" data-title="Title &amp; Vision" data-notes="Good day everyone. Today we are presenting Turnly—a full-stack academic coursework, Outcomes-Based Education rubric grading, and tamper-evident platform audit system connecting Administrators, Instructors, and Students in one unified web architecture.">
+            <div class="slide-body">
+              <div class="hero-layout">
+                <div>
+                  <div class="hero-brand">
+                    <span class="hero-brand-dot"></span>
+                    FULL-STACK CAPSTONE ARCHITECTURE &amp; SYSTEM PRESENTATION
+                  </div>
+                  <h1 class="hero-title">
+                    Turnly: Unified Coursework, <span class="hero-gradient">OBE Rubric Grading</span> &amp; Platform Audit
+                  </h1>
+                  <p class="hero-lead">
+                    Synchronizing <strong>Administrators</strong>, <strong>Instructors</strong>, and <strong>Students</strong> across coursework delivery, inline PDF rubric evaluation, Course Outcome attainment analytics, and SHA-256 tamper-evident audit trails.
+                  </p>
+                  <div class="stack-row">
+                    <span class="badge badge-accent">Nuxt 4 · Vue 3</span>
+                    <span class="badge badge-accent">Pinia State</span>
+                    <span class="badge badge-sky">Tailwind CSS v4</span>
+                    <span class="badge badge-emerald">Nitro /api/* Proxy</span>
+                    <span class="badge badge-amber">NestJS 12 REST API</span>
+                    <span class="badge badge-emerald">Prisma 7 · PostgreSQL</span>
+                    <span class="badge badge-sky">Render IaC Blueprint</span>
+                  </div>
+                </div>
+
+                <div class="card card-accent" style="display:flex; flex-direction:column; gap:12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span class="eyebrow" style="margin:0;">System Snapshot</span>
+                    <span class="badge badge-emerald">Production Ready</span>
+                  </div>
+                  <div class="card" style="padding:12px;">
+                    <h3><span>1. Role-Isolated Workspaces</span> <span class="badge-mono">RBAC</span></h3>
+                    <p>Dedicated client workspaces for <code>/admin/*</code>, <code>/instructor/*</code>, and <code>/student/*</code> guarded at both router and API layers.</p>
+                  </div>
+                  <div class="card" style="padding:12px;">
+                    <h3><span>2. Zero-CORS Runtime Proxy</span> <span class="badge-mono">Nitro</span></h3>
+                    <p>Same-origin <code>/api/**</code> requests stream directly from Nuxt Server to NestJS without browser CORS preflights.</p>
+                  </div>
+                  <div class="card" style="padding:12px;">
+                    <h3><span>3. Verifiable Governance</span> <span class="badge-mono">SHA-256</span></h3>
+                    <p>Credential-sanitized before/after field diffs linked via cryptographic <code>previous_hash</code> chains.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Turnly · Academic Coursework &amp; Rubric Grading Platform</span>
+              <span>Press <strong>→</strong> to advance · <strong>N</strong> for speaker notes · <strong>F</strong> for fullscreen</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 2: PROBLEM STATEMENT & VALUE PROPOSITION
+               ================================================================ -->
+          <section class="slide" data-title="Problem &amp; Solution" data-notes="Why did we build Turnly? In many academic setups, file submissions happen in one tool, rubric math happens in offline spreadsheets, students only receive a raw number days later, and administrators lack real-time Course Outcome attainment or security audit trails. Turnly solves all four pain points in one cohesive loop.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">01 · Motivation &amp; Scope</div>
+                <h2 class="slide-title">Bridging Fragmented Coursework &amp; Outcomes Tracking</h2>
+                <p class="slide-subtitle">Replacing disconnected file folders and manual rubric spreadsheets with a real-time OBE platform.</p>
+              </div>
+              <span class="badge badge-accent">Outcomes-Based Education (OBE)</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card" style="border-left: 4px solid var(--rose);">
+                  <h3><span>Legacy Workflow Pain Points</span> <span class="badge badge-rose">Before Turnly</span></h3>
+                  <ul class="clean-list">
+                    <li><strong>Context-Switching Fatigue:</strong> Instructors download dozens of PDFs locally while tabbing back and forth to external grading sheets.</li>
+                    <li><strong>Opaque Student Grades:</strong> Students receive final totals without criterion-level feedback or clarity on revision expectations.</li>
+                    <li><strong>Delayed Outcome Reporting:</strong> Calculating Course Outcome (<code>CO1</code>, <code>CO2</code>) attainment requires end-of-term manual aggregation.</li>
+                    <li><strong>Blind Administrative Oversight:</strong> No tamper-evident trail when user roles, grades, or course assignments change.</li>
+                  </ul>
+                </div>
+
+                <div class="card card-accent" style="border-left: 4px solid var(--emerald);">
+                  <h3><span>Unified Turnly Architecture</span> <span class="badge badge-emerald">Turnly Solution</span></h3>
+                  <ul class="clean-list">
+                    <li><strong>Inline Split-Screen Grading:</strong> Built-in PDF previewer paired directly with <code>RubricGrader.vue</code>, draft saving, and 1-click publish.</li>
+                    <li><strong>Upfront &amp; Post-Grade Transparency:</strong> Students inspect rubrics before upload and view per-criterion scores and comments immediately.</li>
+                    <li><strong>Automated CO Rollup:</strong> Every rubric criterion maps to a <code>CourseOutcome</code>, powering live 9-table analytics in <code>/admin/reports</code>.</li>
+                    <li><strong>Dual Telemetry &amp; SHA-256 Audit:</strong> Operational spline charts plus hash-chained security audit logs in PostgreSQL.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>01 · Problem &amp; Value Proposition</span>
+              <span>Slide 2 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 3: FUNCTIONAL WORKFLOW ACROSS THE 3 ROLES
+               ================================================================ -->
+          <section class="slide" data-title="3-Role Functional Workflow" data-notes="Here is how Turnly operates functionally across its three user roles. Visitors authenticate through /auth using Zod and JWTs. Administrators configure departments, users, and courses while monitoring reports and audit logs. Instructors publish CO-mapped assignments and grade submissions inline. Students enroll, submit files, and track mastery.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">02 · Functional Workflow</div>
+                <h2 class="slide-title">End-to-End Operational Loop Across 3 Roles</h2>
+                <p class="slide-subtitle">From public landing &amp; JWT authentication (<code>/</code> → <code>/auth</code>) to role-isolated workspaces.</p>
+              </div>
+              <span class="badge-mono">middleware/auth.js</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="flow-banner">
+                <span><strong>Entry:</strong> Public Landing (<code>index.vue</code>)</span>
+                <span class="flow-arrow">──▶</span>
+                <span>Zod Client Validation (<code>/auth</code>)</span>
+                <span class="flow-arrow">──▶</span>
+                <span>NestJS <code>bcrypt</code> + Signed JWT</span>
+                <span class="flow-arrow">──▶</span>
+                <span>Role Workspace Redirect (<code>auth.homeFor(role)</code>)</span>
+              </div>
+
+              <div class="grid-3">
+                <div class="card">
+                  <h3><span>Administrator</span> <span class="badge-mono">/admin/*</span></h3>
+                  <ul class="clean-list">
+                    <li><strong>Institutional Setup:</strong> Creates <em>Departments</em>, provisions <em>Users</em>, creates <em>Courses</em>, and assigns sections to instructors.</li>
+                    <li><strong>Platform Intelligence:</strong> Monitors live KPIs (<code>/admin/dashboard</code>) and 9-table OBE analytics (<code>/admin/reports</code>).</li>
+                    <li><strong>Compliance:</strong> Reviews Activity Logs (<code>/admin/transactions</code>) and SHA-256 Audit Logs (<code>/admin/auditlogs</code>).</li>
+                  </ul>
+                </div>
+
+                <div class="card card-accent">
+                  <h3><span>Instructor</span> <span class="badge-mono">/instructor/*</span></h3>
+                  <ul class="clean-list">
+                    <li><strong>Course &amp; Roster:</strong> Shares <code>enrollmentCode</code>s and manages enrolled students (<code>/instructor/mycourses</code>).</li>
+                    <li><strong>OBE Coursework:</strong> Publishes <em>Assignments</em> mapped to weighted rubric criteria &amp; Course Outcomes.</li>
+                    <li><strong>Inline Grading:</strong> Previews PDFs alongside <code>RubricGrader.vue</code>, saves drafts, publishes grades, and exports CSV gradebooks.</li>
+                  </ul>
+                </div>
+
+                <div class="card">
+                  <h3><span>Student</span> <span class="badge-mono">/student/*</span></h3>
+                  <ul class="clean-list">
+                    <li><strong>Discovery &amp; Planning:</strong> Enrolls in courses (<code>/student/courses</code>) and tracks deadlines on <code>/student/calendar</code>.</li>
+                    <li><strong>Guided Upload:</strong> Inspects rubric criteria upfront and uploads coursework via <code>SubmissionFlowHost.vue</code>.</li>
+                    <li><strong>Feedback &amp; Mastery:</strong> Reviews per-criterion rubric scores, instructor remarks, and term trends (<code>/student/grades</code>).</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>02 · Functional Role Ecosystem</span>
+              <span>Slide 3 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 4: HIGH-LEVEL SYSTEM ARCHITECTURE
+               ================================================================ -->
+          <section class="slide" data-title="High-Level Architecture" data-notes="Architecturally, Turnly is a decoupled full-stack monorepo. Nuxt 4 renders public pages on the server for fast load and runs authenticated workspaces as client SPAs backed by 20+ modular Pinia stores. Requests flow through Nuxt's Nitro server reverse proxy to NestJS 12, which enforces guards and queries PostgreSQL via Prisma 7.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">03 · System Architecture</div>
+                <h2 class="slide-title">Hybrid Nuxt 4 Frontend, Nitro Proxy &amp; NestJS + Prisma Backend</h2>
+                <p class="slide-subtitle">Clean separation of concerns across UI rendering, reactive state, runtime proxying, business guards, and relational persistence.</p>
+              </div>
+              <span class="badge badge-emerald">Monorepo Architecture</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="grid-4">
+                <div class="card">
+                  <span class="badge badge-accent" style="margin-bottom:8px;">Tier 1 · Presentation</span>
+                  <h3>Nuxt 4 &amp; Vue 3</h3>
+                  <p>SSR enabled on <code>/</code> &amp; <code>/auth</code> for fast initial paint; <code>ssr: false</code> SPA mode on <code>/admin/**</code>, <code>/instructor/**</code>, and <code>/student/**</code> with Tailwind CSS v4 tokens.</p>
+                </div>
+
+                <div class="card">
+                  <span class="badge badge-sky" style="margin-bottom:8px;">Tier 2 · State &amp; Client</span>
+                  <h3>20+ Pinia Stores</h3>
+                  <p>Owns loading/error flags, caches normalized collections, joins relational foreign keys into view rows, and routes HTTP calls through <code>apiFetch()</code>.</p>
+                </div>
+
+                <div class="card card-accent">
+                  <span class="badge badge-emerald" style="margin-bottom:8px;">Tier 3 · Edge Proxy</span>
+                  <h3>Nitro Server Proxy</h3>
+                  <p>Catch-all <code>server/api/[...].ts</code> intercepts same-origin <code>/api/**</code> calls, strips <code>/api</code>, and streams via <code>proxyRequest()</code> to NestJS.</p>
+                </div>
+
+                <div class="card">
+                  <span class="badge badge-amber" style="margin-bottom:8px;">Tier 4 · API &amp; Data</span>
+                  <h3>NestJS 12 + Prisma 7</h3>
+                  <p>17 domain modules, <code>JwtAuthGuard</code> + <code>RolesGuard</code>, DTO <code>ValidationPipe</code>, and Prisma 7 <code>@prisma/adapter-pg</code> over PostgreSQL.</p>
+                </div>
+              </div>
+
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Route Pattern</th>
+                    <th>Rendering Mode</th>
+                    <th>Access Guard</th>
+                    <th>Upstream Target</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>/</code> &amp; <code>/auth</code></td>
+                    <td>Server-Side Rendered (SSR)</td>
+                    <td>Public / <code>guest.js</code></td>
+                    <td>Nuxt Node Server (<code>:3000</code>)</td>
+                  </tr>
+                  <tr>
+                    <td><code>/admin/**</code> · <code>/instructor/**</code> · <code>/student/**</code></td>
+                    <td>Client SPA (<code>ssr: false</code>)</td>
+                    <td><code>middleware/auth.js</code> (Role check)</td>
+                    <td>Role Layout Shell + Pinia Stores</td>
+                  </tr>
+                  <tr>
+                    <td><code>/api/**</code> (e.g. <code>/api/courses</code>, <code>/api/health</code>)</td>
+                    <td>Nitro Streamed Reverse Proxy</td>
+                    <td><code>JwtAuthGuard</code> + <code>RolesGuard</code></td>
+                    <td><code>http://127.0.0.1:3003</code> or <code>NUXT_API_PROXY_TARGET</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="slide-footer">
+              <span>03 · High-Level System Architecture</span>
+              <span>Slide 4 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 5: 5-STEP FRONTEND -> BACKEND API DATA PIPELINE
+               ================================================================ -->
+          <section class="slide" data-title="5-Step API Data Flow" data-notes="Let's trace the exact 5 steps of how the frontend fetches data from the backend. Step 1: A Vue page calls a Pinia action. Step 2: apiFetch attaches the Bearer JWT while fetchTables batches parallel reads via Promise.all. Step 3: Nitro's catch-all route proxies /api/* to NestJS without browser CORS. Step 4: NestJS guards verify the token and role. Step 5: Prisma queries PostgreSQL and returns JSON into reactive Pinia state.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">04 · Core Technical Walkthrough</div>
+                <h2 class="slide-title">How the Frontend Fetches API Data (5-Step Pipeline)</h2>
+                <p class="slide-subtitle">Components never hardcode backend URLs—every read, mutation, and binary download flows through one typed pipeline.</p>
+              </div>
+              <span class="badge badge-emerald">Zero Browser CORS</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="grid-5">
+                <div class="pipeline-step">
+                  <span class="step-num">1</span>
+                  <strong style="font-size:0.84rem;">Page → Pinia</strong>
+                  <span class="badge-mono">dashboard.vue</span>
+                  <p style="font-size:0.75rem; color:var(--text-secondary); margin:0;">Calls <code>await store.load()</code> and binds refs via <code>storeToRefs()</code>.</p>
+                </div>
+
+                <div class="pipeline-step">
+                  <span class="step-num">2</span>
+                  <strong style="font-size:0.84rem;">apiFetch &amp; Batch</strong>
+                  <span class="badge-mono">api.js · db.js</span>
+                  <p style="font-size:0.75rem; color:var(--text-secondary); margin:0;">Injects <code>Bearer &lt;JWT&gt;</code>; runs parallel reads via <code>Promise.all</code>.</p>
+                </div>
+
+                <div class="pipeline-step" style="border-color:var(--accent-border);">
+                  <span class="step-num">3</span>
+                  <strong style="font-size:0.84rem;">Nitro Proxy</strong>
+                  <span class="badge-mono">server/api/[...].ts</span>
+                  <p style="font-size:0.75rem; color:var(--text-secondary); margin:0;">Strips <code>/api</code> at runtime &amp; streams to NestJS target.</p>
+                </div>
+
+                <div class="pipeline-step">
+                  <span class="step-num">4</span>
+                  <strong style="font-size:0.84rem;">NestJS Guards</strong>
+                  <span class="badge-mono">JwtAuth + Roles</span>
+                  <p style="font-size:0.75rem; color:var(--text-secondary); margin:0;">Verifies JWT signature, <code>@Roles()</code>, and DTO rules.</p>
+                </div>
+
+                <div class="pipeline-step">
+                  <span class="step-num">5</span>
+                  <strong style="font-size:0.84rem;">Prisma 7 → DB</strong>
+                  <span class="badge-mono">prisma.service.ts</span>
+                  <p style="font-size:0.75rem; color:var(--text-secondary); margin:0;">Queries PostgreSQL &amp; updates reactive Vue UI.</p>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <pre class="code-block"><span class="cm">// frontend/app/utils/api.js &amp; db.js</span>
+<span class="kw">export function</span> <span class="fn">apiFetch</span>(resource, options = {}) {
+  <span class="kw">const</span> token = <span class="fn">getAccessToken</span>() <span class="cm">// localStorage | sessionStorage</span>
+  <span class="kw">return</span> <span class="fn">$fetch</span>(<span class="str">`/api/${path}`</span>, token
+    ? { ...options, headers: { ...options.headers, Authorization: <span class="str">`Bearer ${token}`</span> } }
+    : options)
+}
+<span class="kw">export const</span> <span class="fn">fetchTables</span> = (names) =&gt; <span class="fn">Promise.all</span>(names.<span class="fn">map</span>((n) =&gt; <span class="fn">apiFetch</span>(n)))</pre>
+
+                <pre class="code-block"><span class="cm">// frontend/server/api/[...].ts (Nitro Runtime Reverse Proxy)</span>
+<span class="kw">export default</span> <span class="fn">defineEventHandler</span>((event) =&gt; {
+  <span class="kw">const</span> target = <span class="fn">resolveApiProxyTarget</span>(<span class="fn">useRuntimeConfig</span>(event).apiProxyTarget)
+  <span class="kw">if</span> (!target) <span class="kw">throw</span> <span class="fn">createError</span>({ statusCode: 503, message: <span class="str">'Proxy unconfigured'</span> })
+  <span class="cm">// /api/departments -&gt; https://turnly-api.onrender.com/departments</span>
+  <span class="kw">return</span> <span class="fn">proxyRequest</span>(event, <span class="fn">buildUpstreamUrl</span>(target, event.path), { streamRequest: <span class="kw">true</span> })
+})</pre>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>04 · Frontend-to-Backend Request Pipeline</span>
+              <span>Slide 5 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 6: SECURITY, AUTHENTICATION & DUAL-LAYER RBAC
+               ================================================================ -->
+          <section class="slide" data-title="Security &amp; RBAC" data-notes="Security in Turnly is enforced in depth. Forms validate client-side with Zod and server-side via NestJS ValidationPipe. Passwords are hashed with bcrypt cost-10 inside an atomic Prisma transaction so user and student or faculty rows never desync. Every API endpoint enforces JwtAuthGuard and RolesGuard.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">05 · Security Engineering</div>
+                <h2 class="slide-title">Defense-in-Depth Authentication &amp; Role-Based Access Control</h2>
+                <p class="slide-subtitle">Protecting credentials, routes, and API endpoints against unauthorized cross-role access.</p>
+              </div>
+              <span class="badge badge-amber">bcrypt + Passport JWT</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card">
+                  <h3><span>1. Atomic Registration &amp; Hashing</span> <span class="badge-mono">auth.service.ts</span></h3>
+                  <p>Passwords are hashed with <code>bcrypt.hash(password, 10)</code>. User creation and linked <code>Student</code> or <code>Faculty</code> profile provisioning execute inside an atomic <code>prisma.$transaction()</code>—preventing orphaned accounts.</p>
+                </div>
+
+                <div class="card">
+                  <h3><span>2. Flexible Session Storage</span> <span class="badge-mono">stores/auth.js</span></h3>
+                  <p>Signed JWTs (<code>{ sub, email, role }</code>) persist in <code>localStorage</code> when <em>Remember me</em> is enabled or <code>sessionStorage</code> for isolated tab sessions, while verifying <code>user.status === 'Active'</code> on login.</p>
+                </div>
+
+                <div class="card">
+                  <h3><span>3. Client Router Middleware</span> <span class="badge-mono">middleware/auth.js</span></h3>
+                  <p>Intercepts client workspace navigation: unauthenticated visitors redirect to <code>/auth</code>, while signed-in users attempting cross-role URLs redirect safely to <code>auth.homeFor(role)</code>.</p>
+                </div>
+
+                <div class="card card-accent">
+                  <h3><span>4. Server API Guards &amp; Headers</span> <span class="badge-mono">JwtAuthGuard · RolesGuard</span></h3>
+                  <p>Direct <code>curl</code>/Postman tampering is blocked by NestJS <code>@UseGuards(JwtAuthGuard, RolesGuard)</code> and <code>@Roles('Admin' | 'Faculty' | 'Student')</code>, plus <code>nosniff</code>, <code>SAMEORIGIN</code>, and <code>no-store</code> headers.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>05 · Authentication &amp; Dual-Layer RBAC</span>
+              <span>Slide 6 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 7: ADMINISTRATOR WORKSPACE & OBE ANALYTICS
+               ================================================================ -->
+          <section class="slide" data-title="Administrator Workspace" data-notes="In the Administrator workspace, admins manage the academic backbone—creating departments, provisioning users, and assigning course sections to faculty. Beyond CRUD, /admin/reports aggregates 9 normalized tables to compute Submission Rates, On-Time Rates, Course Outcome Attainment, and Audit Health with per-tab CSV export.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">06 · Role Deep Dive — Administrator</div>
+                <h2 class="slide-title">Institutional Setup &amp; 9-Table Academic Analytics (<code>/admin/*</code>)</h2>
+                <p class="slide-subtitle">Centralized control over departments, users, course sections, and real-time Outcomes-Based Education KPIs.</p>
+              </div>
+              <span class="badge badge-accent">/admin/dashboard · /admin/reports</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="grid-3">
+                <div class="card">
+                  <h3><span>Academic Structure</span> <span class="badge badge-sky">CRUD</span></h3>
+                  <ul class="clean-list">
+                    <li><strong>Departments (<code>/admin/departments</code>):</strong> Unique department codes &amp; faculty/student associations.</li>
+                    <li><strong>Users (<code>/admin/users</code>):</strong> Role provisioning, search/filtering, and 1-click Active/Inactive status toggles.</li>
+                    <li><strong>Courses (<code>/admin/courses</code>):</strong> Catalog creation, term/section setup, and instructor assignment.</li>
+                  </ul>
+                </div>
+
+                <div class="card card-accent">
+                  <h3><span>Executive KPIs</span> <span class="badge badge-accent">Live</span></h3>
+                  <ul class="clean-list">
+                    <li><strong>Spline Activity Graph:</strong> Smooth SVG spline paths bucketed by Today, Week, Month, or Year.</li>
+                    <li><strong>Interactive Calendar:</strong> Daily transaction &amp; failed-event indicator dots.</li>
+                    <li><strong>Live Notification Bell:</strong> Top 40 recent platform mutations deep-linked to target admin modules.</li>
+                  </ul>
+                </div>
+
+                <div class="card">
+                  <h3><span>Cross-Table Reports</span> <span class="badge badge-emerald">9 Tables</span></h3>
+                  <ul class="clean-list">
+                    <li><strong>5 Institutional KPIs:</strong> Submission Rate, Average Score, On-Time Rate, Active Courses, Audit Health.</li>
+                    <li><strong>CO Attainment Panel:</strong> Aggregates <code>rubricScores</code> by Course Outcome code across terms.</li>
+                    <li><strong>CSV Export:</strong> 1-click export for Course Analytics, User Activity, and Security tabs.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>06 · Administrator Governance &amp; Analytics</span>
+              <span>Slide 7 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 8: DUAL TELEMETRY & SHA-256 TAMPER-EVIDENT AUDIT CHAIN
+               ================================================================ -->
+          <section class="slide" data-title="SHA-256 Audit Logs" data-notes="Turnly separates high-volume everyday activity logs from sensitive security audit logs. Whenever an administrative record changes, audit-logs.js strips sensitive keys like passwords or tokens, computes field-level old_values and new_values diffs, links the preceding record's hash starting from GENESIS, and computes a SHA-256 integrity digest.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">07 · Security &amp; Compliance</div>
+                <h2 class="slide-title">Activity Telemetry vs. SHA-256 Tamper-Evident Audit Chain</h2>
+                <p class="slide-subtitle">Cryptographic hash chaining (<code>audit-logs.js</code> → PostgreSQL <code>AuditLog</code>) detects unauthorized edits or deleted rows.</p>
+              </div>
+              <span class="badge badge-emerald">Web Crypto SHA-256</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="hash-chain">
+                <div class="hash-block">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong>EVT-0001 · USER_CREATE</strong>
+                    <span class="badge badge-emerald">Verified ✓</span>
+                  </div>
+                  <div class="hash-digest">prev_hash: <strong>GENESIS</strong></div>
+                  <div class="hash-digest">integrity_hash: 8f3c91a4e02b7d19…</div>
+                </div>
+
+                <div class="hash-block">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong>EVT-0002 · COURSE_ASSIGN</strong>
+                    <span class="badge badge-emerald">Verified ✓</span>
+                  </div>
+                  <div class="hash-digest">prev_hash: 8f3c91a4e02b7d19…</div>
+                  <div class="hash-digest">integrity_hash: 4a91d70c55e82f31…</div>
+                </div>
+
+                <div class="hash-block">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong>EVT-0003 · ROLE_UPDATE</strong>
+                    <span class="badge badge-emerald">Verified ✓</span>
+                  </div>
+                  <div class="hash-digest">prev_hash: 4a91d70c55e82f31…</div>
+                  <div class="hash-digest">integrity_hash: c27e08b619f44a90…</div>
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="card">
+                  <h3><span>Activity Logs (<code>/admin/transactions</code>)</span> <span class="badge badge-sky">Operational</span></h3>
+                  <p>Captures sign-ins, failed logins, submissions, enrollments, and grade publications with browser/OS metadata and step timelines to power analytics charts.</p>
+                </div>
+
+                <div class="card card-accent">
+                  <h3><span>Audit Logs (<code>/admin/auditlogs</code>)</span> <span class="badge badge-emerald">Tamper-Evident</span></h3>
+                  <p><code>sanitizeAuditValues()</code> strips <code>password</code>/<code>token</code>/<code>secret</code> keys, stores exact <code>old_values</code> vs. <code>new_values</code> field diffs, and runs <code>verifyAuditChain()</code> across all records.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>07 · Dual Logging &amp; Cryptographic Integrity Verification</span>
+              <span>Slide 8 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 9: INSTRUCTOR WORKSPACE & SPLIT-SCREEN RUBRIC GRADING
+               ================================================================ -->
+          <section class="slide" data-title="Instructor Grading Flow" data-notes="For instructors, Turnly streamlines assessment from start to finish. Instructors share enrollment codes, build assignments with Course Outcome rubric criteria, and grade student submissions in a split-screen view—reading the PDF inline on the left while scoring criteria in RubricGrader on the right, with full support for private drafts and bulk gradebook publishing.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">08 · Role Deep Dive — Instructor</div>
+                <h2 class="slide-title">Course Delivery, Inline PDF Review &amp; OBE Rubric Grader</h2>
+                <p class="slide-subtitle">Eliminating external spreadsheets with draft-safe rubric evaluation and matrix gradebooks (<code>/instructor/*</code>).</p>
+              </div>
+              <span class="badge-mono">RubricGrader.vue</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="mock-window">
+                <div class="mock-titlebar">
+                  <div class="mock-dots"><span></span><span></span><span></span></div>
+                  <span>Split-Screen Review Workspace — <code>/instructor/submissions</code></span>
+                  <span class="badge badge-amber">Queue: needs-review</span>
+                </div>
+                <div class="grid-2" style="padding:14px; gap:14px;">
+                  <div class="card" style="background:var(--bg-subtle);">
+                    <h3><span>Inline PDF Document Preview</span> <span class="badge-mono">PdfViewerModal</span></h3>
+                    <p style="margin-bottom:8px;">Streams physical upload via authenticated blob endpoint (<code>GET /api/assignments/:aId/submissions/:id/download</code>) with page metadata &amp; student notes.</p>
+                    <div style="padding:10px; border-radius:8px; background:var(--bg-card); border:1px dashed var(--border-strong); font-size:0.76rem; color:var(--text-muted);">
+                      📄 <strong>Capstone_Architecture_Report.pdf</strong> · 1.4 MB · Submitted On Time
+                    </div>
+                  </div>
+
+                  <div class="card">
+                    <h3><span>Criterion Grader &amp; CO Mapping</span> <span class="badge badge-emerald">92 / 100 pts</span></h3>
+                    <div style="font-size:0.76rem; margin-bottom:8px;">
+                      <div style="display:flex; justify-content:space-between;"><span>System Architecture &amp; Proxy (<strong>CO1</strong>)</span> <strong>46 / 50</strong></div>
+                      <div class="rubric-bar"><span style="width:92%;"></span></div>
+                    </div>
+                    <div style="font-size:0.76rem; margin-bottom:10px;">
+                      <div style="display:flex; justify-content:space-between;"><span>Database Normalization &amp; Security (<strong>CO2</strong>)</span> <strong>46 / 50</strong></div>
+                      <div class="rubric-bar"><span style="width:92%;"></span></div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                      <span class="badge badge-amber">Save Private Draft (draftScore)</span>
+                      <span class="badge badge-emerald">Publish Final Grade &amp; Feedback</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flow-banner">
+                <span><strong>Roster:</strong> Copyable <code>enrollmentCode</code></span>
+                <span class="flow-arrow">·</span>
+                <span><strong>Draft Isolation:</strong> Students never see <code>draftScore</code> until published</span>
+                <span class="flow-arrow">·</span>
+                <span><strong>Gradebook:</strong> Bulk draft publish &amp; CSV export</span>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>08 · Instructor Delivery &amp; Split-Screen Rubric Grading</span>
+              <span>Slide 9 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 10: STUDENT WORKSPACE & SUBMISSION LIFECYCLE
+               ================================================================ -->
+          <section class="slide" data-title="Student Submission &amp; Feedback" data-notes="In the Student workspace, transparency drives better outcomes. Students track upcoming deadlines on their dashboard and monthly calendar, preview rubric criteria upfront, upload files through SubmissionFlowHost, resubmit if an instructor requests revisions, and inspect criterion-by-criterion scores and trends once graded.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">09 · Role Deep Dive — Student</div>
+                <h2 class="slide-title">Coursework Lifecycle, Guided Upload &amp; Criterion Feedback</h2>
+                <p class="slide-subtitle">Clear expectations before submission and granular rubric mastery insights afterward (<code>/student/*</code>).</p>
+              </div>
+              <span class="badge-mono">SubmissionFlowHost.vue</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="flow-banner">
+                <span class="badge badge-sky">pending</span>
+                <span class="flow-arrow">──▶</span>
+                <span class="badge badge-amber">due-soon</span>
+                <span class="flow-arrow">──▶</span>
+                <span class="badge badge-accent">submitted / late</span>
+                <span class="flow-arrow">──▶</span>
+                <span class="badge badge-rose">needs-revision (resubmit loop)</span>
+                <span class="flow-arrow">──▶</span>
+                <span class="badge badge-emerald">graded ✓</span>
+              </div>
+
+              <div class="grid-3">
+                <div class="card">
+                  <h3><span>1. Planning &amp; Rubric Preview</span></h3>
+                  <p><code>/student/dashboard</code> and <code>/student/calendar</code> surface due tasks, completion rings, and full assignment instructions + CO rubric criteria upfront.</p>
+                </div>
+
+                <div class="card card-accent">
+                  <h3><span>2. Multi-Step Submission</span></h3>
+                  <p><code>SubmissionFlowHost.vue</code> validates file attachments and notes, posts multipart uploads through Nitro to NestJS, and records a submission receipt.</p>
+                </div>
+
+                <div class="card">
+                  <h3><span>3. Grades &amp; Mastery Trends</span></h3>
+                  <p><code>/student/grades</code> and <code>/student/submissions</code> display per-criterion rubric scores, written instructor feedback, score trend charts, and downloadable reports.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>09 · Student Coursework &amp; Feedback Experience</span>
+              <span>Slide 10 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 11: POSTGRESQL SCHEMA & RENDER CLOUD DEPLOYMENT
+               ================================================================ -->
+          <section class="slide" data-title="Database &amp; Cloud IaC" data-notes="Under the hood, PostgreSQL stores 15 normalized Prisma models spanning institutional entities, OBE rubrics, and audit logs. For deployment, our root render.yaml Blueprint provisions three services automatically: a private PostgreSQL database, a NestJS API running automated migrations and idempotent admin bootstrap, and the Nuxt web server.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">10 · Persistence &amp; DevOps</div>
+                <h2 class="slide-title">15-Model PostgreSQL Schema &amp; Render Blueprint Deployment</h2>
+                <p class="slide-subtitle">Normalized relational integrity paired with one-click Infrastructure-as-Code (<code>render.yaml</code>).</p>
+              </div>
+              <span class="badge badge-sky">Prisma 7 + Render IaC</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="grid-2">
+                <div class="card">
+                  <h3><span>PostgreSQL Domain Models</span> <span class="badge-mono">schema.prisma</span></h3>
+                  <ul class="clean-list">
+                    <li><strong>Identity &amp; Catalog:</strong> <code>User</code>, <code>Department</code>, <code>Student</code>, <code>Faculty</code>, <code>Course</code>, <code>Enrollment</code> (unique <code>[studentId, courseId]</code>).</li>
+                    <li><strong>OBE Rubric Engine:</strong> <code>CourseOutcome</code>, <code>Assignment</code>, <code>AssignmentFile</code>, <code>RubricCategory</code>, <code>Rubric</code>, <code>RubricPerformanceLevel</code>.</li>
+                    <li><strong>Grading &amp; Governance:</strong> <code>Submission</code>, <code>Grading</code>, <code>SubmissionRubricScore</code>, <code>RubricFeedback</code>, <code>ActivityTransaction</code>, <code>ActivityLog</code>, <code>AuditLog</code>.</li>
+                  </ul>
+                </div>
+
+                <div class="card card-accent">
+                  <h3><span>Production Topology (<code>render.yaml</code>)</span> <span class="badge badge-emerald">Zero-Touch Wiring</span></h3>
+                  <ul class="clean-list">
+                    <li><strong><code>turnly</code> (Web):</strong> Nuxt 4 server health-checked at <code>/healthz</code>; auto-injects <code>NUXT_API_PROXY_TARGET</code> from <code>turnly-api</code> at runtime.</li>
+                    <li><strong><code>turnly-api</code> (API):</strong> Runs <code>prisma migrate deploy</code> on boot, runs idempotent <code>AdminBootstrapService</code>, health-checked at <code>/health</code>.</li>
+                    <li><strong><code>turnly-db</code> (Postgres):</strong> Managed PostgreSQL with <code>ipAllowList: []</code> (isolated strictly to internal Render network).</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="flow-banner">
+                <span><strong>Local Dev:</strong> <code>npm --prefix frontend run dev:all</code> (<code>:3000</code> → <code>:3003</code>)</span>
+                <span class="flow-arrow">|</span>
+                <span><strong>Prod Safety:</strong> Demo seeds blocked in <code>NODE_ENV=production</code>; <code>BOOTSTRAP_ADMIN_*</code> never overwrites existing Admin</span>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>10 · Relational Data Model &amp; Cloud Deployment</span>
+              <span>Slide 11 / 12</span>
+            </div>
+          </section>
+
+          <!-- ================================================================
+               SLIDE 12: CONCLUSION, HIGHLIGHTS & Q&A
+               ================================================================ -->
+          <section class="slide" data-title="Summary &amp; Defense Q&amp;A" data-notes="To summarize: Turnly delivers a complete, production-ready academic loop across Administrators, Instructors, and Students—backed by a zero-CORS Nuxt-to-NestJS proxy architecture, defense-in-depth RBAC, Course Outcome rubric analytics, and SHA-256 tamper-evident audit logging. Thank you! We are ready for our live demonstration and your questions.">
+            <header class="slide-header">
+              <div>
+                <div class="eyebrow">11 · Conclusion &amp; Live Demo</div>
+                <h2 class="slide-title">Key Engineering Takeaways &amp; Panel Q&amp;A</h2>
+                <p class="slide-subtitle">Ready for live end-to-end demonstration across Administrator, Instructor, and Student workspaces.</p>
+              </div>
+              <span class="badge badge-emerald">Thank You</span>
+            </header>
+
+            <div class="slide-body">
+              <div class="grid-4">
+                <div class="card">
+                  <span class="badge badge-accent" style="margin-bottom:6px;">Architecture</span>
+                  <h3>Zero-CORS Proxy</h3>
+                  <p>Centralized <code>apiFetch()</code> + Nitro <code>/api/**</code> streaming keeps backend URLs private and runtime-configurable.</p>
+                </div>
+
+                <div class="card">
+                  <span class="badge badge-amber" style="margin-bottom:6px;">Security</span>
+                  <h3>Dual-Layer RBAC</h3>
+                  <p>Zod + DTO validation, <code>bcrypt</code> cost-10, atomic Prisma transactions, client middleware, and NestJS guards.</p>
+                </div>
+
+                <div class="card">
+                  <span class="badge badge-sky" style="margin-bottom:6px;">Pedagogy</span>
+                  <h3>OBE Rubric Loop</h3>
+                  <p>Inline PDF grading mapped to Course Outcomes rolls directly into student mastery &amp; institutional reports.</p>
+                </div>
+
+                <div class="card">
+                  <span class="badge badge-emerald" style="margin-bottom:6px;">Governance</span>
+                  <h3>SHA-256 Auditing</h3>
+                  <p>Sanitized field-level diffs and hash-chained <code>AuditLog</code> verification ensure administrative accountability.</p>
+                </div>
+              </div>
+
+              <div class="card card-accent" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+                <div>
+                  <h3 style="margin-bottom:2px;">Live Demo &amp; Verification Endpoints</h3>
+                  <p>Press <strong>G</strong> at any time during Q&amp;A to open the Slide Grid and jump directly to any architecture diagram.</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <span class="badge-mono">GET /healthz</span>
+                  <span class="badge-mono">GET /api/health</span>
+                  <span class="badge-mono">/admin/*</span>
+                  <span class="badge-mono">/instructor/*</span>
+                  <span class="badge-mono">/student/*</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="slide-footer">
+              <span>Turnly · Full-Stack Capstone Defense</span>
+              <span>Slide 12 / 12</span>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- SPEAKER NOTES DRAWER (Toggle with 'N') -->
+    <aside id="notes-drawer" class="notes-drawer" aria-live="polite">
+      <div class="notes-label">Presenter Script (Press N to hide)</div>
+      <p id="notes-text" class="notes-content"></p>
+    </aside>
+
+    <!-- BOTTOM PRESENTER CONTROL BAR -->
+    <footer class="control-bar">
+      <div class="ctrl-group">
+        <button id="btn-prev" type="button" class="ctrl-btn" title="Previous Slide (Left Arrow)">← Prev</button>
+        <span id="slide-counter" class="slide-indicator">01 / 12</span>
+        <button id="btn-next" type="button" class="ctrl-btn ctrl-btn-primary" title="Next Slide (Right Arrow / Space)">Next →</button>
+      </div>
+
+      <div class="ctrl-group hide-mobile" style="color:var(--text-muted); font-size:0.75rem;">
+        <span id="current-slide-title">Title &amp; Vision</span>
+      </div>
+
+      <div class="ctrl-group">
+        <button id="btn-grid" type="button" class="ctrl-btn" title="Slide Overview Grid (G)">Grid (G)</button>
+        <button id="btn-notes" type="button" class="ctrl-btn" title="Toggle Speaker Notes (N)">Notes (N)</button>
+        <button id="btn-theme" type="button" class="ctrl-btn" title="Toggle Light/Dark Theme (T)">Theme (T)</button>
+        <button id="btn-full" type="button" class="ctrl-btn" title="Toggle Fullscreen (F)">Fullscreen (F)</button>
+      </div>
+    </footer>
+
+    <!-- SLIDE OVERVIEW GRID MODAL -->
+    <div id="overview-modal" class="overview-modal" role="dialog" aria-modal="true" aria-label="Slide Overview">
+      <div style="max-width:1200px; width:100%; margin:0 auto; display:flex; justify-content:space-between; align-items:center; color:#f1f4fb;">
+        <strong>Jump to Slide (Press Esc to close)</strong>
+        <button id="btn-close-grid" type="button" class="ctrl-btn">Close ✕</button>
+      </div>
+      <div id="overview-grid" class="overview-grid"></div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let index = 0;
+
+      const counterEl = document.getElementById('slide-counter');
+      const titleEl = document.getElementById('current-slide-title');
+      const progressEl = document.getElementById('progress-fill');
+      const notesTextEl = document.getElementById('notes-text');
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      const overviewModal = document.getElementById('overview-modal');
+      const overviewGrid = document.getElementById('overview-grid');
+
+      function goTo(newIndex) {
+        index = Math.max(0, Math.min(total - 1, newIndex));
+        slides.forEach((s, i) => s.classList.toggle('active', i === index));
+
+        const num = String(index + 1).padStart(2, '0');
+        counterEl.textContent = `${num} / ${String(total).padStart(2, '0')}`;
+        titleEl.textContent = slides[index].dataset.title || '';
+        notesTextEl.textContent = slides[index].dataset.notes || '';
+        progressEl.style.width = `${((index + 1) / total) * 100}%`;
+
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === total - 1;
+        history.replaceState(null, '', `#slide-${index + 1}`);
+        renderOverview();
+      }
+
+      function toggleNotes() {
+        document.body.classList.toggle('notes-open');
+      }
+
+      function toggleTheme() {
+        const root = document.documentElement;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+
+      function toggleOverview(force) {
+        const open = typeof force === 'boolean' ? force : !overviewModal.classList.contains('open');
+        overviewModal.classList.toggle('open', open);
+      }
+
+      function renderOverview() {
+        overviewGrid.innerHTML = slides.map((s, i) => `
+          <button type="button" data-idx="${i}" class="overview-item ${i === index ? 'current' : ''}">
+            <div style="font-size:0.72rem; font-weight:700; color:var(--accent); margin-bottom:4px;">SLIDE ${String(i + 1).padStart(2, '0')}</div>
+            <div style="font-size:0.9rem; font-weight:700;">${s.dataset.title || ''}</div>
+          </button>
+        `).join('');
+
+        overviewGrid.querySelectorAll('.overview-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            goTo(Number(btn.dataset.idx));
+            toggleOverview(false);
+          });
+        });
+      }
+
+      prevBtn.addEventListener('click', () => goTo(index - 1));
+      nextBtn.addEventListener('click', () => goTo(index + 1));
+      document.getElementById('btn-notes').addEventListener('click', toggleNotes);
+      document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+      document.getElementById('btn-full').addEventListener('click', toggleFullscreen);
+      document.getElementById('btn-grid').addEventListener('click', () => toggleOverview());
+      document.getElementById('btn-close-grid').addEventListener('click', () => toggleOverview(false));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overviewModal.classList.contains('open')) {
+          toggleOverview(false);
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          if (e.target.tagName !== 'BUTTON') {
+            e.preventDefault();
+            goTo(index + 1);
+          }
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goTo(index - 1);
+        } else if (e.key === 'Home') {
+          goTo(0);
+        } else if (e.key === 'End') {
+          goTo(total - 1);
+        } else if (e.key === 'n' || e.key === 'N') {
+          toggleNotes();
+        } else if (e.key === 't' || e.key === 'T') {
+          toggleTheme();
+        } else if (e.key === 'f' || e.key === 'F') {
+          toggleFullscreen();
+        } else if (e.key === 'g' || e.key === 'G') {
+          toggleOverview();
+        }
+      });
+
+      const match = window.location.hash.match(/^#slide-(\d+)$/);
+      const initial = match ? Number(match[1]) - 1 : 0;
+      goTo(Number.isFinite(initial) ? initial : 0);
+    })();
+  </script>
+</body>
+</html>

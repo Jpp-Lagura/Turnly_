@@ -9,6 +9,14 @@ import {
 import { Reflector } from '@nestjs/core';
 import { ROLES_KEY } from './decorators/roles.decorator.js';
 
+function normalizeRole(role?: string): string {
+  const lower = String(role ?? '').trim().toLowerCase();
+  if (lower === 'admin') return 'Admin';
+  if (lower === 'faculty' || lower === 'instructor') return 'Faculty';
+  if (lower === 'student') return 'Student';
+  return String(role ?? '');
+}
+
 @Injectable()
 export class RolesGuard implements CanActivate {
   constructor(private reflector: Reflector) {}
@@ -22,18 +30,14 @@ export class RolesGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const user = request.user;
 
-    console.log('===== ROLE DEBUG =====');
-    console.log('URL:', request.method, request.url);
-    console.log('Controller:', context.getClass().name);
-    console.log('Handler:', context.getHandler().name);
-    console.log('Required roles:', requiredRoles);
-    console.log('Authenticated user:', user);
-
     if (!requiredRoles || requiredRoles.length === 0) {
       return true;
     }
 
-    if (!user || !requiredRoles.includes(user.role)) {
+    const normalizedUserRole = normalizeRole(user?.role);
+    const normalizedRequired = requiredRoles.map((r) => normalizeRole(r));
+
+    if (!user || !normalizedRequired.includes(normalizedUserRole)) {
       throw new ForbiddenException(
         'You do not have permission to access this resource',
       );
