@@ -19,3 +19,32 @@ services:
         value: /api
       - key: NUXT_API_PROXY_TARGET
         sync: false
+
+  - type: web
+    name: turnly-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run prisma:migrate && npm run start:prod
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.22.3
+      - key: DATABASE_URL
+        fromDatabase:
+          name: turnly-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+
+databases:
+  - name: turnly-db
+    # Free Postgres expires after 30 days; use a paid plan for persistent production data.
+    plan: free
+    databaseName: turnly
+    user: turnly
+    ipAllowList: []
