@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { apiFetch } from '~/utils/api'
+import { formatDocumentTypeLabel } from '~/utils/student-submission'
 import { recordTransaction } from '~/utils/transactions'
 import {
   fetchTables,
@@ -190,13 +191,15 @@ export const useInstructorDashboardStore = defineStore('instructor-dashboard', {
           const st = studentById.get(String(s.studentId))
           const name = st?.name || 'Student'
           const status = toInstructorSubmissionStatus(s.status)
-          const ext = s.fileName?.split('.').pop()?.toUpperCase() || 'PDF'
+          const file = s.fileName || `${name.replace(/\s+/g, '')}_Submission.pdf`
+          const ext = formatDocumentTypeLabel(file)
           const savedRows = Array.isArray(s.draftRubricScores) && s.draftRubricScores.length
             ? s.draftRubricScores
             : rubricScores.filter((r) => String(r.submissionId) === String(s.id))
           const fb = pickFeedback(feedback, s.id, 'submissions')
           return {
             id: s.id,
+            submissionId: s.id,
             studentId: s.studentId,
             assignmentId: s.assignmentId,
             name,
@@ -205,9 +208,10 @@ export const useInstructorDashboardStore = defineStore('instructor-dashboard', {
             submittedAt: formatFullDateTime(s.submittedAt),
             short: formatShortDateTime(s.submittedAt),
             format: ext,
-            file: s.fileName || `${name.replace(/\s+/g, '')}_Submission.pdf`,
-            size: s.fileSize || '1.2 MB',
-            pages: s.pages || 4,
+            file,
+            filePath: s.filePath || '',
+            size: s.fileSize || '',
+            pages: s.pages ?? null,
             note: s.note || '',
             status,
             score: s.score ?? null,

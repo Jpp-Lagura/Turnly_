@@ -6,6 +6,7 @@ import {
   Patch,
   Post,
   Param,
+  Query,
   Req,
   Res,
   UploadedFile,
@@ -45,6 +46,10 @@ import { RolesGuard } from '../auth/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
 
 import { SubmissionService } from './submission.service.js';
+import {
+  buildSubmissionPreviewPayload,
+  resolveSubmissionMimeType,
+} from './document-preview.util.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import {
@@ -90,6 +95,8 @@ const submissionFileFilter = (
     '.pdf',
     '.doc',
     '.docx',
+    '.ppt',
+    '.pptx',
     '.png',
     '.jpg',
     '.jpeg',
@@ -101,7 +108,7 @@ const submissionFileFilter = (
   if (!allowedExtensions.includes(extension)) {
     return callback(
       new BadRequestException(
-        'Only PDF, DOC, DOCX, PNG, JPG, JPEG, and ZIP files are allowed.',
+        'Only PDF, DOC, DOCX, PPT, PPTX, PNG, JPG, JPEG, and ZIP files are allowed.',
       ),
       false,
     );
@@ -540,14 +547,14 @@ export class SubmissionController {
       storage: submissionStorage,
       fileFilter: submissionFileFilter,
       limits: {
-        fileSize: 10 * 1024 * 1024,
+        fileSize: 20 * 1024 * 1024,
       },
     }),
   )
   @ApiOperation({
     summary: 'Submit or replace an assignment file',
     description:
-      'Allows a Student to upload or replace their assignment submission. Accepted extensions: PDF, DOC, DOCX, PNG, JPG, JPEG, and ZIP. Maximum file size: 10 MB.',
+      'Allows a Student to upload or replace their assignment submission. Accepted extensions: PDF, DOC, DOCX, PPT, PPTX, PNG, JPG, JPEG, and ZIP. Maximum file size: 20 MB.',
   })
   @ApiParam({
     name: 'assignmentId',
@@ -563,7 +570,11 @@ export class SubmissionController {
         file: {
           type: 'string',
           format: 'binary',
-          description: 'Assignment file to upload (maximum 10 MB).',
+          description: 'Assignment file to upload (maximum 20 MB).',
+        },
+        note: {
+          type: 'string',
+          description: 'Optional student note for the instructor.',
         },
       },
       required: ['file'],
@@ -593,11 +604,13 @@ export class SubmissionController {
     @Req() req: AuthenticatedRequest,
     @Param('assignmentId', ParseIntPipe) assignmentId: number,
     @UploadedFile() file: Express.Multer.File,
+    @Body() body?: { note?: string },
   ) {
     return this.submissionService.submit(
       req.user.userId,
       assignmentId,
       file,
+      body?.note,
     );
   }
 
@@ -730,13 +743,54 @@ export class SubmissionController {
     );
   }
 
-  // FACULTY OR STUDENT: Download submission file
+  // FACULTY, STUDENT, OR ADMIN: Preview submission document inline (PDF/DOCX/DOC/Image)
+  @Get('assignments/:assignmentId/submissions/:id/preview')
+  @Roles('Faculty', 'Student', 'Admin')
+  @ApiOperation({
+    summary: 'Preview a submission file inline',
+    description:
+      'Returns inline preview metadata and sanitized HTML for Word (.docx, .doc) submissions or stream descriptors for PDF/image submissions.',
+  })
+  async preview(
+    @Req() req: AuthenticatedRequest,
+    @Param('assignmentId', ParseIntPipe) assignmentId: number,
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    const submission =
+      await this.submissionService.getSubmissionForDownload(
+        req.user.userId,
+        req.user.role,
+        assignmentId,
+        id,
+      );
+
+    if (!submission.filePath) {
+      throw new NotFoundException('Submission file not found.');
+    }
+
+    const resolvedPath = resolveStoredUploadPath(
+      submission.filePath,
+      'submissions',
+    );
+    if (!resolvedPath || !existsSync(resolvedPath)) {
+      throw new NotFoundException('The physical submission file was not found.');
+    }
+
+    return buildSubmissionPreviewPayload(
+      resolvedPath,
+      submission.fileName,
+      submission.fileSize,
+      submission.pages,
+    );
+  }
+
+  // FACULTY, STUDENT, OR ADMIN: Download or stream submission file
   @Get('assignments/:assignmentId/submissions/:id/download')
-  @Roles('Faculty', 'Student')
+  @Roles('Faculty', 'Student', 'Admin')
   @ApiOperation({
     summary: 'Download a submission file',
     description:
-      'Allows Faculty or the submitting Student to download an assignment submission file, subject to service-level access checks.',
+      'Allows Faculty or the submitting Student to download or inline-stream an assignment submission file, subject to service-level access checks.',
   })
   @ApiParam({
     name: 'assignmentId',
@@ -772,6 +826,7 @@ export class SubmissionController {
     @Param('assignmentId', ParseIntPipe) assignmentId: number,
     @Param('id', ParseIntPipe) id: number,
     @Res() res: Response,
+    @Query('inline') inline?: string,
   ) {
     const submission =
       await this.submissionService.getSubmissionForDownload(
@@ -791,6 +846,19 @@ export class SubmissionController {
     );
     if (!resolvedPath || !existsSync(resolvedPath)) {
       throw new NotFoundException('The physical submission file was not found.');
+    }
+
+    if (inline === '1' || inline === 'true') {
+      const mimeType = resolveSubmissionMimeType(submission.fileName);
+      const asciiFallback = submission.fileName
+        .replace(/[^\x20-\x7E]+/g, '_')
+        .replace(/["\\]/g, '_');
+      res.setHeader('Content-Type', mimeType);
+      res.setHeader(
+        'Content-Disposition',
+        `inline; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(submission.fileName)}`,
+      );
+      return res.sendFile(resolvedPath);
     }
 
     return res.download(

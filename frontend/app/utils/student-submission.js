@@ -34,6 +34,12 @@ export function extractFileExtension(fileName = '') {
   return clean.slice(lastDot + 1).toLowerCase()
 }
 
+export function formatDocumentTypeLabel(fileName = '') {
+  const ext = extractFileExtension(fileName)
+  if (!ext) return 'Document'
+  return ext.toUpperCase()
+}
+
 export function buildDeniedResult({
   code,
   codeLabel,
@@ -348,8 +354,43 @@ export async function submitStudentAssignment({
   const cleanNote = String(note || '').trim() || null
 
   let savedSubmission
+  const isBinaryFile = typeof Blob !== 'undefined' && file instanceof Blob
   try {
-    if (existing) {
+    if (isBinaryFile) {
+      const formData = new FormData()
+      formData.append('file', file, fileCheck.fileName)
+      if (cleanNote) {
+        formData.append('note', cleanNote)
+      }
+      const uploaded = await fetcher(
+        `assignments/${encodeURIComponent(assignment.id)}/submissions`,
+        {
+          method: 'POST',
+          body: formData,
+        }
+      )
+      const rawRecord =
+        uploaded?.submission && typeof uploaded.submission === 'object'
+          ? { ...uploaded.submission, ...uploaded }
+          : (uploaded && typeof uploaded === 'object' ? uploaded : {})
+      savedSubmission = {
+        ...(existing || {}),
+        id: rawRecord.id ?? rawRecord.submissionId ?? existing?.id ?? nextAutoId(submissions),
+        studentId: rawRecord.studentId ?? student.id,
+        assignmentId: rawRecord.assignmentId ?? assignment.id,
+        status: String(rawRecord.status || nextStatus).toLowerCase(),
+        submittedAt: rawRecord.submittedAt || nowIso,
+        fileName: rawRecord.fileName || fileCheck.fileName,
+        filePath: rawRecord.filePath ?? null,
+        fileSize: rawRecord.fileSize || fileCheck.fileSize,
+        pages: rawRecord.pages ?? null,
+        note: rawRecord.note ?? cleanNote,
+        score: null,
+        draftScore: null,
+        draftRubricScores: null,
+        draftFeedback: null,
+      }
+    } else if (existing) {
       const patchBody = {
         status: nextStatus,
         submittedAt: nowIso,

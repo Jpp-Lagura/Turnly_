@@ -22,6 +22,12 @@ export default defineNuxtConfig({
           content: 'Turnly keeps students, instructors, and administrators in sync across coursework submissions, rubric grading, and academic analytics.',
         },
       ],
+      script: [
+        {
+          key: 'turnly-theme-boot',
+          innerHTML: "try{var t=localStorage.getItem('turnly:theme');if(t==='dark'||t==='system'){document.documentElement.dataset.theme='dark';document.documentElement.dataset.themePref=t;}else if(t==='light'){document.documentElement.dataset.theme='light';document.documentElement.dataset.themePref='light';}}catch(e){}",
+        },
+      ],
     },
   },
 

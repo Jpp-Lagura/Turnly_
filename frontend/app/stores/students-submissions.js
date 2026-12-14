@@ -61,6 +61,7 @@ export const useSubmissionsStore = defineStore('submissions', () => {
   const pageSize = ref(10)
 
   const modal = ref({ type: null, id: null })
+  const previewTarget = ref(null)
   const toast = ref('')
 
   const items = computed(() => {
@@ -104,7 +105,9 @@ export const useSubmissionsStore = defineStore('submissions', () => {
           maxPoints: a?.maxPoints ?? 100,
           submittedAt: s.submittedAt,
           file: s.fileName || '',
+          filePath: s.filePath || '',
           size: s.fileSize || '',
+          pages: s.pages ?? null,
           comment: s.note || '',
           status: STATUS_LABEL[s.status],
           grade: s.score != null ? `${s.score}/${a?.maxPoints ?? 100}` : null,
@@ -242,6 +245,13 @@ export const useSubmissionsStore = defineStore('submissions', () => {
   function openDetails(item) { modal.value = { type: 'details', id: item.id } }
   function openFeedback(item) { modal.value = { type: 'feedback', id: item.id } }
   function closeModal() { modal.value = { type: null, id: null } }
+  function openPreview(item) {
+    modal.value = { type: null, id: null }
+    previewTarget.value = item
+  }
+  function closePreview() {
+    previewTarget.value = null
+  }
 
   let toastTimer
   function notify(msg) {
@@ -286,12 +296,12 @@ export const useSubmissionsStore = defineStore('submissions', () => {
 
   return {
     dateRanges, items,
-    query, course, status, dateRangeId, newestFirst, page, pageSize, modal, toast,
+    query, course, status, dateRangeId, newestFirst, page, pageSize, modal, previewTarget, toast,
     load,
     activeRange, inRange, courses, statuses, filtered, paged, totalPages,
     showingFrom, showingTo, stats, summary, needsRevision, modalItem, modalType,
     toneOf, fmtDate, fmtTime,
     toggleSort, resetFilters, nextPage, prevPage,
-    openDetails, openFeedback, closeModal, notify, download,
+    openDetails, openFeedback, closeModal, openPreview, closePreview, notify, download,
   }
 })

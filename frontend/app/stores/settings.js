@@ -9,14 +9,36 @@ import { DEFAULT_SEMESTER, SEMESTERS } from '~/constants/semesters'
 
 const clone = (v) => JSON.parse(JSON.stringify(v))
 const KEY = (id) => `submithub:settings:${id}`
+export const THEME_STORAGE_KEY = 'turnly:theme'
+const VALID_THEMES = new Set(['light', 'dark', 'system'])
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const SAMPLE = '2026-10-13T14:18:00Z'
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const passwordOk = (p) => p.length >= 8 && /[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p)
 let themeTransitionTimer
+let themeRevision = 0
 let pendingLoadPromise = null
 let pendingLoadUid = null
+
+function readStoredTheme() {
+  if (!import.meta.client) return null
+  try {
+    const raw = localStorage.getItem(THEME_STORAGE_KEY)
+    return VALID_THEMES.has(raw) ? raw : null
+  } catch {
+    return null
+  }
+}
+
+function writeStoredTheme(theme) {
+  if (!import.meta.client || !VALID_THEMES.has(theme)) return
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, theme)
+  } catch {
+    /* storage full or blocked */
+  }
+}
 
 const DEFAULT_OPTIONS = {
   themes: [
@@ -168,7 +190,9 @@ export const useSettingsStore = defineStore('settings', {
         return pendingLoadPromise
       }
       pendingLoadUid = uid
+      const loadStartThemeRevision = themeRevision
       pendingLoadPromise = (async () => {
+        const inFlightTheme = this.saved.appearance?.theme
         this.userId = uid
         let settings = []
         let sessions = []
@@ -209,6 +233,7 @@ export const useSettingsStore = defineStore('settings', {
         this.semesters = [...SEMESTERS]
         this.options = clone(DEFAULT_OPTIONS)
 
+        let hasLocalPrefs = false
         try {
           const raw = localStorage.getItem(KEY(this.userId))
           if (raw) {
@@ -220,11 +245,27 @@ export const useSettingsStore = defineStore('settings', {
             this.account = { ...this.account, ...(stored.account ?? {}) }
             this.savedAt = stored.savedAt ?? null
             this.hasSaved = Boolean(stored.savedAt)
+            hasLocalPrefs = Boolean(stored.preferences?.appearance?.theme)
           }
         } catch {
           /* ignore corrupted storage and keep defaults */
         }
+
+        if (themeRevision !== loadStartThemeRevision && VALID_THEMES.has(inFlightTheme)) {
+          const latestTheme = readStoredTheme() || this.saved.appearance.theme || inFlightTheme
+          this.saved.appearance.theme = latestTheme
+          this.draft.appearance.theme = latestTheme
+          this.persist()
+        } else if (!hasLocalPrefs && !this.hasSaved) {
+          const publicTheme = readStoredTheme()
+          if (publicTheme) {
+            this.saved.appearance.theme = publicTheme
+            this.draft.appearance.theme = publicTheme
+          }
+        }
+
         this.loaded = true
+        writeStoredTheme(this.saved.appearance.theme)
         this.applyTheme(this.saved.appearance.theme, false)
       })().finally(() => {
         pendingLoadPromise = null
@@ -280,6 +321,7 @@ export const useSettingsStore = defineStore('settings', {
       this.savedAt = new Date().toISOString()
       this.hasSaved = true
       this.persist()
+      writeStoredTheme(next.appearance.theme)
       this.applyTheme(next.appearance.theme, false)
       auth.updateSessionUser({
         name: next.profile.displayName,
@@ -374,11 +416,28 @@ export const useSettingsStore = defineStore('settings', {
       this.applyTheme(this.saved.appearance.theme)
     },
 
+    syncStoredTheme() {
+      if (!import.meta.client) return
+      const domPref = document.documentElement?.dataset?.themePref
+      const domTheme = document.documentElement?.dataset?.theme
+      const stored =
+        readStoredTheme() ||
+        (VALID_THEMES.has(domPref) ? domPref : VALID_THEMES.has(domTheme) ? domTheme : null)
+      if (stored) {
+        this.saved.appearance.theme = stored
+        this.draft.appearance.theme = stored
+        this.applyTheme(stored, false)
+      }
+    },
+
     /* Theme: applies immediately across the app and persists across pages. */
     setTheme(theme) {
+      if (!VALID_THEMES.has(theme)) return
+      themeRevision += 1
       const prevTheme = this.saved.appearance.theme
       this.draft.appearance.theme = theme
       this.saved.appearance.theme = theme
+      writeStoredTheme(theme)
       this.applyTheme(theme)
       this.persist()
       if (this.settingsRecordId) {
@@ -389,7 +448,8 @@ export const useSettingsStore = defineStore('settings', {
       }
       if (prevTheme !== theme) {
         const auth = useAuthStore()
-        const uid = auth.user?.id ?? this.userId
+        if (!auth.user) return
+        const uid = auth.user.id ?? this.userId
         const corrId = createCorrelationId()
         void logActivity({
           user: auth.user,

@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   Upload, Bell, MessageSquareText, TrendingUp,
   UserPlus, FileUp, Award, Zap, Star, ArrowRight,
-  Menu, X, CheckCircle2
+  Menu, X, CheckCircle2, Sun, Moon
 } from 'lucide-vue-next'
 import {
   LANDING_FEATURES,
@@ -11,6 +11,7 @@ import {
   LANDING_STATS,
   LANDING_TESTIMONIALS
 } from '~/constants/landing'
+import { useSettingsStore } from '~/stores/settings'
 
 definePageMeta({
   layout: 'landing'
@@ -18,8 +19,26 @@ definePageMeta({
 
 const ICONS = { Upload, Bell, MessageSquareText, TrendingUp, UserPlus, FileUp, Award }
 
+const settings = useSettingsStore()
+const isHydrated = ref(false)
 const mobileMenuOpen = ref(false)
 const previewStep = ref(0)
+
+const activeTheme = computed(() =>
+  settings.saved.appearance?.theme === 'light' ? 'light' : 'dark'
+)
+const isDark = computed(() => activeTheme.value === 'dark')
+const themeToggleLabel = computed(() =>
+  isDark.value ? 'Switch to light theme' : 'Switch to dark theme'
+)
+
+function setLandingTheme(nextTheme) {
+  settings.setTheme(nextTheme)
+}
+
+function toggleTheme() {
+  setLandingTheme(isDark.value ? 'light' : 'dark')
+}
 
 const PREVIEW_STATES = [
   {
@@ -59,6 +78,8 @@ function handleKeydown(event) {
 }
 
 onMounted(() => {
+  settings.syncStoredTheme()
+  isHydrated.value = true
   window.addEventListener('keydown', handleKeydown)
 })
 
@@ -68,7 +89,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="landing">
+  <div
+    class="landing"
+    :class="{ 'is-dark': isHydrated && isDark }"
+    :data-landing-theme="isHydrated ? activeTheme : undefined"
+  >
     <a href="#landing-main" class="skip-link">Skip to main content</a>
 
     <!-- NAVBAR -->
@@ -90,6 +115,28 @@ onBeforeUnmount(() => {
       </nav>
 
       <div class="nav-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          :class="{ 'is-dark': isHydrated && isDark }"
+          :aria-pressed="isHydrated && isDark"
+          :aria-label="themeToggleLabel"
+          :title="themeToggleLabel"
+          data-testid="landing-theme-toggle"
+          @click="toggleTheme"
+        >
+          <span class="theme-toggle-track" aria-hidden="true">
+            <span class="theme-toggle-thumb" />
+            <span class="theme-toggle-option is-light">
+              <Sun :size="14" class="theme-toggle-icon" />
+              <span class="theme-toggle-text">Light</span>
+            </span>
+            <span class="theme-toggle-option is-dark">
+              <Moon :size="14" class="theme-toggle-icon" />
+              <span class="theme-toggle-text">Dark</span>
+            </span>
+          </span>
+        </button>
         <NuxtLink to="/auth" class="btn-text">Login</NuxtLink>
         <NuxtLink to="/auth?mode=signup" class="btn-primary">Sign Up</NuxtLink>
         <button
@@ -115,6 +162,33 @@ onBeforeUnmount(() => {
         <a href="#features" @click="closeMobileMenu">Features</a>
         <a href="#how-it-works" @click="closeMobileMenu">How it Works</a>
         <a href="#contact" @click="closeMobileMenu">Contact</a>
+        <div class="mobile-nav-theme" role="group" aria-label="Theme selection">
+          <span class="mobile-nav-theme-label">Theme</span>
+          <div class="mobile-nav-theme-switch">
+            <button
+              type="button"
+              class="mobile-theme-opt"
+              :class="{ 'is-active': !isHydrated || !isDark }"
+              :aria-pressed="!isHydrated || !isDark"
+              data-testid="landing-mobile-theme-light"
+              @click="setLandingTheme('light')"
+            >
+              <Sun :size="14" aria-hidden="true" />
+              Light
+            </button>
+            <button
+              type="button"
+              class="mobile-theme-opt"
+              :class="{ 'is-active': isHydrated && isDark }"
+              :aria-pressed="isHydrated && isDark"
+              data-testid="landing-mobile-theme-dark"
+              @click="setLandingTheme('dark')"
+            >
+              <Moon :size="14" aria-hidden="true" />
+              Dark
+            </button>
+          </div>
+        </div>
         <div class="mobile-nav-actions">
           <NuxtLink to="/auth" class="btn-secondary" @click="closeMobileMenu">Log In</NuxtLink>
           <NuxtLink to="/auth?mode=signup" class="btn-primary" @click="closeMobileMenu">Sign Up</NuxtLink>

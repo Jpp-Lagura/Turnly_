@@ -74,6 +74,7 @@ onBeforeUnmount(() => {
 
           <div class="modal-actions">
             <button v-if="item.feedback" class="btn" @click="store.openFeedback(item)">View feedback</button>
+            <button v-if="item.file" class="btn" @click="store.openPreview(item)">Preview document</button>
             <button class="btn" @click="store.download(item)">Download</button>
             <button class="btn" @click="store.closeModal">Close</button>
           </div>

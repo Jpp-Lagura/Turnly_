@@ -99,6 +99,6 @@ const emit = defineEmits(['close', 'pick-file'])
     </p>
 
     <p v-if="message.text" class="asg-msg" :class="`is-${message.type}`" role="status">{{ message.text }}</p>
-    <p class="asg-hint">PDF, DOCX, PPTX, JPG, PNG, ZIP · Maximum 20 MB</p>
+    <p class="asg-hint">PDF, DOC, DOCX, PPTX, JPG, PNG, ZIP · Maximum 20 MB</p>
   </aside>
 </template>

@@ -140,6 +140,9 @@ const pct = (a) => `${a.total ? Math.round((a.submitted / a.total) * 100) : 0}%`
 
     <LazyCommonPdfViewerModal
       :open="pdfOpen"
+      :assignment-id="selected?.assignmentId"
+      :submission-id="selected?.submissionId ?? selected?.id"
+      :file-path="selected?.filePath"
       :file-name="selected?.file"
       :student-name="selected?.name"
       :title="reviewMeta.assignment"

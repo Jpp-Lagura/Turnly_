@@ -291,8 +291,9 @@ export const useInstructorGradebookStore = defineStore('instructor-gradebook', {
           scores[a.id] = {
             submissionId: sub?.id ?? null,
             fileName: sub?.fileName ?? null,
+            filePath: sub?.filePath ?? '',
             fileSize: sub?.fileSize ?? null,
-            pages: sub?.pages ?? 1,
+            pages: sub?.pages ?? null,
             note: sub?.note ?? '',
             submittedAt: sub?.submittedAt ?? null,
             status,

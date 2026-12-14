@@ -1,5 +1,6 @@
-import { mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it, vi } from 'vitest'
+import PdfViewerModal from '~/components/common/PdfViewerModal.vue'
 import SubmissionUploadModal from '~/components/student/SubmissionUploadModal.vue'
 import SubmissionResultModal from '~/components/student/SubmissionResultModal.vue'
 
@@ -185,6 +186,95 @@ describe('Student coursework submission modals', () => {
       expect(wrapper.text()).not.toContain('Try Again')
       await wrapper.find('[data-primary-action]').trigger('click')
       expect(wrapper.emitted('close')).toHaveLength(1)
+    })
+  })
+
+  describe('PdfViewerModal (actual PDF, DOCX, and DOC document preview)', () => {
+    it('fetches /preview and renders sanitized Word (.docx / .doc) HTML content inside the paper viewer', async () => {
+      globalThis.$fetch = vi.fn(async (url) => {
+        if (url === '/api/assignments/7/submissions/99/preview') {
+          return {
+            kind: 'docx',
+            fileName: 'Normalization_Report.docx',
+            fileSize: '48 KB',
+            pages: 3,
+            html: '<h1 class="doc-h1">Normalization Analysis</h1><p class="doc-p">All tables satisfy <strong>3NF</strong>.</p><script>window.__xss=1</script>',
+          }
+        }
+        throw new Error(`Unexpected URL: ${url}`)
+      })
+
+      const wrapper = mount(PdfViewerModal, {
+        props: {
+          open: true,
+          assignmentId: 7,
+          submissionId: 99,
+          filePath: 'uploads/submissions/uuid.docx',
+          fileName: 'Normalization_Report.docx',
+          studentName: 'Mia Santos',
+          courseCode: 'IT202',
+        },
+      })
+
+      await flushPromises()
+
+      expect(globalThis.$fetch).toHaveBeenCalledWith(
+        '/api/assignments/7/submissions/99/preview',
+        expect.anything()
+      )
+      const paper = wrapper.find('.tl-doc-paper')
+      expect(paper.exists()).toBe(true)
+      expect(paper.text()).toContain('Normalization Analysis')
+      expect(paper.text()).toContain('All tables satisfy 3NF.')
+      expect(wrapper.html()).not.toContain('<script>')
+      expect(wrapper.text()).toContain('DOCX')
+      expect(wrapper.text()).toContain('3 pages')
+    })
+
+    it('streams real uploaded PDF blobs into the iframe viewer when preview kind is pdf', async () => {
+      if (!URL.createObjectURL) {
+        URL.createObjectURL = vi.fn(() => 'blob:http://localhost:3000/real-pdf')
+      } else {
+        vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:http://localhost:3000/real-pdf')
+      }
+      if (!URL.revokeObjectURL) {
+        URL.revokeObjectURL = vi.fn()
+      } else {
+        vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+      }
+
+      globalThis.$fetch = vi.fn(async (url) => {
+        if (url === '/api/assignments/7/submissions/105/preview') {
+          return {
+            kind: 'pdf',
+            fileName: 'ERD_Submission.pdf',
+            fileSize: '310 KB',
+            pages: 2,
+          }
+        }
+        if (url === '/api/assignments/7/submissions/105/download?inline=1') {
+          return new Blob(['%PDF-1.4 real student pdf'], { type: 'application/pdf' })
+        }
+        throw new Error(`Unexpected URL: ${url}`)
+      })
+
+      const wrapper = mount(PdfViewerModal, {
+        props: {
+          open: true,
+          assignmentId: 7,
+          submissionId: 105,
+          filePath: 'uploads/submissions/uuid.pdf',
+          fileName: 'ERD_Submission.pdf',
+          studentName: 'Mia Santos',
+        },
+      })
+
+      await flushPromises()
+
+      const iframe = wrapper.find('iframe.tl-pdf-frame')
+      expect(iframe.exists()).toBe(true)
+      expect(iframe.attributes('src')).toBe('blob:http://localhost:3000/real-pdf')
+      expect(wrapper.find('.tl-doc-legacy-banner').exists()).toBe(false)
     })
   })
 })

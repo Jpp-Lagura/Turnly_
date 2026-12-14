@@ -43,9 +43,13 @@ const feedback = computed({
     >
       <span class="tl-file-btn-left">
         <span class="tl-file-ic"><FileText :size="14" /></span>
-        <span>{{ selected.file }} · {{ selected.size }} · {{ selected.pages }} pages</span>
+        <span>
+          {{ selected.file }}
+          <template v-if="selected.size"> · {{ selected.size }}</template>
+          <template v-if="selected.pages"> · {{ selected.pages }} page{{ Number(selected.pages) === 1 ? '' : 's' }}</template>
+        </span>
       </span>
-      <span class="tl-file-view"><Eye :size="13" /> View PDF</span>
+      <span class="tl-file-view"><Eye :size="13" /> View {{ selected.format || 'Document' }}</span>
     </button>
 
     <template v-if="selected.note">

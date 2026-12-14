@@ -1592,47 +1592,119 @@
   color: #e8ecf4;
 }
 
+/* ================= Landing (Theme-Blended Tokens) ================= */
 :root[data-theme="dark"] body .landing {
-  background: #0d111a;
-  color: #e8ecf4;
-}
+  --landing-bg: #0d111a;
+  --landing-text: #e8ecf4;
+  --landing-heading: #f1f4fb;
+  --landing-text-secondary: #b4bccd;
+  --landing-text-muted: #9aa5bc;
+  --landing-text-subtle: #8f9bb3;
+  --landing-focus: #818cf8;
 
-:root[data-theme="dark"] body .landing .navbar,
-:root[data-theme="dark"] body .landing .footer {
-  border-color: #262e40;
-}
+  --landing-nav-bg: rgba(13, 17, 26, 0.82);
+  --landing-nav-border: rgba(148, 163, 184, 0.12);
+  --landing-nav-hover-bg: rgba(241, 243, 249, 0.08);
+  --landing-nav-active-fg: #f8fafc;
+  --landing-brand-mark-bg: #f1f3f9;
+  --landing-brand-mark-fg: #0d111a;
+  --landing-brand-mark-hover: #dbe2f0;
 
-:root[data-theme="dark"] body .landing .nav-brand,
-:root[data-theme="dark"] body .landing .hero h1,
-:root[data-theme="dark"] body .landing h2,
-:root[data-theme="dark"] body .landing h3,
-:root[data-theme="dark"] body .landing .author-name,
-:root[data-theme="dark"] body .landing .stat-number,
-:root[data-theme="dark"] body .landing .footer-logo,
-:root[data-theme="dark"] body .landing .assignment-title {
-  color: #e8ecf4;
-}
+  --landing-toggle-bg: #151c2c;
+  --landing-toggle-border: #263147;
+  --landing-toggle-hover-border: #384766;
+  --landing-toggle-thumb-bg: #242f48;
+  --landing-toggle-thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(148, 163, 184, 0.14);
+  --landing-toggle-active-fg: #f1f4fb;
+  --landing-toggle-inactive-fg: #7f8aa3;
+  --landing-thumb-offset: 100%;
+  --landing-light-opt-fg: #7f8aa3;
+  --landing-dark-opt-fg: #f1f4fb;
+  --landing-sun-fg: currentColor;
+  --landing-moon-fg: #a5b4fc;
 
-:root[data-theme="dark"] body .landing .nav-links a,
-:root[data-theme="dark"] body .landing .hero p,
-:root[data-theme="dark"] body .landing .section-sub,
-:root[data-theme="dark"] body .landing .feature-card p,
-:root[data-theme="dark"] body .landing .step-card p,
-:root[data-theme="dark"] body .landing .testimonial-text,
-:root[data-theme="dark"] body .landing .author-role,
-:root[data-theme="dark"] body .landing .footer-col a,
-:root[data-theme="dark"] body .landing .footer-text,
-:root[data-theme="dark"] body .landing .footer-bottom {
-  color: #8f9bb3;
-}
+  --landing-primary-bg: #f1f3f9;
+  --landing-primary-fg: #0d111a;
+  --landing-primary-hover-bg: #dbe2f0;
+  --landing-primary-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+  --landing-secondary-bg: rgba(28, 35, 50, 0.65);
+  --landing-secondary-fg: #e8ecf4;
+  --landing-secondary-border: #36425c;
+  --landing-secondary-hover-bg: #f1f3f9;
+  --landing-secondary-hover-fg: #0d111a;
+  --landing-mobile-btn-bg: #151c2c;
+  --landing-mobile-btn-border: #263147;
+  --landing-mobile-btn-fg: #e8ecf4;
 
-:root[data-theme="dark"] body .landing .submit-card,
-:root[data-theme="dark"] body .landing .feature-card,
-:root[data-theme="dark"] body .landing .step-card,
-:root[data-theme="dark"] body .landing .testimonial-card,
-:root[data-theme="dark"] body .landing .cta-banner {
-  background: #151b28;
-  border-color: #262e40;
+  --landing-hero-glow-primary: rgba(99, 102, 241, 0.16);
+  --landing-hero-glow-secondary: rgba(56, 189, 248, 0.09);
+  --landing-hero-wash: rgba(25, 34, 56, 0.78);
+  --landing-mini-avatar-bg: #232c44;
+  --landing-mini-avatar-fg: #e8ecf4;
+  --landing-mini-avatar-ring: #0f1420;
+
+  --landing-card-bg: #151b28;
+  --landing-card-border: #242e42;
+  --landing-card-hover-border: #33415d;
+  --landing-card-shadow: 0 16px 40px rgba(3, 6, 14, 0.48);
+  --landing-card-hover-shadow: 0 22px 50px rgba(3, 6, 14, 0.62);
+  --landing-badge-bg: #222b40;
+  --landing-badge-fg: #e8ecf4;
+  --landing-badge-submitted-bg: rgba(56, 189, 248, 0.16);
+  --landing-badge-submitted-fg: #7dd3fc;
+  --landing-badge-graded-bg: rgba(52, 211, 153, 0.16);
+  --landing-badge-graded-fg: #6ee7b7;
+  --landing-subsurface-bg: #0f1420;
+  --landing-subsurface-border: #222b3e;
+  --landing-dropzone-bg: #101624;
+  --landing-dropzone-border: #2b364f;
+  --landing-dropzone-hover-bg: #161e31;
+  --landing-dropzone-hover-border: #4a5a7e;
+  --landing-dropzone-submitted-bg: rgba(14, 116, 144, 0.16);
+  --landing-dropzone-submitted-border: rgba(56, 189, 248, 0.55);
+  --landing-dropzone-graded-bg: rgba(6, 95, 70, 0.20);
+  --landing-dropzone-graded-border: rgba(52, 211, 153, 0.55);
+  --landing-upload-icon: #e8ecf4;
+  --landing-upload-success: #4cc9a0;
+
+  --landing-eyebrow: #a5b4fc;
+  --landing-icon-neutral-bg: #232b45;
+  --landing-icon-neutral-fg: #c7d2fe;
+  --landing-icon-green-bg: rgba(76, 201, 160, 0.16);
+  --landing-icon-green-fg: #4cc9a0;
+  --landing-icon-blue-bg: rgba(96, 165, 250, 0.16);
+  --landing-icon-blue-fg: #7dd3fc;
+  --landing-icon-orange-bg: rgba(251, 191, 36, 0.15);
+  --landing-icon-orange-fg: #fbbf24;
+
+  --landing-steps-surface: #111726;
+  --landing-section-divider: rgba(148, 163, 184, 0.09);
+  --landing-step-icon-bg: #1a2235;
+  --landing-step-icon-border: #2a354e;
+  --landing-step-icon-fg: #e8ecf4;
+
+  --landing-stats-surface: #131a2c;
+  --landing-stats-border: #232d43;
+  --landing-stats-fg: #f1f4fb;
+  --landing-stats-muted: #9aa5bc;
+
+  --landing-quote-fg: #c4ccdc;
+  --landing-star-fg: #f1f3f9;
+
+  --landing-cta-surface: #151d30;
+  --landing-cta-border: #27334e;
+  --landing-cta-shadow: 0 18px 42px rgba(3, 6, 14, 0.42);
+
+  --landing-footer-surface: #080b12;
+  --landing-footer-border: #1d2536;
+  --landing-footer-fg: #c4ccdc;
+  --landing-footer-heading: #f1f4fb;
+  --landing-footer-muted: #8f9bb3;
+  --landing-footer-subtle: #7f8aa3;
+  --landing-footer-divider: #1b2233;
+  --landing-footer-logo-bg: #1a2236;
+  --landing-footer-social-bg: #151c2d;
+  --landing-footer-social-hover-bg: #232e48;
 }
 
 /* System preference keeps the app dark while preserving a white navigation rail. */
@@ -1687,6 +1759,13 @@
     box-shadow 280ms ease,
     fill 280ms ease,
     stroke 280ms ease !important;
+}
+
+:root.theme-transition .landing .theme-toggle-thumb {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms ease,
+    box-shadow 280ms ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

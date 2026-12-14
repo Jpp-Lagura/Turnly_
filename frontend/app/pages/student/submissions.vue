@@ -195,6 +195,21 @@ const banner = computed(() => store.needsRevision[0])
 
     <StudentSubmissionsModals />
     <StudentSubmissionFlowHost :flow="submissionFlow" />
+    <LazyCommonPdfViewerModal
+      :open="Boolean(store.previewTarget)"
+      :assignment-id="store.previewTarget?.assignmentId"
+      :submission-id="store.previewTarget?.id"
+      :file-path="store.previewTarget?.filePath"
+      :file-name="store.previewTarget?.file"
+      :student-name="store.previewTarget ? 'My Submission' : ''"
+      :title="store.previewTarget?.assignment"
+      :course-code="store.previewTarget?.course"
+      :submitted-at="store.previewTarget?.submittedAt ? store.fmtDate(store.previewTarget.submittedAt) : ''"
+      :size="store.previewTarget?.size"
+      :pages="store.previewTarget?.pages"
+      :note="store.previewTarget?.comment"
+      @close="store.closePreview()"
+    />
   </div>
 </template>
 

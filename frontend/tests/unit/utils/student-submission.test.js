@@ -3,6 +3,7 @@ import {
   MAX_SUBMISSION_BYTES,
   ensureStudentRecord,
   extractFileExtension,
+  formatDocumentTypeLabel,
   formatFileSize,
   submitStudentAssignment,
   validateSubmissionFile,
@@ -59,6 +60,9 @@ describe('student-submission utilities', () => {
       expect(extractFileExtension('.gitignore')).toBe('')
       expect(extractFileExtension('archive.')).toBe('')
       expect(extractFileExtension('README')).toBe('')
+      expect(formatDocumentTypeLabel('research-paper.docx')).toBe('DOCX')
+      expect(formatDocumentTypeLabel('legacy-essay.doc')).toBe('DOC')
+      expect(formatDocumentTypeLabel('final.pdf')).toBe('PDF')
     })
   })
 
@@ -283,6 +287,60 @@ describe('student-submission utilities', () => {
         fileName: 'erd-v2.pdf',
         draftScore: null,
         draftFeedback: null,
+      })
+    })
+
+    it('streams real File/Blob (.docx, .doc, .pdf) attachments via multipart FormData to assignments/:id/submissions', async () => {
+      const { db } = createMockDb()
+      let capturedEndpoint = ''
+      let capturedFormData = null
+
+      const multipartFetcher = vi.fn(async (resource, options = {}) => {
+        const method = (options.method || 'GET').toUpperCase()
+        if (method === 'GET') return db[resource]
+        if (method === 'POST' && resource === 'assignments/a-1/submissions') {
+          capturedEndpoint = resource
+          capturedFormData = options.body
+          return {
+            id: 301,
+            assignmentId: 'a-1',
+            studentId: 'stu-001',
+            fileName: 'Capstone_Paper.docx',
+            filePath: 'uploads/submissions/uuid-paper.docx',
+            fileSize: '18 KB',
+            pages: 3,
+            note: 'Uploaded Word DOCX manuscript',
+            submittedAt: '2026-10-18T11:30:00Z',
+            status: 'submitted',
+          }
+        }
+        throw new Error(`Unexpected call: ${method} ${resource}`)
+      })
+
+      const docxFile = new File(['PK\x03\x04 sample docx bytes'], 'Capstone_Paper.docx', {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      })
+
+      const res = await submitStudentAssignment({
+        assignmentId: 'a-1',
+        file: docxFile,
+        note: '  Uploaded Word DOCX manuscript  ',
+        authUser: studentUser,
+        fetcher: multipartFetcher,
+        now: new Date('2026-10-18T11:30:00Z'),
+        skipSideEffects: true,
+      })
+
+      expect(res.ok).toBe(true)
+      expect(capturedEndpoint).toBe('assignments/a-1/submissions')
+      expect(capturedFormData).toBeInstanceOf(FormData)
+      expect(capturedFormData.get('file')).toBeInstanceOf(File)
+      expect(capturedFormData.get('note')).toBe('Uploaded Word DOCX manuscript')
+      expect(res.submission).toMatchObject({
+        id: 301,
+        fileName: 'Capstone_Paper.docx',
+        filePath: 'uploads/submissions/uuid-paper.docx',
+        pages: 3,
       })
     })
   })

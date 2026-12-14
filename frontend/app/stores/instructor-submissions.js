@@ -3,6 +3,7 @@ import { apiFetch } from '~/utils/api'
 import { recordTransaction } from '~/utils/transactions'
 import { createCorrelationId, logActivity } from '~/utils/activity-logs'
 import { logAudit } from '~/utils/audit-logs'
+import { formatDocumentTypeLabel } from '~/utils/student-submission'
 import {
   fetchTables,
   formatCourseBanner,
@@ -55,6 +56,7 @@ export const useInstructorSubmissionsStore = defineStore('instructor-submissions
         .filter((e) => String(e.assignmentId) === String(a.id))
         .map((e) => {
           const name = this.students.find((s) => String(s.id) === String(e.studentId))?.name || 'Student'
+          const file = e.fileName || (e.status !== 'missing' ? `${name.replace(/\s+/g, '')}_${a.fileSuffix}.pdf` : '')
           return {
             ...e,
             name,
@@ -64,7 +66,8 @@ export const useInstructorSubmissionsStore = defineStore('instructor-submissions
               : e.draftScore != null
                 ? `${e.draftScore} draft`
                 : '—',
-            file: e.fileName || (e.status !== 'missing' ? `${name.replace(/\s+/g, '')}_${a.fileSuffix}.pdf` : '')
+            file,
+            fileType: e.status === 'missing' ? '—' : formatDocumentTypeLabel(file),
           }
         })
     },
@@ -192,8 +195,9 @@ export const useInstructorSubmissionsStore = defineStore('instructor-submissions
             score: sub?.score ?? null,
             draftScore: sub?.draftScore ?? null,
             fileName: sub?.fileName || '',
-            size: sub?.fileSize || (status !== 'missing' ? '1.2 MB' : ''),
-            pages: sub?.pages ?? (status !== 'missing' ? 4 : null),
+            filePath: sub?.filePath || '',
+            size: sub?.fileSize || '',
+            pages: sub?.pages ?? null,
             note: sub?.note || '',
             feedback: sub?.draftFeedback ?? fb?.comment ?? '',
             rubricRows: buildSubmissionRubricRows(

@@ -81,7 +81,7 @@ async function confirmSubmission() {
   try {
     await props.submitFn(
       props.assignment.id,
-      submissionFile.value.name,
+      submissionFile.value,
       submissionComment.value.trim()
     )
     if (props.storeError) {
@@ -147,7 +147,7 @@ async function confirmSubmission() {
           </template>
           <template v-else>
             <strong>Browse files or drag and drop here</strong>
-            <span id="submission-file-hint">PDF, DOCX, PPTX, JPG, PNG, ZIP · Max 20 MB</span>
+            <span id="submission-file-hint">PDF, DOC, DOCX, PPTX, JPG, PNG, ZIP · Max 20 MB</span>
           </template>
         </button>
 

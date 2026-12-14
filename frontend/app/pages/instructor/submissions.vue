@@ -129,7 +129,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onClick))
           <div class="tl-q-head"><span>Student / submission</span><span>File type</span><span>Submitted</span><span>Status</span><span>Score</span><span>Action</span></div>
           <div v-for="r in rows" :key="r.id" class="tl-q-row" :class="{ 'tl-selected': r.id === selected?.id }">
             <span class="tl-q-name"><b>{{ r.name }}</b><small>{{ assignment.title }} · {{ course.code }}</small></span>
-            <span class="tl-muted">{{ r.status === 'missing' ? '—' : 'PDF' }}</span>
+            <span class="tl-muted">{{ r.status === 'missing' ? '—' : (r.fileType || 'PDF') }}</span>
             <span class="tl-muted">{{ r.atLabel }}</span>
             <span><span class="tl-pill" :class="status[r.status][1]"><span class="tl-dot" /> {{ status[r.status][0] }}</span></span>
             <span class="tl-muted">{{ r.scoreLabel }}</span>
@@ -173,6 +173,9 @@ onBeforeUnmount(() => document.removeEventListener('click', onClick))
 
     <LazyCommonPdfViewerModal
       :open="pdfOpen"
+      :assignment-id="pdfTarget?.assignmentId ?? assignment?.id"
+      :submission-id="pdfTarget?.submissionId"
+      :file-path="pdfTarget?.filePath"
       :file-name="pdfTarget?.file"
       :student-name="pdfTarget?.name"
       :title="assignment.title"

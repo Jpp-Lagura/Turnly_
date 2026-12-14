@@ -45,13 +45,16 @@ function exportGradebook() {
 
 const pdfPreview = reactive({
   open: false,
+  assignmentId: null,
+  submissionId: null,
+  filePath: '',
   fileName: '',
   studentName: '',
   title: '',
   courseCode: '',
   submittedAt: '',
   size: '',
-  pages: 1,
+  pages: null,
   note: '',
 })
 
@@ -64,6 +67,9 @@ function buildFallbackFileName(record, assignment, entry) {
 
 function openSubmissionPreview({ record, assignment, entry }) {
   if (!record || !assignment) return
+  pdfPreview.assignmentId = assignment.id ?? null
+  pdfPreview.submissionId = entry?.submissionId ?? null
+  pdfPreview.filePath = entry?.filePath || ''
   pdfPreview.fileName = buildFallbackFileName(record, assignment, entry)
   pdfPreview.studentName = record.name || 'Student'
   pdfPreview.title = assignment.title || 'Submission'
@@ -78,7 +84,7 @@ function openSubmissionPreview({ record, assignment, entry }) {
       })
     : ''
   pdfPreview.size = entry?.fileSize || ''
-  pdfPreview.pages = entry?.pages || 1
+  pdfPreview.pages = entry?.pages ?? null
   pdfPreview.note = entry?.note || ''
   pdfPreview.open = true
 }
@@ -93,11 +99,14 @@ async function downloadSubmission({ record, assignment, entry }) {
         `assignments/${encodeURIComponent(assignment.id)}/submissions/${encodeURIComponent(entry.submissionId)}/download`,
         { responseType: 'blob' }
       )
-      downloadBlob(blob, fileName, 'application/octet-stream')
+      downloadBlob(blob, fileName, blob?.type || 'application/octet-stream')
       store.flash(`Downloading ${fileName}`)
       return
     } catch {
-      // Fall back to generated submission PDF receipt when physical upload is absent
+      if (entry?.filePath) {
+        store.flash('Unable to download the submitted file.')
+        return
+      }
     }
   }
 
@@ -226,6 +235,9 @@ useEscapeKey(() => {
 
     <LazyCommonPdfViewerModal
       :open="pdfPreview.open"
+      :assignment-id="pdfPreview.assignmentId"
+      :submission-id="pdfPreview.submissionId"
+      :file-path="pdfPreview.filePath"
       :file-name="pdfPreview.fileName"
       :student-name="pdfPreview.studentName"
       :title="pdfPreview.title"
