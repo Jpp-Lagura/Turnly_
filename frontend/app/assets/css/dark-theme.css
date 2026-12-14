@@ -1610,18 +1610,16 @@
   --landing-brand-mark-fg: #0d111a;
   --landing-brand-mark-hover: #dbe2f0;
 
-  --landing-toggle-bg: #151c2c;
-  --landing-toggle-border: #263147;
-  --landing-toggle-hover-border: #384766;
-  --landing-toggle-thumb-bg: #242f48;
+  --landing-toggle-bg: #1c1f26;
+  --landing-toggle-hover-bg: #252934;
+  --landing-toggle-border: #2a2f3a;
+  --landing-toggle-hover-border: #3a4150;
+  --landing-toggle-fg: #f8fafc;
+  --landing-toggle-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --landing-toggle-thumb-bg: #252934;
   --landing-toggle-thumb-shadow: 0 2px 8px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(148, 163, 184, 0.14);
-  --landing-toggle-active-fg: #f1f4fb;
+  --landing-toggle-active-fg: #f8fafc;
   --landing-toggle-inactive-fg: #7f8aa3;
-  --landing-thumb-offset: 100%;
-  --landing-light-opt-fg: #7f8aa3;
-  --landing-dark-opt-fg: #f1f4fb;
-  --landing-sun-fg: currentColor;
-  --landing-moon-fg: #a5b4fc;
 
   --landing-primary-bg: #f1f3f9;
   --landing-primary-fg: #0d111a;
@@ -1761,10 +1759,11 @@
     stroke 280ms ease !important;
 }
 
-:root.theme-transition .landing .theme-toggle-thumb {
+:root.theme-transition .landing .theme-toggle {
   transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 280ms ease,
+    border-color 280ms ease,
+    color 280ms ease,
     box-shadow 280ms ease !important;
 }
 

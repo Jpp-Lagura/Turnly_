@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import {
   Upload, Bell, MessageSquareText, TrendingUp,
   UserPlus, FileUp, Award, Zap, Star, ArrowRight,
-  Menu, X, CheckCircle2, Sun, Moon
+  Menu, X, CheckCircle2
 } from 'lucide-vue-next'
 import {
   LANDING_FEATURES,
@@ -125,17 +125,32 @@ onBeforeUnmount(() => {
           data-testid="landing-theme-toggle"
           @click="toggleTheme"
         >
-          <span class="theme-toggle-track" aria-hidden="true">
-            <span class="theme-toggle-thumb" />
-            <span class="theme-toggle-option is-light">
-              <Sun :size="14" class="theme-toggle-icon" />
-              <span class="theme-toggle-text">Light</span>
-            </span>
-            <span class="theme-toggle-option is-dark">
-              <Moon :size="14" class="theme-toggle-icon" />
-              <span class="theme-toggle-text">Dark</span>
-            </span>
-          </span>
+          <svg
+            class="theme-toggle-icon icon-moon"
+            data-icon="moon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M16.89 4.2A8 8 0 1 0 16.89 19.8A7.97 7.97 0 0 1 16.89 4.2Z" />
+          </svg>
+          <svg
+            class="theme-toggle-icon icon-sun"
+            data-icon="sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none" />
+            <path d="M12 3.1v2.3M12 18.6v2.3M3.1 12h2.3M18.6 12h2.3M5.71 5.71l1.62 1.62M16.67 16.67l1.62 1.62M18.29 5.71l-1.62 1.62M7.33 16.67l-1.62 1.62" />
+          </svg>
         </button>
         <NuxtLink to="/auth" class="btn-text">Login</NuxtLink>
         <NuxtLink to="/auth?mode=signup" class="btn-primary">Sign Up</NuxtLink>
@@ -170,22 +185,46 @@ onBeforeUnmount(() => {
               class="mobile-theme-opt"
               :class="{ 'is-active': !isHydrated || !isDark }"
               :aria-pressed="!isHydrated || !isDark"
+              aria-label="Switch to light theme"
+              title="Switch to light theme"
               data-testid="landing-mobile-theme-light"
               @click="setLandingTheme('light')"
             >
-              <Sun :size="14" aria-hidden="true" />
-              Light
+              <svg
+                class="mobile-theme-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none" />
+                <path d="M12 3.1v2.3M12 18.6v2.3M3.1 12h2.3M18.6 12h2.3M5.71 5.71l1.62 1.62M16.67 16.67l1.62 1.62M18.29 5.71l-1.62 1.62M7.33 16.67l-1.62 1.62" />
+              </svg>
             </button>
             <button
               type="button"
               class="mobile-theme-opt"
               :class="{ 'is-active': isHydrated && isDark }"
               :aria-pressed="isHydrated && isDark"
+              aria-label="Switch to dark theme"
+              title="Switch to dark theme"
               data-testid="landing-mobile-theme-dark"
               @click="setLandingTheme('dark')"
             >
-              <Moon :size="14" aria-hidden="true" />
-              Dark
+              <svg
+                class="mobile-theme-icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M16.89 4.2A8 8 0 1 0 16.89 19.8A7.97 7.97 0 0 1 16.89 4.2Z" />
+              </svg>
             </button>
           </div>
         </div>

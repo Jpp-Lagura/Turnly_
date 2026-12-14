@@ -14,7 +14,7 @@ describe('Landing page light and dark theme toggle', () => {
     document.documentElement.classList.remove('theme-transition')
   })
 
-  it('renders the Light/Dark theme button in light mode by default and toggles between dark and light', async () => {
+  it('renders the minimalist icon-only theme button in light mode by default and toggles between dark and light', async () => {
     const wrapper = mount(LandingPage)
     await nextTick()
 
@@ -22,8 +22,9 @@ describe('Landing page light and dark theme toggle', () => {
     const toggle = wrapper.find('[data-testid="landing-theme-toggle"]')
 
     expect(toggle.exists()).toBe(true)
-    expect(toggle.text()).toContain('Light')
-    expect(toggle.text()).toContain('Dark')
+    expect(toggle.text()).toBe('')
+    expect(toggle.find('[data-icon="moon"]').exists()).toBe(true)
+    expect(toggle.find('[data-icon="sun"]').exists()).toBe(true)
     expect(toggle.attributes('aria-pressed')).toBe('false')
     expect(toggle.attributes('aria-label')).toBe('Switch to dark theme')
     expect(root.classes()).not.toContain('is-dark')
@@ -87,6 +88,8 @@ describe('Landing page light and dark theme toggle', () => {
     const darkBtn = wrapper.find('[data-testid="landing-mobile-theme-dark"]')
     expect(lightBtn.exists()).toBe(true)
     expect(darkBtn.exists()).toBe(true)
+    expect(lightBtn.text()).toBe('')
+    expect(darkBtn.text()).toBe('')
     expect(lightBtn.attributes('aria-pressed')).toBe('true')
     expect(darkBtn.attributes('aria-pressed')).toBe('false')
 
