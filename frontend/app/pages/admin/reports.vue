@@ -53,7 +53,7 @@ onMounted(() => { void loadReports() })
         <p>Submission outcomes, course performance, rubric mastery, and exportable platform audit reports.</p>
       </div>
 
-      <div class="rep-controls">
+      <div class="rep-controls rep-head-controls">
         <label class="rep-select">
           <select v-model="termFilter" aria-label="Filter by academic term">
             <option v-for="opt in termOptions" :key="opt.value" :value="opt.value">

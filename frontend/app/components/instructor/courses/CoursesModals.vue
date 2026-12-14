@@ -23,10 +23,35 @@ watch(
     if (m?.type === 'view-student') score.value = props.modalStudent?.score ?? ''
     if (m?.type === 'roster') {
       newStudent.value = ''
-      void props.store.load(true)
+      if (props.store.assignError !== undefined) props.store.assignError = ''
+      const currentCourseId = m?.id ?? props.selectedCourse?.id ?? props.store.selectedCourseId
+      if (typeof props.store.load === 'function') {
+        Promise.resolve(props.store.load(true))
+          .then(() => {
+            if (currentCourseId != null && typeof props.store.selectCourse === 'function') {
+              props.store.selectCourse(currentCourseId)
+            }
+          })
+          .catch(() => {})
+      }
     }
   }
 )
+
+const assignableCourses = computed(() => {
+  const active = props.store.activeCourses
+  if (Array.isArray(active) && active.length) return active
+  return props.selectedCourse ? [props.selectedCourse] : []
+})
+
+function onChangeTargetCourse(event) {
+  const nextId = event?.target?.value
+  if (!nextId) return
+  pendingConfirm.value = null
+  if (typeof props.store.selectCourse === 'function') {
+    props.store.selectCourse(nextId)
+  }
+}
 
 const suggestedStudents = computed(() => {
   const list = props.store.unenrolledStudents ?? []
@@ -36,7 +61,8 @@ const suggestedStudents = computed(() => {
     (s) =>
       s.name.toLowerCase().includes(q) ||
       (s.email && s.email.toLowerCase().includes(q)) ||
-      (s.studentId && s.studentId.toLowerCase().includes(q))
+      (s.studentId && s.studentId.toLowerCase().includes(q)) ||
+      (s.department && s.department.toLowerCase().includes(q))
   )
 })
 
@@ -47,21 +73,19 @@ function submitStudent() {
   const match = (props.store.unenrolledStudents ?? []).find(
     (s) =>
       s.name.toLowerCase() === q ||
-      s.email.toLowerCase() === q ||
-      s.studentId.toLowerCase() === q
+      (s.email && s.email.toLowerCase() === q) ||
+      (s.studentId && s.studentId.toLowerCase() === q)
   )
-  pendingConfirm.value = {
-    type: 'add',
-    target: match ?? raw,
-    label: match?.name || raw,
+  pendingConfirm.value = null
+  if (props.store.addStudent(match ?? raw)) {
+    newStudent.value = ''
   }
 }
 
 function enrollSuggested(student) {
-  pendingConfirm.value = {
-    type: 'add',
-    target: student,
-    label: student.name,
+  pendingConfirm.value = null
+  if (props.store.addStudent(student)) {
+    newStudent.value = ''
   }
 }
 
@@ -99,8 +123,16 @@ function confirmRosterAction() {
         <dt>Enrollment code</dt><dd>{{ modalCourse.enrollmentCode }}</dd>
       </dl>
       <div class="tl-modal-foot">
-        <button class="tl-btn" @click="store.closeModal()">Close</button>
-        <button class="tl-btn tl-btn-dark" @click="store.toggleArchive(modalCourse.id)">{{ modalCourse.archived ? 'Restore course' : 'Archive course' }}</button>
+        <button type="button" class="tl-btn" @click="store.closeModal()">Close</button>
+        <button
+          v-if="!modalCourse.archived"
+          type="button"
+          class="tl-btn"
+          @click="store.openRosterForCourse(modalCourse.id)"
+        >
+          Assign students
+        </button>
+        <button type="button" class="tl-btn tl-btn-dark" @click="store.toggleArchive(modalCourse.id)">{{ modalCourse.archived ? 'Restore course' : 'Archive course' }}</button>
       </div>
     </div>
 
@@ -134,11 +166,34 @@ function confirmRosterAction() {
     </form>
 
     <!-- roster -->
-    <div v-else-if="modal.type === 'roster' && selectedCourse" class="tl-modal tl-modal-wide" role="dialog" aria-modal="true">
-      <div class="tl-modal-head"><h3>Assign &amp; Manage Students · {{ selectedCourse.code }}</h3><button class="tl-icon-btn" aria-label="Close" @click="store.closeModal()"><X :size="16" /></button></div>
+    <div v-else-if="modal.type === 'roster' && selectedCourse" class="tl-modal tl-modal-wide" role="dialog" aria-modal="true" aria-labelledby="tl-roster-modal-title">
+      <div class="tl-modal-head">
+        <div>
+          <p class="tl-modal-kicker">{{ selectedCourse.code }} · {{ selectedCourse.term }} · {{ selectedCourse.section }}</p>
+          <h3 id="tl-roster-modal-title">Assign Students to {{ selectedCourse.title }}</h3>
+        </div>
+        <button type="button" class="tl-icon-btn" aria-label="Close" @click="store.closeModal()"><X :size="16" /></button>
+      </div>
+
+      <p v-if="store.assignError" class="tl-roster-alert" role="alert">{{ store.assignError }}</p>
+
+      <div v-if="assignableCourses.length > 1" class="tl-target-course">
+        <label class="tl-field-label" for="tl-target-course-select">Target Course</label>
+        <select
+          id="tl-target-course-select"
+          class="tl-input"
+          :value="String(selectedCourse.id)"
+          @change="onChangeTargetCourse"
+        >
+          <option v-for="c in assignableCourses" :key="c.id" :value="String(c.id)">
+            {{ c.code }} — {{ c.title }} ({{ c.section }} · {{ c.students }} enrolled)
+          </option>
+        </select>
+      </div>
+
       <form class="tl-inline" @submit.prevent="submitStudent">
         <input v-model="newStudent" class="tl-input" placeholder="Search or add student by name, ID, or email..." aria-label="Student name" />
-        <button class="tl-btn tl-btn-dark">Assign</button>
+        <button type="submit" class="tl-btn tl-btn-dark" :disabled="store.assigning || !newStudent.trim()">Assign</button>
       </form>
 
       <div class="tl-suggest-wrap">
@@ -152,7 +207,7 @@ function confirmRosterAction() {
               <b>{{ s.name }}</b>
               <small>{{ [s.studentId, s.department, s.email].filter(Boolean).join(' · ') || 'Student account' }}</small>
             </span>
-            <button type="button" class="tl-suggest-add" @click="enrollSuggested(s)">+ Assign</button>
+            <button type="button" class="tl-suggest-add" :disabled="store.assigning" @click="enrollSuggested(s)">+ Assign</button>
           </li>
         </ul>
         <p v-else class="tl-suggest-empty">

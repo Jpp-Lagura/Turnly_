@@ -57,9 +57,11 @@ describe('admin users store', () => {
 describe('admin reports store', () => {
   beforeEach(() => {
     fetchTables.mockReset()
+    apiFetch.mockReset()
   })
 
-  it('loads report tables and reports fetch errors', async () => {
+  it('loads report tables, probes /api/health for API Health KPI, and reports fetch errors', async () => {
+    apiFetch.mockResolvedValueOnce({ ok: true, status: 'ok', service: 'turnly' })
     fetchTables.mockResolvedValueOnce({
       users: [],
       courses: [{ semester: 'Spring 2027' }],
@@ -75,10 +77,21 @@ describe('admin reports store', () => {
 
     await expect(store.load()).resolves.toBe(true)
     expect(store.termOptions).toContainEqual({ value: 'Spring 2027', label: 'Spring 2027' })
+    expect(store.kpiCards[4]).toMatchObject({
+      label: 'API Health',
+      value: '100%',
+      tone: 'green',
+    })
 
+    apiFetch.mockRejectedValueOnce(new Error('Health check failed'))
     fetchTables.mockRejectedValueOnce(new Error('Reports unavailable'))
     await expect(store.load(true)).resolves.toBe(false)
     expect(store.error).toBe('Reports unavailable')
+    expect(store.kpiCards[4]).toMatchObject({
+      label: 'API Health',
+      value: '0%',
+      tone: 'rose',
+    })
   })
 })
 

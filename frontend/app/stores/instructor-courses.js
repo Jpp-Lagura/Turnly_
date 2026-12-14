@@ -28,6 +28,8 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
     search: '',
     selectedCourseId: null,
     modal: null, // { type: 'create' | 'manage-course' | 'view-student' | 'roster' | 'assignment', id? }
+    assignError: '',
+    assigning: false,
     toast: ''
   }),
 
@@ -74,16 +76,23 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
   actions: {
     async load(force = false) {
       if (this.loaded && !force) return
+      const previousSelectedId = this.selectedCourseId
       const auth = useAuthStore()
-      const { courses, assignments, submissions, students, enrollments, faculty, users } = await fetchTables([
-        'courses',
-        'assignments',
-        'submissions',
-        'students',
-        'enrollments',
-        'faculty',
-        'users',
+      const [tables, usersResult] = await Promise.all([
+        fetchTables([
+          'courses',
+          'assignments',
+          'submissions',
+          'students',
+          'enrollments',
+          'faculty',
+        ]),
+        Promise.resolve(apiFetch('users')).catch(() => []),
       ])
+      const { courses, assignments, submissions, students, enrollments, faculty } = tables
+      const users = Array.isArray(usersResult)
+        ? usersResult
+        : (Array.isArray(tables.users) ? tables.users : [])
 
       const userById = new Map(users.map((u) => [String(u.id), u]))
       const directory = []
@@ -118,7 +127,12 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
       this.studentDirectory = directory
 
       const studentById = new Map(students.map((s) => [String(s.id), s]))
-      const ownedCourses = filterInstructorCourses(courses, auth.user, faculty)
+      const matchedOwnedCourses = filterInstructorCourses(courses, auth.user, faculty)
+      const isInstructorSession = String(auth.user?.role || '').toLowerCase() === 'instructor'
+      const ownedCourses =
+        matchedOwnedCourses.length > 0 || !isInstructorSession
+          ? matchedOwnedCourses
+          : courses
       const ownedCourseIds = new Set(ownedCourses.map((c) => String(c.id)))
       const facIds = [...resolveInstructorFacultyIds(auth.user, faculty)]
       if (facIds.length) {
@@ -214,8 +228,20 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
       }
       this.students = roster
 
-      const primary = pickInstructorCourse(ownedCourses, auth.user, faculty)
-      this.selectedCourseId = primary?.id ?? this.courses[0]?.id ?? null
+      const preserved =
+        previousSelectedId != null
+          ? this.courses.find((c) => String(c.id) === String(previousSelectedId))
+          : null
+      if (preserved) {
+        this.selectedCourseId = preserved.id
+        if (preserved.archived && this.tab === 'active' && !this.activeCourses.length) {
+          this.tab = 'archived'
+        }
+      } else {
+        const primary = pickInstructorCourse(ownedCourses, auth.user, faculty)
+        const fallbackActive = this.courses.find((c) => !c.archived) ?? this.courses[0] ?? null
+        this.selectedCourseId = primary?.id ?? fallbackActive?.id ?? null
+      }
       this.loaded = true
     },
 
@@ -228,9 +254,41 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
         this.selectedCourseId = this.visibleCourses[0]?.id ?? null
       }
     },
-    selectCourse(id) { this.selectedCourseId = id },
-    openModal(type, id = null) { this.modal = { type, id } },
-    closeModal() { this.modal = null },
+    selectCourse(id) {
+      const target = this.courses.find((c) => String(c.id) === String(id))
+      if (target) {
+        this.tab = target.archived ? 'archived' : 'active'
+        this.selectedCourseId = target.id
+      } else {
+        this.selectedCourseId = id
+      }
+      this.assignError = ''
+      try {
+        if (typeof localStorage !== 'undefined' && this.selectedCourseId != null) {
+          localStorage.setItem('turnly_instructor_course_id', String(this.selectedCourseId))
+        }
+      } catch {
+        /* ignore storage errors */
+      }
+    },
+    openRosterForCourse(courseId = null) {
+      if (courseId != null) {
+        this.selectCourse(courseId)
+      }
+      this.assignError = ''
+      this.modal = { type: 'roster', id: this.selectedCourseId }
+    },
+    openModal(type, id = null) {
+      this.assignError = ''
+      if (type === 'roster' && id != null) {
+        this.selectCourse(id)
+      }
+      this.modal = { type, id }
+    },
+    closeModal() {
+      this.assignError = ''
+      this.modal = null
+    },
 
     toggleArchive(id) {
       const c = this.courses.find((x) => String(x.id) === String(id))
@@ -265,19 +323,25 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
     },
 
     addStudent(input) {
-      if (!this.selectedCourse) return false
+      if (!this.selectedCourse) {
+        this.assignError = 'Select an active course first.'
+        return false
+      }
       const isObj = input && typeof input === 'object'
-      const rawName = isObj ? String(input.name || '').trim() : String(input || '').trim()
+      const rawName = isObj
+        ? String(input.name || input.email || input.studentId || '').trim()
+        : String(input || '').trim()
       if (!rawName) return false
 
+      this.assignError = ''
       const q = rawName.toLowerCase()
       const matched = isObj
         ? input
         : this.studentDirectory.find(
             (st) =>
               st.name.toLowerCase() === q ||
-              st.email.toLowerCase() === q ||
-              st.studentId.toLowerCase() === q
+              (st.email && st.email.toLowerCase() === q) ||
+              (st.studentId && st.studentId.toLowerCase() === q)
           ) ?? null
 
       const tempStudentId = matched?.id ?? `stu-${Date.now()}`
@@ -339,7 +403,8 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
       const validUserId =
         Number.isInteger(parsedUserId) && parsedUserId > 0 ? parsedUserId : undefined
 
-      void (async () => {
+      this.assigning = true
+      this._lastEnrollPromise = (async () => {
         try {
           let resolvedStudentId = validStudentId
           if (!resolvedStudentId && !validUserId) {
@@ -366,7 +431,10 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
           })
 
           const realEnrollmentId = createdEnrollment?.id ?? createdEnrollment?.enrollmentId
-          const realStudentId = createdEnrollment?.studentId ?? resolvedStudentId
+          const realStudentId =
+            createdEnrollment?.studentId ??
+            createdEnrollment?.student?.studentId ??
+            resolvedStudentId
           const targetRow = this.students.find((r) => r.id === tempRowId)
           if (targetRow) {
             if (realEnrollmentId != null) targetRow.enrollmentId = realEnrollmentId
@@ -381,8 +449,16 @@ export const useInstructorCoursesStore = defineStore('instructor-courses', {
           const idx = this.students.findIndex((r) => r.id === tempRowId)
           if (idx >= 0) this.students.splice(idx, 1)
           courseRef.students = Math.max(0, courseRef.students - 1)
-          const msg = err?.data?.message ?? err?.response?._data?.message
-          this.flash(typeof msg === 'string' && msg ? msg : `Unable to enroll ${name}`)
+          const rawMsg = err?.data?.message ?? err?.response?._data?.message
+          const msg = Array.isArray(rawMsg)
+            ? rawMsg.join(' ')
+            : typeof rawMsg === 'string' && rawMsg.trim()
+              ? rawMsg.trim()
+              : `Unable to enroll ${name}`
+          this.assignError = msg
+          this.flash(msg)
+        } finally {
+          this.assigning = false
         }
       })()
 

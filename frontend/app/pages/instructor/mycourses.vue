@@ -1,7 +1,9 @@
 <script setup>
+import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
-import { BookOpen, ShieldCheck } from 'lucide-vue-next'
+import { BookOpen, ShieldCheck, UserPlus } from 'lucide-vue-next'
 import { useInstructorCoursesStore } from '@/stores/instructor-courses'
+import '@/assets/css/instructor-dashboard.css'
 import '@/assets/css/instructor-courses.css'
 
 definePageMeta({
@@ -23,6 +25,31 @@ const status = {
 }
 const footer = 'Turnly · Fall 2026 · All times shown in local workspace time'
 
+const rosterPanelRef = ref(null)
+
+function handleSelectCourse(courseId) {
+  store.selectCourse(courseId)
+  if (import.meta.client && window.innerWidth <= 1000) {
+    rosterPanelRef.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
+}
+
+function handleStatSelect(stat) {
+  if (!stat) return
+  if (stat.id === 'active') {
+    store.setTab('active')
+    if (activeCourses.value.length) {
+      handleSelectCourse(selectedCourseId.value ?? activeCourses.value[0].id)
+    }
+  } else if (stat.id === 'enrolled') {
+    if (selectedCourse.value) store.openRosterForCourse(selectedCourse.value.id)
+  } else if (stat.id === 'published') {
+    void navigateTo('/instructor/assignments')
+  } else if (stat.id === 'review') {
+    void navigateTo('/instructor/submissions')
+  }
+}
+
 useEscapeKey(() => store.closeModal())
 </script>
 
@@ -39,7 +66,7 @@ useEscapeKey(() => store.closeModal())
       </span>
     </section>
 
-    <InstructorStatsGrid :stats="stats" />
+    <InstructorStatsGrid :stats="stats" :interactive="true" @select="handleStatSelect" />
 
     <nav class="tl-tabs" aria-label="Course status">
       <button type="button" :class="{ 'tl-on': tab === 'active' }" :aria-pressed="tab === 'active'" @click="store.setTab('active')">
@@ -54,15 +81,46 @@ useEscapeKey(() => store.closeModal())
       <!-- left: courses -->
       <div class="tl-col">
         <article
-          v-for="c in visibleCourses" :key="c.id" class="tl-card tl-side tl-course"
-          :class="{ 'tl-selected': c.id === selectedCourseId && visibleCourses.length > 1 }"
+          v-for="c in visibleCourses"
+          :key="c.id"
+          class="tl-card tl-side tl-course"
+          :class="{ 'tl-selected': String(c.id) === String(selectedCourseId) }"
+          role="button"
+          tabindex="0"
+          :aria-pressed="String(c.id) === String(selectedCourseId)"
+          @click="handleSelectCourse(c.id)"
+          @keydown.enter.self="handleSelectCourse(c.id)"
+          @keydown.space.prevent.self="handleSelectCourse(c.id)"
         >
-          <span class="tl-course-icon"><BookOpen :size="14" /></span>
+          <div class="tl-course-card-top">
+            <span class="tl-course-icon"><BookOpen :size="14" /></span>
+            <span
+              v-if="String(c.id) === String(selectedCourseId)"
+              class="tl-pill tl-pill-green"
+            >
+              <span class="tl-dot" /> Active selection
+            </span>
+          </div>
           <h3>{{ c.title }}</h3>
           <p class="tl-meta">{{ c.code }} · {{ c.term }} · {{ c.section }}</p>
-          <p class="tl-teal">{{ c.students }} students · {{ c.publishedAssignments }} published assignments</p>
-          <button class="tl-link" type="button" @click="store.selectCourse(c.id)">View course</button>
-          <button class="tl-link" type="button" @click.stop="store.openModal('manage-course', c.id)">Course details →</button>
+          <p class="tl-teal">{{ c.students }} student{{ c.students === 1 ? '' : 's' }} · {{ c.publishedAssignments }} published assignment{{ c.publishedAssignments === 1 ? '' : 's' }}</p>
+          <div class="tl-course-card-actions">
+            <button
+              v-if="!c.archived"
+              class="tl-btn tl-btn-dark tl-btn-sm"
+              type="button"
+              @click.stop="store.openRosterForCourse(c.id)"
+            >
+              <UserPlus :size="13" aria-hidden="true" />
+              Assign students
+            </button>
+            <button class="tl-link" type="button" @click.stop="handleSelectCourse(c.id)">
+              View roster
+            </button>
+            <button class="tl-link" type="button" @click.stop="store.openModal('manage-course', c.id)">
+              Course details →
+            </button>
+          </div>
         </article>
         <p v-if="!visibleCourses.length" class="tl-card tl-side tl-empty">
           {{
@@ -89,14 +147,16 @@ useEscapeKey(() => store.closeModal())
       </div>
 
       <!-- right: roster -->
-      <InstructorCoursesRosterCard
-        v-model:search="search"
-        :selected-course="selectedCourse"
-        :awaiting="awaiting"
-        :roster-rows="rosterRows"
-        :status-map="status"
-        @open-modal="(type, id) => store.openModal(type, id)"
-      />
+      <div ref="rosterPanelRef" class="tl-roster-slot">
+        <InstructorCoursesRosterCard
+          v-model:search="search"
+          :selected-course="selectedCourse"
+          :awaiting="awaiting"
+          :roster-rows="rosterRows"
+          :status-map="status"
+          @open-modal="(type, id) => store.openModal(type, id)"
+        />
+      </div>
     </div>
 
     <footer class="tl-footer">{{ footer }}</footer>

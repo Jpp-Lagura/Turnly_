@@ -11,9 +11,27 @@ export const DEPARTMENTS = [
 ]
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const OFETCH_ERROR_PREFIX_RE = /^\[[A-Z]+\]\s+"[^"]+":\s+\d{3}\b/
 
 export function isValidEmail(value) {
   return EMAIL_RE.test(String(value || '').trim())
+}
+
+export function resolveAuthErrorMessage(error, fallback = 'Something went wrong. Please try again.') {
+  const payloadMessage = error?.data?.message ?? error?.response?._data?.message
+  if (Array.isArray(payloadMessage)) {
+    const joined = payloadMessage.map((item) => String(item || '').trim()).filter(Boolean).join(' ')
+    if (joined) return joined
+  } else if (typeof payloadMessage === 'string' && payloadMessage.trim()) {
+    return payloadMessage.trim()
+  }
+
+  const directMessage = typeof error?.message === 'string' ? error.message.trim() : ''
+  if (directMessage && !OFETCH_ERROR_PREFIX_RE.test(directMessage)) {
+    return directMessage
+  }
+
+  return fallback
 }
 
 export const loginSchema = z.object({

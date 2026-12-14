@@ -31,17 +31,19 @@ const emit = defineEmits(['update:search', 'open-modal'])
               @input="emit('update:search', $event.target.value.trim())"
             />
           </label>
-          <button class="tl-btn tl-btn-dark" @click="emit('open-modal', 'roster')">Assign / Manage Students</button>
+          <button type="button" class="tl-btn tl-btn-dark" @click="emit('open-modal', 'roster', selectedCourse.id)">Assign / Manage Students</button>
         </div>
       </div>
 
       <div class="tl-table-wrap">
         <div class="tl-table">
-          <div class="tl-thead"><span>Student</span><span>Course</span><span>Enrolled</span></div>
-          <div v-for="s in rosterRows" :key="s.id" class="tl-trow">
+          <div class="tl-thead"><span>Student</span><span>Course</span><span>Status</span></div>
+          <div v-for="s in rosterRows" :key="s.id" class="tl-trow" @click="emit('open-modal', 'view-student', s.id)">
             <span><b>{{ s.name }}</b><small>Student · {{ s.section }}</small></span>
             <span class="tl-muted">{{ selectedCourse.code }}</span>
-            <span><span class="tl-pill tl-pill-green"><span class="tl-dot" /> Enrolled</span></span>
+            <span class="tl-trow-status">
+              <span class="tl-pill tl-pill-green"><span class="tl-dot" /> Enrolled</span>
+            </span>
           </div>
           <p v-if="!rosterRows.length" class="tl-empty">
             {{ search ? `No students match “${search}”.` : 'No students enrolled yet. Use Assign / Manage Students to add one.' }}
@@ -51,7 +53,7 @@ const emit = defineEmits(['update:search', 'open-modal'])
 
       <p class="tl-foot">
         Showing {{ rosterRows.length }} of {{ selectedCourse.students }} students ·
-        <button class="tl-link" @click="emit('open-modal', 'roster')">View full roster →</button>
+        <button type="button" class="tl-link" @click="emit('open-modal', 'roster', selectedCourse.id)">View full roster →</button>
       </p>
     </template>
     <p v-else class="tl-empty">Select a course to see its student roster.</p>

@@ -1,5 +1,6 @@
 
 import { apiFetch } from '~/utils/api'
+import { resolveAuthErrorMessage } from '~/utils/auth-schemas'
 import { capitalizeRole, recordTransaction } from '~/utils/transactions'
 import { createCorrelationId, logActivity } from '~/utils/activity-logs'
 import { logAudit } from '~/utils/audit-logs'
@@ -65,13 +66,16 @@ export const useAuthStore = defineStore('auth', () => {
         body: { email: emailLower, password: payload.password },
       })
     } catch (error) {
+      const fallbackMessage =
+        emailLower === 'admin' ? 'Unauthorized' : 'Incorrect email or password'
+      const reason = resolveAuthErrorMessage(error, fallbackMessage)
       const now = Date.now()
       await recordTransaction({
         type: 'Failed sign-in',
         actor: payload.email.trim() || 'Unknown visitor',
         actorRole: 'Guest',
         actorEmail: emailLower,
-        description: 'Failed sign-in attempt with invalid credentials',
+        description: `Failed sign-in attempt (${reason})`,
         status: 'Failed',
         timeline: [
           {
@@ -86,7 +90,7 @@ export const useAuthStore = defineStore('auth', () => {
             id: 'ev-2',
             time: new Date(now).toISOString(),
             title: 'Authentication rejected',
-            detail: 'The backend rejected the submitted credentials',
+            detail: reason,
             actor: 'Auth Service',
             status: 'Failed',
           },
@@ -100,10 +104,13 @@ export const useAuthStore = defineStore('auth', () => {
         target_type: 'AUTH_SESSION',
         target_id: emailLower || 'unknown',
         old_values: null,
-        new_values: { identifier: emailLower || 'empty', reason: 'Invalid email or password' },
+        new_values: { identifier: emailLower || 'empty', reason },
         status: 'FAILURE',
       })
-      throw error
+      const authError = new Error(reason)
+      authError.statusCode = error?.statusCode ?? error?.status ?? 401
+      authError.data = error?.data ?? error?.response?._data
+      throw authError
     }
 
     validateSessionResponse(response, 'login')
@@ -155,17 +162,29 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function signup(payload) {
-    const response = await apiFetch('auth/register', {
-      method: 'POST',
-      body: {
-        name: payload.name.trim(),
-        studentId: payload.role === 'student' ? payload.studentId.trim() : undefined,
-        department: payload.role === 'instructor' ? payload.department : undefined,
-        email: payload.email.trim().toLowerCase(),
-        password: payload.password,
-        role: payload.role,
-      },
-    })
+    let response
+    try {
+      response = await apiFetch('auth/register', {
+        method: 'POST',
+        body: {
+          name: payload.name.trim(),
+          studentId: payload.role === 'student' ? payload.studentId.trim() : undefined,
+          department: payload.role === 'instructor' ? payload.department : undefined,
+          email: payload.email.trim().toLowerCase(),
+          password: payload.password,
+          role: payload.role,
+        },
+      })
+    } catch (error) {
+      const message = resolveAuthErrorMessage(
+        error,
+        'Unable to create your account. Please check your details and try again.'
+      )
+      const signupError = new Error(message)
+      signupError.statusCode = error?.statusCode ?? error?.status
+      signupError.data = error?.data ?? error?.response?._data
+      throw signupError
+    }
     validateSessionResponse(response, 'registration')
 
     const safeUser = { ...response.user }

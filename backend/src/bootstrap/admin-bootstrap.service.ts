@@ -56,6 +56,8 @@ export class AdminBootstrapService implements OnApplicationBootstrap {
       where: { email: rawEmail },
     });
 
+    
+
     if (existing) {
       if (existing.role !== 'Admin') {
         this.logger.warn(

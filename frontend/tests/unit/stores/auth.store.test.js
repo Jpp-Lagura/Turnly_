@@ -79,18 +79,50 @@ describe('useAuthStore', () => {
       expect(localStorage.getItem('turnly_access_token')).toBe('admin-token')
     })
 
-    it('rejects wrong password or unknown identifier and records a LOGIN_FAILED audit event', async () => {
-      apiFetch.mockRejectedValueOnce(new Error('Invalid email or password'))
+    it('surfaces role-specific backend messages (Unauthorized vs Incorrect email or password) and records LOGIN_FAILED', async () => {
       const auth = useAuthStore()
 
-      await expect(auth.login({ email: 'mia@school.test', password: 'wrong' }))
-        .rejects.toThrow('Invalid email or password')
+      // Admin wrong password -> Unauthorized
+      apiFetch.mockRejectedValueOnce({
+        statusCode: 401,
+        message: '[POST] "/api/auth/login": 401 Unauthorized',
+        data: { message: 'Unauthorized' },
+      })
+      await expect(auth.login({ email: 'admin', password: 'wrong' }))
+        .rejects.toThrow('Unauthorized')
 
-      expect(auth.isAuthenticated).toBe(false)
-      expect(logAudit).toHaveBeenCalledWith(
+      expect(logAudit).toHaveBeenLastCalledWith(
         expect.objectContaining({
           action: 'LOGIN_FAILED',
           status: 'FAILURE',
+          new_values: { identifier: 'admin', reason: 'Unauthorized' },
+        })
+      )
+
+      // Instructor wrong password -> Unauthorized
+      apiFetch.mockRejectedValueOnce({
+        statusCode: 401,
+        message: '[POST] "/api/auth/login": 401 Unauthorized',
+        data: { message: 'Unauthorized' },
+      })
+      await expect(auth.login({ email: 'ada@school.test', password: 'wrong' }))
+        .rejects.toThrow('Unauthorized')
+
+      // Student wrong email or password -> Incorrect email or password
+      apiFetch.mockRejectedValueOnce({
+        statusCode: 401,
+        message: '[POST] "/api/auth/login": 401 Unauthorized',
+        data: { message: 'Incorrect email or password' },
+      })
+      await expect(auth.login({ email: 'mia@school.test', password: 'wrong' }))
+        .rejects.toThrow('Incorrect email or password')
+
+      expect(auth.isAuthenticated).toBe(false)
+      expect(logAudit).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          action: 'LOGIN_FAILED',
+          status: 'FAILURE',
+          new_values: { identifier: 'mia@school.test', reason: 'Incorrect email or password' },
         })
       )
     })

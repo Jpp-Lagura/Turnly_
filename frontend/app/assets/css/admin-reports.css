@@ -164,6 +164,7 @@
   gap: 12px;
 }
 .rep-kpi {
+  min-width: 0;
   padding: 16px 18px;
   background: #fff;
   border: 1px solid #e6e8ef;
@@ -210,6 +211,7 @@
 
 /* Panels & Cards */
 .rep-panel {
+  min-width: 0;
   background: #fff;
   border: 1px solid #e6e8ef;
   border-radius: 12px;
@@ -652,8 +654,11 @@
   position: fixed;
   z-index: 120;
   left: 50%;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  text-align: center;
   border-radius: 8px;
   background: #0f1222;
   color: #fff;
@@ -854,23 +859,272 @@
 }
 
 /* Responsive */
-@media (max-width: 1120px) {
-  .rep-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .rep-trend-row { grid-template-columns: 1fr; }
-  .rep-breakdowns { grid-template-columns: 1fr; }
+@media (max-width: 1180px) {
+  .rep-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rep-kpi--api {
+    grid-column: span 2;
+  }
+  .rep-trend-row {
+    grid-template-columns: 1fr;
+  }
+  .rep-breakdowns {
+    grid-template-columns: 1fr;
+  }
 }
 
-@media (max-width: 700px) {
-  .admin-reports { padding: 16px 14px 24px; }
-  .rep-head { flex-direction: column; }
-  .rep-controls { width: 100%; }
-  .rep-select { flex: 1 1 130px; min-width: 120px; }
-  .rep-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .rep-panel { padding: 14px; }
-  .rep-table-filters { width: 100%; }
-  .rep-search { flex: 1 1 100%; min-width: 0; }
+@media (max-width: 768px) {
+  .admin-reports {
+    padding: 16px 14px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .rep-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .rep-head h1 {
+    font-size: 21px;
+  }
+  .rep-head-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  .rep-head-controls .rep-select,
+  .rep-head-controls .rep-refresh-btn,
+  .rep-head-controls .rep-export-btn {
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+  }
+  .rep-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .rep-kpi--api {
+    grid-column: 1 / -1;
+  }
+  .rep-panel {
+    padding: 15px 14px;
+  }
+  .rep-chart-wrap,
+  .reports-svg {
+    min-height: 0;
+    max-height: none;
+  }
+
+  /* Report Tabs & Filter Toolbar on Mobile */
+  .rep-table-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .rep-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+  }
+  .rep-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .rep-tab {
+    flex: 1 0 auto;
+    height: 38px;
+    padding: 0 11px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .rep-table-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    width: 100%;
+  }
+  .rep-table-filters .rep-search {
+    grid-column: 1 / -1;
+    min-width: 0;
+    height: 38px;
+  }
+  .rep-table-filters .rep-select {
+    min-width: 0;
+    width: 100%;
+    height: 38px;
+  }
+  .rep-table-filters .rep-tab-export {
+    height: 38px;
+    white-space: nowrap;
+  }
+
+  /* Responsive Stacked Report Cards on Mobile */
+  .rep-table-wrap {
+    overflow-x: visible;
+  }
+  .rep-table,
+  .rep-table tbody,
+  .rep-table tr,
+  .rep-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .rep-table thead {
+    display: none;
+  }
+  .rep-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rep-table tbody tr:not(.rep-empty-tr) {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 13px 14px;
+    border: 1px solid #e6e8ef;
+    border-radius: 10px;
+    background: #fff;
+  }
+  .rep-table tbody tr:hover td {
+    background: transparent;
+  }
+  .rep-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 0;
+    border-bottom: 0;
+    text-align: right;
+  }
+  .rep-table td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+    color: #7b8094;
+    text-align: left;
+    flex-shrink: 0;
+  }
+  .rep-table td.rep-td-primary {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding-bottom: 10px;
+    margin-bottom: 1px;
+    border-bottom: 1px solid #eef0f5;
+    text-align: left;
+  }
+  .rep-table td.rep-td-primary::before,
+  .rep-table td.rep-empty-row::before {
+    display: none;
+  }
+  .rep-table td.rep-td-audit-head {
+    padding-bottom: 10px;
+    margin-bottom: 1px;
+    border-bottom: 1px solid #eef0f5;
+  }
+  .rep-table td.rep-empty-row {
+    justify-content: center;
+    border: 1px dashed #e6e8ef;
+    border-radius: 10px;
+  }
+  .rep-user-cell small {
+    word-break: break-all;
+  }
+  .rep-progress {
+    justify-content: flex-end;
+  }
+
+  :root[data-theme="dark"] .rep-table tbody tr:not(.rep-empty-tr) {
+    background: #1a2130;
+    border-color: #262e40;
+  }
+  :root[data-theme="dark"] .rep-table tbody tr:hover td {
+    background: transparent;
+  }
+  :root[data-theme="dark"] .rep-table td::before {
+    color: #8f9bb3;
+  }
+  :root[data-theme="dark"] .rep-table td.rep-td-primary,
+  :root[data-theme="dark"] .rep-table td.rep-td-audit-head {
+    border-bottom-color: #262e40;
+  }
+  :root[data-theme="dark"] .rep-table td.rep-empty-row {
+    border-color: #262e40;
+  }
 }
 
-@media (max-width: 480px) {
-  .rep-kpis { grid-template-columns: 1fr; }
+@media (max-width: 560px) {
+  .rep-panel-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .rep-trend-controls {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .rep-series-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+  .rep-series-btn {
+    padding: 7px 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .rep-trend-controls .rep-select {
+    width: 100%;
+    min-width: 0;
+    height: 38px;
+  }
+  .rep-kpi {
+    padding: 14px;
+  }
+  .rep-kpi-head {
+    margin-bottom: 8px;
+  }
+  .rep-kpi-label {
+    font-size: 11.5px;
+  }
+  .rep-kpi strong {
+    font-size: 22px;
+  }
+  .rep-error {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .rep-retry-btn {
+    width: 100%;
+    justify-content: center;
+    height: 36px;
+  }
+}
+
+@media (max-width: 359px) {
+  .rep-head-controls {
+    grid-template-columns: 1fr;
+  }
+  .rep-kpis {
+    grid-template-columns: 1fr;
+  }
+  .rep-kpi--api {
+    grid-column: auto;
+  }
+  .rep-table-filters {
+    grid-template-columns: 1fr;
+  }
+  .rep-table-filters .rep-tab-export {
+    width: 100%;
+  }
 }

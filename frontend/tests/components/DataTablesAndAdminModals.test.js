@@ -6,7 +6,9 @@ import { useAuthStore } from '~/stores/auth'
 import DashboardAssignmentsTable from '~/components/student/dashboard/DashboardAssignmentsTable.vue'
 import UsersTableCard from '~/components/admin/users/UsersTableCard.vue'
 import UsersModals from '~/components/admin/users/UsersModals.vue'
+import ReportsKpiGrid from '~/components/admin/reports/ReportsKpiGrid.vue'
 import ReportsTableCard from '~/components/admin/reports/ReportsTableCard.vue'
+import ReportsTrendPanel from '~/components/admin/reports/ReportsTrendPanel.vue'
 import AuditTableCard from '~/components/admin/audit/AuditTableCard.vue'
 import TransactionsStatsGrid from '~/components/admin/transactions/TransactionsStatsGrid.vue'
 
@@ -184,6 +186,116 @@ describe('Data tables, admin modals, and loading/empty/error UI states', () => {
 
       await wrapper.setProps({ loading: true })
       expect(wrapper.find('button.rep-tab-export').attributes('disabled')).toBeDefined()
+
+      // Mobile card data-label attributes across courses, users, and audit tabs
+      await wrapper.setProps({
+        loading: false,
+        userRows: [
+          {
+            id: 'u1',
+            name: 'Mia Santos',
+            email: 'mia@school.test',
+            role: 'Student',
+            status: 'Active',
+            submissionsCount: 2,
+            avgScorePct: 90,
+            eventsCount: 3,
+            stepsCount: 4,
+            lastActivity: '2026-10-12T10:00:00Z',
+          },
+        ],
+        auditRows: [
+          {
+            type: 'Submission',
+            total: 4,
+            successCount: 4,
+            failedCount: 0,
+            warningCount: 0,
+            successRatePct: 100,
+            latestTime: '2026-10-12T10:00:00Z',
+          },
+        ],
+      })
+      await wrapper.find('input[aria-label="Filter report table"]').setValue('')
+      expect(wrapper.find('td.rep-td-primary[data-label="Course"]').exists()).toBe(true)
+      expect(wrapper.find('td[data-label="Submission Completion"]').exists()).toBe(true)
+
+      await wrapper.setProps({ activeTab: 'users' })
+      expect(wrapper.find('td.rep-td-primary[data-label="User"]').exists()).toBe(true)
+      expect(wrapper.find('td[data-label="Last Activity"]').exists()).toBe(true)
+
+      await wrapper.setProps({ activeTab: 'audit' })
+      expect(wrapper.find('td.rep-td-audit-head[data-label="Event Type"]').exists()).toBe(true)
+      expect(wrapper.find('td[data-label="Success Rate"]').exists()).toBe(true)
+    })
+
+    it('tags API Health with rep-kpi--api for full-row span and adapts ReportsTrendPanel to phone widths', async () => {
+      const kpiWrapper = mount(ReportsKpiGrid, {
+        props: {
+          loading: false,
+          cards: [
+            { label: 'Submission Rate', value: '100%', note: '2 of 2 expected', tone: 'indigo', icon: 'submission' },
+            { label: 'Average Score', value: '60.0%', note: '2 graded submissions', tone: 'green', icon: 'score' },
+            { label: 'On-Time Rate', value: '100%', note: '2 on time · 0 late', tone: 'blue', icon: 'clock' },
+            { label: 'Active Courses', value: '2', note: '2 total enrollments', tone: 'amber', icon: 'courses' },
+            { label: 'API Health', value: '100%', note: 'Operational (10/10 endpoints)', tone: 'green', icon: 'api' },
+          ],
+        },
+      })
+
+      const kpiArticles = kpiWrapper.findAll('.rep-kpi')
+      expect(kpiArticles).toHaveLength(5)
+      expect(kpiArticles.slice(0, 4).every((el) => !el.classes().includes('rep-kpi--api'))).toBe(true)
+      expect(kpiArticles[4].classes()).toContain('rep-kpi--api')
+
+      let resizeCb = null
+      const OrigResizeObserver = globalThis.ResizeObserver
+      globalThis.ResizeObserver = class {
+        constructor(cb) {
+          resizeCb = cb
+        }
+        observe() {}
+        disconnect() {}
+      }
+
+      try {
+        const series = [
+          { idx: 0, label: 'Dec 8', submissions: 0, transactions: 2 },
+          { idx: 1, label: 'Dec 9', submissions: 1, transactions: 4 },
+          { idx: 2, label: 'Dec 10', submissions: 0, transactions: 5 },
+          { idx: 3, label: 'Dec 11', submissions: 2, transactions: 34 },
+          { idx: 4, label: 'Dec 12', submissions: 0, transactions: 3 },
+          { idx: 5, label: 'Dec 13', submissions: 1, transactions: 6 },
+          { idx: 6, label: 'Dec 14', submissions: 0, transactions: 1 },
+        ]
+        const trendWrapper = mount(ReportsTrendPanel, {
+          props: {
+            series,
+            period: 'This Week',
+            periods: ['Today', 'This Week', 'This Month', 'This Year'],
+          },
+        })
+
+        expect(trendWrapper.find('svg.reports-svg').attributes('viewBox')).toBe('0 0 760 236')
+
+        // Simulate narrow 340px phone chart container via ResizeObserver
+        expect(typeof resizeCb).toBe('function')
+        resizeCb([{ contentRect: { width: 340 } }])
+        await trendWrapper.vm.$nextTick()
+
+        expect(trendWrapper.find('svg.reports-svg').attributes('viewBox')).toBe('0 0 340 216')
+
+        // Center active point (idx 3) keeps tooltip box clamped inside [padL=32, svgW-padR=324]
+        const tooltipRect = trendWrapper.find('rect.rep-tooltip-box')
+        const x = Number(tooltipRect.attributes('x'))
+        const w = Number(tooltipRect.attributes('width'))
+        expect(x).toBeGreaterThanOrEqual(32)
+        expect(x + w).toBeLessThanOrEqual(324)
+
+        trendWrapper.unmount()
+      } finally {
+        globalThis.ResizeObserver = OrigResizeObserver
+      }
     })
   })
 

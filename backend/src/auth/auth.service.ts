@@ -131,7 +131,8 @@ async register(dto: RegisterDto) {
 
   async login(dto: LoginDto) {
     const email = dto.email.trim().toLowerCase();
-    const user = email === 'admin'
+    const isAdminHandle = email === 'admin';
+    const user = isAdminHandle
       ? await this.prisma.user.findFirst({
           where: { role: 'Admin' },
           include: {
@@ -140,16 +141,23 @@ async register(dto: RegisterDto) {
           },
         })
       : await this.prisma.user.findUnique({
-      where: { email },
-      include: {
-        student: { include: { department: true } },
-        faculty: { include: { department: true } },
-      },
-    });
+          where: { email },
+          include: {
+            student: { include: { department: true } },
+            faculty: { include: { department: true } },
+          },
+        });
 
     if (!user) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException(
+        isAdminHandle ? 'Unauthorized' : 'Incorrect email or password',
+      );
     }
+
+    const isPrivilegedRole = user.role === 'Admin' || user.role === 'Faculty';
+    const invalidCredentialMessage = isPrivilegedRole
+      ? 'Unauthorized'
+      : 'Incorrect email or password';
 
     const passwordMatch = await bcrypt.compare(
       dto.password,
@@ -157,7 +165,7 @@ async register(dto: RegisterDto) {
     );
 
     if (!passwordMatch) {
-      throw new UnauthorizedException('Invalid email or password');
+      throw new UnauthorizedException(invalidCredentialMessage);
     }
     if (user.status !== 'Active') {
       throw new UnauthorizedException('This account is inactive.');

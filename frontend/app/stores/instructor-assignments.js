@@ -227,21 +227,32 @@ export const useInstructorAssignmentsStore = defineStore('instructor-assignments
         points, rubric, outcomeCount, status: publish ? 'published' : 'draft',
         submitted: 0, total: this.course.students, graded: 0, unit: 'submissions'
       })
+      const parsedCourseId = Number(this.course.id)
+      const dueDateIso = (() => {
+        const d = new Date(form.dueAt)
+        return Number.isNaN(d.getTime()) ? form.dueAt : d.toISOString()
+      })()
       void apiFetch('assignments', {
         method: 'POST',
         body: {
-          id,
-          courseId: this.course.id,
+          courseId: Number.isInteger(parsedCourseId) && parsedCourseId > 0 ? parsedCourseId : this.course.id,
           title,
           description,
-          dueDate: form.dueAt,
+          dueDate: dueDateIso,
           maxPoints: points,
           status: publish ? 'published' : 'draft',
           rubric,
           instructions: [],
           attachments: [],
         },
-      }).catch(() => {})
+      })
+        .then((created) => {
+          if (created?.id != null) {
+            const target = this.assignments.find((a) => String(a.id) === String(id))
+            if (target) target.id = created.id
+          }
+        })
+        .catch(() => {})
       void logActivity({
         activity_type: 'USER_ACTION',
         module: 'Assignments',
@@ -273,9 +284,13 @@ export const useInstructorAssignmentsStore = defineStore('instructor-assignments
         }
       }
 
+      const dueDateIso = (() => {
+        const d = new Date(form.dueAt)
+        return Number.isNaN(d.getTime()) ? form.dueAt : d.toISOString()
+      })()
       void apiFetch(`assignments/${target.id}`, {
         method: 'PATCH',
-        body: { title, description, dueDate: form.dueAt, maxPoints: points, rubric },
+        body: { title, description, dueDate: dueDateIso, maxPoints: points, rubric },
       }).catch(() => {})
       void logActivity({
         activity_type: 'USER_ACTION',

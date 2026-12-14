@@ -66,7 +66,7 @@ export function buildKpiSummary({
   scopedAssignments,
   scopedEnrollments,
   scopedSubmissions,
-  scopedTransactions,
+  apiHealth = null,
 }) {
   const assignmentById = new Map(scopedAssignments.map((a) => [String(a.id), a]))
   const enrollmentCountByCourse = new Map()
@@ -108,15 +108,36 @@ export function buildKpiSummary({
   const onTimeRate = turnedInCount > 0 ? Math.round((onTimeCount / turnedInCount) * 100) : 0
   const activeCourses = scopedCourses.filter((c) => !c.archived).length
 
-  let txSuccess = 0
-  let txIssues = 0
-  for (const tx of scopedTransactions) {
-    const st = String(tx.status || '').toLowerCase()
-    if (st === 'success' || st === 'completed') txSuccess += 1
-    else if (st === 'failed' || st === 'warning') txIssues += 1
+  let apiHealthRate = 100
+  let apiHealthNote = 'All API endpoints operational'
+  let apiHealthTone = 'green'
+
+  if (apiHealth && typeof apiHealth === 'object') {
+    const totalEndpoints = Math.max(1, Number(apiHealth.totalEndpoints) || 1)
+    const healthyEndpoints = Math.max(
+      0,
+      Math.min(
+        totalEndpoints,
+        Number(apiHealth.healthyEndpoints ?? (apiHealth.ok === false ? 0 : totalEndpoints))
+      )
+    )
+    const failedEndpoints = totalEndpoints - healthyEndpoints
+    apiHealthRate = Math.round((healthyEndpoints / totalEndpoints) * 100)
+    const latencyNum = Number(apiHealth.latencyMs)
+    const latencySuffix =
+      Number.isFinite(latencyNum) && latencyNum > 0 ? ` · ${Math.round(latencyNum)}ms` : ''
+
+    if (failedEndpoints === 0) {
+      apiHealthNote = `Operational (${healthyEndpoints}/${totalEndpoints} endpoints)${latencySuffix}`
+      apiHealthTone = 'green'
+    } else if (healthyEndpoints > 0) {
+      apiHealthNote = `${failedEndpoints} endpoint${failedEndpoints === 1 ? '' : 's'} degraded${latencySuffix}`
+      apiHealthTone = 'amber'
+    } else {
+      apiHealthNote = 'Backend API unreachable'
+      apiHealthTone = 'rose'
+    }
   }
-  const txTotal = scopedTransactions.length
-  const healthRate = txTotal > 0 ? Math.round((txSuccess / txTotal) * 100) : 100
 
   return [
     {
@@ -148,11 +169,11 @@ export function buildKpiSummary({
       icon: 'courses',
     },
     {
-      label: 'Audit Health',
-      value: `${healthRate}%`,
-      note: txTotal ? `${txIssues} warning or failed` : 'No events in window',
-      tone: txIssues > 0 ? 'rose' : 'green',
-      icon: 'shield',
+      label: 'API Health',
+      value: `${apiHealthRate}%`,
+      note: apiHealthNote,
+      tone: apiHealthTone,
+      icon: 'api',
     },
   ]
 }

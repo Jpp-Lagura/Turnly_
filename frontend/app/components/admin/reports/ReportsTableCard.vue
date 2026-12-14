@@ -166,21 +166,21 @@ function scoreBadgeClass(pct) {
           </tr>
         </thead>
         <tbody>
-          <tr v-if="!filteredCourses.length">
+          <tr v-if="!filteredCourses.length" class="rep-empty-tr">
             <td colspan="7" class="rep-empty-row">No courses match your filters.</td>
           </tr>
           <tr v-for="row in filteredCourses" :key="row.id">
-            <td>
+            <td class="rep-td-primary" data-label="Course">
               <div class="rep-course-top">
                 <strong>{{ row.code }}</strong>
                 <span class="rep-term-tag">{{ row.semester }} · Sec {{ row.section }}</span>
               </div>
               <div class="rep-course-name">{{ row.name }}</div>
             </td>
-            <td>{{ row.instructor }}</td>
-            <td><strong>{{ row.enrolledCount }}</strong></td>
-            <td>{{ row.assignmentCount }}</td>
-            <td>
+            <td data-label="Instructor">{{ row.instructor }}</td>
+            <td data-label="Enrolled"><strong>{{ row.enrolledCount }}</strong></td>
+            <td data-label="Assignments">{{ row.assignmentCount }}</td>
+            <td data-label="Submission Completion">
               <div class="rep-progress">
                 <div class="rep-progress-track">
                   <div class="rep-progress-fill" :style="{ width: `${row.completionPct}%` }" />
@@ -188,12 +188,12 @@ function scoreBadgeClass(pct) {
                 <span>{{ row.completionPct }}%</span>
               </div>
             </td>
-            <td>
+            <td data-label="Avg Score">
               <span class="rep-badge" :class="scoreBadgeClass(row.avgScorePct)">
                 {{ row.avgScorePct == null ? 'No grades' : `${row.avgScorePct}%` }}
               </span>
             </td>
-            <td>
+            <td data-label="Needs Review">
               <span class="rep-count-pill" :class="row.pendingReviewCount > 0 ? 'is-amber' : 'is-muted'">
                 {{ row.pendingReviewCount }}
               </span>
@@ -218,17 +218,17 @@ function scoreBadgeClass(pct) {
           </tr>
         </thead>
         <tbody>
-          <tr v-if="!filteredUsers.length">
+          <tr v-if="!filteredUsers.length" class="rep-empty-tr">
             <td colspan="7" class="rep-empty-row">No users match your filter.</td>
           </tr>
           <tr v-for="row in filteredUsers" :key="row.id">
-            <td>
+            <td class="rep-td-primary" data-label="User">
               <div class="rep-user-cell">
                 <strong>{{ row.name }}</strong>
                 <small>{{ row.email }}</small>
               </div>
             </td>
-            <td>
+            <td data-label="Role">
               <span
                 class="rep-badge"
                 :class="row.role === 'Instructor' ? 'is-green' : row.role === 'Admin' ? 'is-amber' : 'is-indigo'"
@@ -236,19 +236,19 @@ function scoreBadgeClass(pct) {
                 {{ row.role }}
               </span>
             </td>
-            <td>
+            <td data-label="Status">
               <span class="rep-badge" :class="row.status === 'Inactive' ? 'is-muted' : 'is-green'">
                 <i /> {{ row.status }}
               </span>
             </td>
-            <td><strong>{{ row.submissionsCount }}</strong></td>
-            <td>
+            <td data-label="Submissions"><strong>{{ row.submissionsCount }}</strong></td>
+            <td data-label="Avg Score">
               <span class="rep-badge" :class="scoreBadgeClass(row.avgScorePct)">
                 {{ row.avgScorePct == null ? '—' : `${row.avgScorePct}%` }}
               </span>
             </td>
-            <td>{{ row.eventsCount }} <span class="rep-bar-val"><span>({{ row.stepsCount }} steps)</span></span></td>
-            <td>{{ formatShortDateTime(row.lastActivity) }}</td>
+            <td data-label="Events">{{ row.eventsCount }} <span class="rep-bar-val"><span>({{ row.stepsCount }} steps)</span></span></td>
+            <td data-label="Last Activity">{{ formatShortDateTime(row.lastActivity) }}</td>
           </tr>
         </tbody>
       </table>
@@ -268,19 +268,19 @@ function scoreBadgeClass(pct) {
           </tr>
         </thead>
         <tbody>
-          <tr v-if="!filteredAudit.length">
+          <tr v-if="!filteredAudit.length" class="rep-empty-tr">
             <td colspan="6" class="rep-empty-row">No audit events recorded for this date window.</td>
           </tr>
           <tr v-for="row in filteredAudit" :key="row.type">
-            <td><span class="rep-term-tag">{{ row.type }}</span></td>
-            <td><strong>{{ row.total }}</strong></td>
-            <td><span class="rep-badge is-green">{{ row.successCount }}</span></td>
-            <td>
+            <td class="rep-td-audit-head" data-label="Event Type"><span class="rep-term-tag">{{ row.type }}</span></td>
+            <td data-label="Total Events"><strong>{{ row.total }}</strong></td>
+            <td data-label="Success"><span class="rep-badge is-green">{{ row.successCount }}</span></td>
+            <td data-label="Failed / Warnings">
               <span class="rep-badge" :class="row.failedCount + row.warningCount > 0 ? 'is-rose' : 'is-muted'">
                 {{ row.failedCount }} failed · {{ row.warningCount }} warn
               </span>
             </td>
-            <td>
+            <td data-label="Success Rate">
               <div class="rep-progress">
                 <div class="rep-progress-track">
                   <div
@@ -292,7 +292,7 @@ function scoreBadgeClass(pct) {
                 <span>{{ row.successRatePct }}%</span>
               </div>
             </td>
-            <td>{{ formatShortDateTime(row.latestTime) }}</td>
+            <td data-label="Latest Event">{{ formatShortDateTime(row.latestTime) }}</td>
           </tr>
         </tbody>
       </table>

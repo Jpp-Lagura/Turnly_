@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Bell, Search, Menu } from 'lucide-vue-next'
 import NotificationModal from '~/components/layout/NotificationModal.vue'
+import { useNotifications } from '~/composables/useNotifications'
+import { useAuthStore } from '~/stores/auth'
 import { useSettingsStore } from '~/stores/settings'
 
 type TopbarUser = {
@@ -28,12 +30,12 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{ openMenu: [] }>()
 const notificationsOpen = ref(false)
 const notificationButton = ref<HTMLButtonElement | null>(null)
-const notificationsViewed = ref(false)
 const notificationAnchor = ref<HTMLElement | null>(null)
 const paletteOpen = ref(false)
 
 const auth = useAuthStore()
 const settings = useSettingsStore()
+const notificationStore = useNotifications()
 const profile = computed(() => props.user ?? auth.user ?? {})
 const name = computed(() => profile.value.name || 'User')
 const avatar = computed(() =>
@@ -50,16 +52,15 @@ const role = computed(() => {
   return value.charAt(0).toUpperCase() + value.slice(1)
 })
 const effectiveNotificationCount = computed(() =>
-  props.notificationCount ?? (notificationsViewed.value ? 0 : null)
+  props.notificationCount != null ? props.notificationCount : notificationStore.unreadCount
 )
 const notificationLabel = computed(() =>
-  effectiveNotificationCount.value === null
-    ? 'Notifications'
-    : `Notifications, ${effectiveNotificationCount.value} unread`
+  effectiveNotificationCount.value > 0
+    ? `Notifications, ${effectiveNotificationCount.value} unread`
+    : 'Notifications'
 )
 
 function toggleNotifications() {
-  notificationsViewed.value = true
   notificationsOpen.value = !notificationsOpen.value
 }
 
@@ -87,9 +88,21 @@ function onGlobalKeydown(event: KeyboardEvent) {
   }
 }
 
+watch(
+  () => auth.user?.id,
+  (uid) => {
+    if (uid != null) {
+      void notificationStore.loadNotifications({ silent: true })
+    }
+  }
+)
+
 onMounted(() => {
   document.addEventListener('pointerdown', closeNotificationsOnOutsideClick)
   window.addEventListener('keydown', onGlobalKeydown)
+  if (auth.user?.id != null) {
+    void notificationStore.loadNotifications({ silent: true })
+  }
 })
 
 onBeforeUnmount(() => {
@@ -137,8 +150,7 @@ onBeforeUnmount(() => {
           @click="toggleNotifications"
         >
           <Bell :size="18" aria-hidden="true" />
-          <span v-if="effectiveNotificationCount === null" class="notif-dot" />
-          <span v-else-if="effectiveNotificationCount > 0" class="notif-count">{{ effectiveNotificationCount }}</span>
+          <span v-if="effectiveNotificationCount > 0" class="notif-count">{{ effectiveNotificationCount }}</span>
         </button>
         <Transition name="turnly-pop">
           <NotificationModal v-if="notificationsOpen" @close="closeNotifications" />

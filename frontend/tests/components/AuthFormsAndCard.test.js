@@ -117,16 +117,34 @@ describe('Authentication UI components', () => {
       await wrapper.find('#l-email').setValue('mia@school.test')
       expect(wrapper.find('#l-email-error').exists()).toBe(false)
 
-      // Rejected server login surfaces server error inside role="alert"
-      loginSpy.mockRejectedValueOnce(new Error('Invalid username/email or password.'))
+      // Rejected student login surfaces "Incorrect email or password" inside role="alert"
+      loginSpy.mockRejectedValueOnce(new Error('Incorrect email or password'))
       await wrapper.find('#l-pw').setValue('wrong-pass')
       await wrapper.find('form#loginForm').trigger('submit')
       await flushPromises()
 
-      expect(wrapper.find('.form-error-summary[role="alert"]').text()).toContain('Invalid username/email or password.')
+      expect(wrapper.find('.form-error-summary[role="alert"]').text()).toBe('Incorrect email or password')
+      expect(globalThis.navigateTo).not.toHaveBeenCalled()
+
+      // Typing into password clears the server error banner immediately
+      await wrapper.find('#l-pw').setValue('wrong-admin-pass')
+      expect(wrapper.find('.form-error-summary[role="alert"]').exists()).toBe(false)
+
+      // Rejected admin/instructor login surfaces "Unauthorized" inside role="alert"
+      await wrapper.find('#l-email').setValue('admin')
+      loginSpy.mockRejectedValueOnce({
+        statusCode: 401,
+        message: '[POST] "/api/auth/login": 401 Unauthorized',
+        data: { message: 'Unauthorized' },
+      })
+      await wrapper.find('form#loginForm').trigger('submit')
+      await flushPromises()
+
+      expect(wrapper.find('.form-error-summary[role="alert"]').text()).toBe('Unauthorized')
       expect(globalThis.navigateTo).not.toHaveBeenCalled()
 
       // Successful login redirects to role home route
+      await wrapper.find('#l-email').setValue('mia@school.test')
       loginSpy.mockResolvedValueOnce({ id: 10, name: 'Mia Santos', role: 'student' })
       await wrapper.find('#l-pw').setValue('CorrectPass123')
       await wrapper.find('form#loginForm').trigger('submit')

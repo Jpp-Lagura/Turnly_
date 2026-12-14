@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, type Component } from 'vue'
+import { computed, onMounted, ref, watch, type Component } from 'vue'
+import { storeToRefs } from 'pinia'
 import {
   Bell,
   CalendarClock,
@@ -12,34 +13,20 @@ import {
   X,
 } from 'lucide-vue-next'
 import { useEscapeKey } from '~/composables/useEscapeKey'
-import { useSettingsStore } from '~/stores/settings'
 import {
-  fetchTables,
-  filterInstructorCourses,
-  resolveStudentRecord,
-  toInstructorSubmissionStatus,
-} from '~/utils/db'
-
-type NotificationKind = 'assignment' | 'submission' | 'grade' | 'feedback' | 'announcement'
-type Category = NotificationKind | 'all'
-type NotificationItem = Readonly<{
-  id: string
-  kind: NotificationKind
-  title: string
-  message: string
-  date: string | null
-  to: string
-}>
+  formatNotificationDate,
+  useNotifications,
+  type NotificationCategory,
+  type NotificationKind,
+} from '~/composables/useNotifications'
+import { useSettingsStore } from '~/stores/settings'
 
 const emit = defineEmits<{ close: [] }>()
-const auth = useAuthStore()
 const settings = useSettingsStore()
-const notifications = ref<NotificationItem[]>([])
-const activeCategory = ref<Category>('all')
-const loading = ref(true)
-const error = ref('')
-
-const userRole = computed(() => String(auth.user?.role ?? '').toLowerCase())
+const notificationStore = useNotifications()
+const { notifications, loading, error, userRole } = storeToRefs(notificationStore)
+const activeCategory = ref<NotificationCategory>('all')
+const initialUnreadSnapshot = ref<Set<string>>(new Set())
 
 const isDarkTheme = computed(() => {
   const theme = settings.saved.appearance.theme
@@ -54,12 +41,12 @@ const isDarkTheme = computed(() => {
 
 const headerSubtitle = computed(() => {
   if (userRole.value === 'admin') return 'Platform activity, submissions, and alerts'
-  if (userRole.value === 'instructor') return 'Pending reviews and course deadlines'
-  return 'Assignments, submissions, grades, and feedback'
+  if (userRole.value === 'instructor') return 'Student submissions awaiting your review'
+  return 'New assignments, grades, and instructor feedback'
 })
 
 const categoryCounts = computed(() => {
-  const counts: Record<Category, number> = {
+  const counts: Record<NotificationCategory, number> = {
     all: notifications.value.length,
     assignment: 0,
     submission: 0,
@@ -73,16 +60,35 @@ const categoryCounts = computed(() => {
   return counts
 })
 
-const categories = computed<{ id: Category; label: string }[]>(() => {
-  const isAdmin = userRole.value === 'admin'
+const categories = computed<{ id: NotificationCategory; label: string }[]>(() => {
+  if (userRole.value === 'instructor') {
+    return [
+      { id: 'all', label: `All (${categoryCounts.value.all})` },
+      { id: 'submission', label: `Submissions (${categoryCounts.value.submission})` },
+    ]
+  }
+  if (userRole.value === 'student') {
+    return [
+      { id: 'all', label: `All (${categoryCounts.value.all})` },
+      { id: 'assignment', label: `Assignments (${categoryCounts.value.assignment})` },
+      { id: 'grade', label: `Grades (${categoryCounts.value.grade})` },
+      { id: 'feedback', label: `Feedback (${categoryCounts.value.feedback})` },
+    ]
+  }
   return [
     { id: 'all', label: `All (${categoryCounts.value.all})` },
-    { id: 'assignment', label: `${isAdmin ? 'Courses & Assignments' : 'Assignments'} (${categoryCounts.value.assignment})` },
+    { id: 'assignment', label: `Courses & Assignments (${categoryCounts.value.assignment})` },
     { id: 'submission', label: `Submissions (${categoryCounts.value.submission})` },
     { id: 'grade', label: `Grades (${categoryCounts.value.grade})` },
     { id: 'feedback', label: `Feedback (${categoryCounts.value.feedback})` },
-    { id: 'announcement', label: `${isAdmin ? 'System & Security' : 'Announcements'} (${categoryCounts.value.announcement})` },
+    { id: 'announcement', label: `System & Security (${categoryCounts.value.announcement})` },
   ]
+})
+
+watch(categories, (nextList) => {
+  if (!nextList.some((c) => c.id === activeCategory.value)) {
+    activeCategory.value = 'all'
+  }
 })
 
 const notificationIcons: Record<NotificationKind, Component> = {
@@ -105,254 +111,42 @@ const emptyStateMessage = computed(() => {
       ? 'No system or security activity recorded yet.'
       : 'No course announcements are available.'
   }
+  if (userRole.value === 'instructor') {
+    return 'No new student submissions awaiting review.'
+  }
   if (activeCategory.value !== 'all') {
     return 'No notifications in this category.'
   }
   return 'You’re all caught up.'
 })
 
-function parseDateValue(value: string | null) {
-  if (!value) return null
-  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value
-  const date = new Date(normalized)
-  return Number.isNaN(date.getTime()) ? null : date
+const dateLabel = (value: string | null) => formatNotificationDate(value)
+
+function isHighlightedUnread(id: string) {
+  return initialUnreadSnapshot.value.has(id) || notificationStore.isUnread(id)
 }
 
-function dateLabel(value: string | null) {
-  const date = parseDateValue(value)
-  if (!date) return ''
-  return date.toLocaleString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-}
-
-function sortNotifications(items: NotificationItem[]) {
-  return [...items].sort((a, b) =>
-    (parseDateValue(b.date)?.getTime() ?? 0) - (parseDateValue(a.date)?.getTime() ?? 0)
+async function refreshAndMarkSeen() {
+  initialUnreadSnapshot.value = new Set(
+    notifications.value.filter((item) => notificationStore.isUnread(item.id)).map((item) => item.id)
   )
-}
-
-async function loadStudentNotifications() {
-  const { students, courses, enrollments, assignments, submissions, feedback } = await fetchTables([
-    'students',
-    'courses',
-    'enrollments',
-    'assignments',
-    'submissions',
-    'feedback',
-  ])
-
-  const userId = auth.user?.id
-  if (userId == null) throw new Error('A signed-in user is required to load notifications.')
-
-  const student = resolveStudentRecord(students, userId)
-  if (!student) {
-    notifications.value = []
-    return
-  }
-
-  const courseById = new Map(courses.map((c: any) => [String(c.id), c]))
-  const assignmentById = new Map(assignments.map((a: any) => [String(a.id), a]))
-  const enrolledCourseIds = new Set(
-    enrollments
-      .filter((e: any) => String(e.studentId) === String(student.id))
-      .map((e: any) => String(e.courseId))
-  )
-  const mySubs = submissions.filter((s: any) => String(s.studentId) === String(student.id))
-  const subById = new Map(mySubs.map((s: any) => [String(s.id), s]))
-  const seenAssignmentIds = new Set<string>()
-
-  const items: NotificationItem[] = []
-  for (const sub of mySubs) {
-    const assignment: any = assignmentById.get(String(sub.assignmentId))
-    if (!assignment) continue
-    seenAssignmentIds.add(String(assignment.id))
-    const course: any = courseById.get(String(assignment.courseId))
-    const courseCode = course?.code || ''
-    const status = String(sub.status ?? '').toLowerCase()
-    const due = parseDateValue(assignment.dueDate ?? null)
-
-    if (['pending', 'due-soon', 'overdue', 'needs-revision'].includes(status)) {
-      const overdue = status === 'overdue' || (due !== null && due.getTime() < Date.now())
-      items.push({
-        id: `assignment-${assignment.id}`,
-        kind: 'assignment',
-        title: status === 'needs-revision' ? 'Revision requested' : overdue ? 'Assignment overdue' : 'Upcoming assignment',
-        message: `${assignment.title} · ${courseCode} · Due ${dateLabel(assignment.dueDate)}`,
-        date: assignment.dueDate ?? null,
-        to: '/student/assignments',
-      })
-    } else if (['submitted', 'late'].includes(status)) {
-      items.push({
-        id: `submission-${sub.id}`,
-        kind: 'submission',
-        title: status === 'late' ? 'Late submission received' : 'Submission received',
-        message: `${assignment.title} · ${courseCode}`,
-        date: sub.submittedAt ?? null,
-        to: '/student/submissions',
-      })
-    } else if (status === 'graded' && sub.score != null) {
-      items.push({
-        id: `grade-${sub.id}`,
-        kind: 'grade',
-        title: 'Grade posted',
-        message: `${assignment.title} · ${courseCode} · ${sub.score} / ${assignment.maxPoints ?? 100}`,
-        date: sub.submittedAt ?? null,
-        to: '/student/grades',
-      })
+  await notificationStore.loadNotifications({ silent: false })
+  for (const item of notifications.value) {
+    if (notificationStore.isUnread(item.id)) {
+      initialUnreadSnapshot.value.add(item.id)
     }
   }
-
-  for (const assignment of assignments as any[]) {
-    if (!enrolledCourseIds.has(String(assignment.courseId)) || seenAssignmentIds.has(String(assignment.id))) {
-      continue
-    }
-    const course: any = courseById.get(String(assignment.courseId))
-    const courseCode = course?.code || ''
-    const due = parseDateValue(assignment.dueDate ?? null)
-    const overdue = due !== null && due.getTime() < Date.now()
-    items.push({
-      id: `assignment-${assignment.id}`,
-      kind: 'assignment',
-      title: overdue ? 'Assignment overdue' : 'Upcoming assignment',
-      message: `${assignment.title} · ${courseCode} · Due ${dateLabel(assignment.dueDate)}`,
-      date: assignment.dueDate ?? null,
-      to: '/student/assignments',
-    })
-  }
-
-  for (const fb of feedback as any[]) {
-    const sub: any = subById.get(String(fb.submissionId))
-    if (!sub) continue
-    const assignment: any = assignmentById.get(String(sub.assignmentId))
-    if (!assignment) continue
-    const course: any = courseById.get(String(assignment.courseId))
-    items.push({
-      id: `feedback-${fb.id}`,
-      kind: 'feedback',
-      title: 'Instructor feedback',
-      message: `${assignment.title} · ${course?.code || ''} · ${fb.comment}`,
-      date: fb.createdAt ?? null,
-      to: '/student/submissions',
-    })
-  }
-
-  notifications.value = sortNotifications(items)
+  notificationStore.markAllSeen()
 }
 
-async function loadInstructorNotifications() {
-  const { courses, assignments, submissions, students, faculty } = await fetchTables([
-    'courses',
-    'assignments',
-    'submissions',
-    'students',
-    'faculty',
-  ])
-
-  const ownedCourses = filterInstructorCourses(courses, auth.user, faculty)
-  const ownedCourseIds = new Set(ownedCourses.map((c: any) => String(c.id)))
-  const courseById = new Map(ownedCourses.map((c: any) => [String(c.id), c]))
-  const courseAssigns = ownedCourseIds.size
-    ? assignments.filter((a: any) => ownedCourseIds.has(String(a.courseId)))
-    : []
-  const assignById = new Map(courseAssigns.map((a: any) => [String(a.id), a]))
-  const studentById = new Map(students.map((s: any) => [String(s.id), s.name]))
-
-  const items: NotificationItem[] = []
-  for (const sub of submissions as any[]) {
-    if (!assignById.has(String(sub.assignmentId))) continue
-    if (toInstructorSubmissionStatus(sub.status) !== 'needs-review') continue
-    const assignment: any = assignById.get(String(sub.assignmentId))
-    items.push({
-      id: `submission-${sub.id}`,
-      kind: 'submission',
-      title: 'Submission needs review',
-      message: `${studentById.get(String(sub.studentId)) ?? 'A student'} submitted ${assignment?.title ?? 'an assignment'}.`,
-      date: sub.submittedAt ?? null,
-      to: '/instructor/submissions',
-    })
-  }
-
-  for (const assignment of courseAssigns as any[]) {
-    const course: any = courseById.get(String(assignment.courseId))
-    const courseCode = course?.code || ''
-    const due = parseDateValue(assignment.dueDate ?? null)
-    const overdue = due !== null && due.getTime() < Date.now()
-    items.push({
-      id: `assignment-${assignment.id}`,
-      kind: 'assignment',
-      title: overdue ? 'Assignment deadline passed' : 'Upcoming assignment deadline',
-      message: `${assignment.title} · ${courseCode} · Due ${dateLabel(assignment.dueDate)}`,
-      date: assignment.dueDate ?? null,
-      to: '/instructor/assignments',
-    })
-  }
-
-  notifications.value = sortNotifications(items)
-}
-
-function mapAdminTransactionKind(typeValue: string): { kind: NotificationKind; to: string } {
-  const lower = typeValue.toLowerCase()
-  if (lower.includes('submission')) return { kind: 'submission', to: '/admin/transactions' }
-  if (lower.includes('grade')) return { kind: 'grade', to: '/admin/transactions' }
-  if (lower.includes('feedback')) return { kind: 'feedback', to: '/admin/transactions' }
-  if (lower.includes('assign') || lower.includes('enroll') || lower.includes('course')) {
-    return { kind: 'assignment', to: '/admin/transactions' }
-  }
-  if (lower.includes('user')) return { kind: 'announcement', to: '/admin/users' }
-  if (lower.includes('setting')) return { kind: 'announcement', to: '/admin/settings' }
-  return { kind: 'announcement', to: '/admin/auditlogs' }
-}
-
-async function loadAdminNotifications() {
-  const { transactions } = await fetchTables(['transactions'])
-
-  const items: NotificationItem[] = (transactions as any[]).map((tx) => {
-    const typeText = String(tx.type ?? 'System activity')
-    const mapped = mapAdminTransactionKind(typeText)
-    const summaryParts = [tx.actor || 'System', tx.description, tx.course].filter(Boolean)
-    return {
-      id: `tx-${tx.id}`,
-      kind: mapped.kind,
-      title: typeText,
-      message: summaryParts.join(' · '),
-      date: tx.time ?? null,
-      to: mapped.to,
-    }
-  })
-
-  notifications.value = sortNotifications(items).slice(0, 40)
-}
-
-async function loadNotifications() {
-  loading.value = true
-  error.value = ''
-  try {
-    const role = userRole.value
-    if (role === 'student') {
-      await loadStudentNotifications()
-    } else if (role === 'instructor') {
-      await loadInstructorNotifications()
-    } else if (role === 'admin') {
-      await loadAdminNotifications()
-    } else {
-      notifications.value = []
-    }
-  } catch (cause) {
-    console.error('Unable to load notifications.', cause)
-    error.value = 'Notifications could not be loaded. Try again.'
-  } finally {
-    loading.value = false
-  }
+function handleOpenItem(id: string) {
+  notificationStore.markSeen(id)
+  emit('close')
 }
 
 useEscapeKey(() => emit('close'))
 onMounted(() => {
-  void loadNotifications()
+  void refreshAndMarkSeen()
 })
 </script>
 
@@ -379,7 +173,7 @@ onMounted(() => {
             type="button"
             aria-label="Refresh notifications"
             :disabled="loading"
-            @click="loadNotifications"
+            @click="refreshAndMarkSeen"
           >
             <RefreshCw :size="16" :class="{ 'is-spinning': loading }" />
           </button>
@@ -407,7 +201,7 @@ onMounted(() => {
       <p v-if="loading" class="notification-state" role="status">Loading notifications…</p>
       <div v-else-if="error" class="notification-state notification-error" role="alert">
         <p>{{ error }}</p>
-        <button type="button" @click="loadNotifications">Try again</button>
+        <button type="button" @click="refreshAndMarkSeen">Try again</button>
       </div>
       <div v-else-if="!visibleNotifications.length" class="notification-state">
         <Megaphone :size="24" aria-hidden="true" />
@@ -415,7 +209,12 @@ onMounted(() => {
       </div>
       <ul v-else class="notification-list">
         <li v-for="item in visibleNotifications" :key="item.id">
-          <NuxtLink :to="item.to" class="notification-item" @click="emit('close')">
+          <NuxtLink
+            :to="item.to"
+            class="notification-item"
+            :class="{ 'is-unread': isHighlightedUnread(item.id) }"
+            @click="handleOpenItem(item.id)"
+          >
             <span class="notification-type-icon" :class="`type-${item.kind}`">
               <component :is="notificationIcons[item.kind]" :size="17" aria-hidden="true" />
             </span>
@@ -592,6 +391,15 @@ onMounted(() => {
 
 .notification-item:hover {
   background: #f8f9fc;
+}
+
+.notification-item.is-unread {
+  background: #f4f7ff;
+}
+
+.notification-dropdown.is-dark .notification-item.is-unread,
+:root[data-theme="dark"] .notification-item.is-unread {
+  background: rgba(99, 102, 241, 0.12);
 }
 
 .notification-type-icon {

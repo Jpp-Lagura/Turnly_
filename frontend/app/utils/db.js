@@ -115,6 +115,18 @@ export function pickInstructorCourse(courses, authUser, faculty = []) {
     faculty
   )
   if (activeOwned.length) {
+    try {
+      const savedId =
+        typeof localStorage !== 'undefined'
+          ? localStorage.getItem('turnly_instructor_course_id')
+          : null
+      if (savedId != null && savedId !== '') {
+        const savedMatch = activeOwned.find((c) => String(c.id) === String(savedId))
+        if (savedMatch) return savedMatch
+      }
+    } catch {
+      /* ignore storage errors */
+    }
     return activeOwned.find((c) => c.section) ?? activeOwned[0]
   }
   const allOwned = filterInstructorCourses(courses, authUser, faculty)

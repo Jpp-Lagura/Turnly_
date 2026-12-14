@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { apiFetch } from '~/utils/api'
 import { fetchTables } from '~/utils/db'
 import {
   buildAuditSummaryRows,
@@ -40,6 +41,13 @@ export const useAdminReportsStore = defineStore('admin-reports', {
     loading: true,
     refreshing: false,
     error: '',
+    apiHealth: {
+      checked: false,
+      ok: true,
+      healthyEndpoints: TABLES.length + 1,
+      totalEndpoints: TABLES.length + 1,
+      latencyMs: null,
+    },
     rawData: {
       users: [],
       courses: [],
@@ -91,6 +99,7 @@ export const useAdminReportsStore = defineStore('admin-reports', {
         ...this.termScoped,
         scopedSubmissions: this.rangedSubmissions,
         scopedTransactions: this.rangedTransactions,
+        apiHealth: this.apiHealth,
       })
     },
     submissionBreakdown() {
@@ -131,10 +140,50 @@ export const useAdminReportsStore = defineStore('admin-reports', {
       if (manual) this.refreshing = true
       else this.loading = true
       this.error = ''
+      const totalEndpoints = TABLES.length + 1
+      const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now()
+      let healthPingOk = false
+      const healthProbe = Promise.resolve()
+        .then(() => apiFetch('health'))
+        .then((res) => {
+          healthPingOk =
+            res == null
+              ? true
+              : Boolean(res?.ok === true || String(res?.status || '').toLowerCase() === 'ok')
+        })
+        .catch(() => {
+          healthPingOk = false
+        })
+
       try {
-        this.rawData = await fetchTables(TABLES)
+        const [tables] = await Promise.all([fetchTables(TABLES), healthProbe])
+        const elapsed = Math.max(
+          1,
+          Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startedAt)
+        )
+        const healthyEndpoints = TABLES.length + (healthPingOk ? 1 : 0)
+        this.rawData = tables
+        this.apiHealth = {
+          checked: true,
+          ok: healthyEndpoints === totalEndpoints,
+          healthyEndpoints,
+          totalEndpoints,
+          latencyMs: elapsed,
+        }
         return true
       } catch (error) {
+        await healthProbe
+        const elapsed = Math.max(
+          1,
+          Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - startedAt)
+        )
+        this.apiHealth = {
+          checked: true,
+          ok: false,
+          healthyEndpoints: healthPingOk ? 1 : 0,
+          totalEndpoints,
+          latencyMs: elapsed,
+        }
         this.error = error?.message || 'Unable to load reports and analytics.'
         return false
       } finally {

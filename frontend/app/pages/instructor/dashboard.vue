@@ -71,7 +71,7 @@ const pct = (a) => `${a.total ? Math.round((a.submitted / a.total) * 100) : 0}%`
       </button>
     </div>
 
-    <InstructorCourseBanner :course="course" section-class="tl-course" />
+    <InstructorCourseBanner :course="course" section-class="tl-course" @manage="navigateTo('/instructor/mycourses')" />
 
     <div class="tl-section-label">{{ overviewLabel }}</div>
     <InstructorStatsGrid :stats="stats" />

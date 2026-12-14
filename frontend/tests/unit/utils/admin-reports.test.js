@@ -78,12 +78,44 @@ describe('admin-reports analytics utilities', () => {
       { id: 't2', userId: '10', type: 'Failed sign-in', status: 'Failed', time: '2026-10-12T09:00:00', activityCount: 1 },
     ]
 
-    const kpis = buildKpiSummary({ ...fall, scopedTransactions: transactions })
+    const kpis = buildKpiSummary({
+      ...fall,
+      scopedTransactions: transactions,
+      apiHealth: { ok: true, healthyEndpoints: 10, totalEndpoints: 10, latencyMs: 18 },
+    })
     expect(kpis).toHaveLength(5)
     expect(kpis[0]).toMatchObject({ label: 'Submission Rate', value: '75%' }) // 3 turned in of 4 expected (2 students * 2 assignments)
     expect(kpis[1]).toMatchObject({ label: 'Average Score', value: '90.0%' }) // 45/50 = 90%
     expect(kpis[2]).toMatchObject({ label: 'On-Time Rate', value: '67%' }) // 2 on-time of 3 turned in
-    expect(kpis[4]).toMatchObject({ label: 'Audit Health', value: '50%', tone: 'rose' })
+    expect(kpis[4]).toMatchObject({
+      label: 'API Health',
+      value: '100%',
+      note: 'Operational (10/10 endpoints) · 18ms',
+      tone: 'green',
+      icon: 'api',
+    })
+
+    const degradedKpis = buildKpiSummary({
+      ...fall,
+      apiHealth: { ok: false, healthyEndpoints: 9, totalEndpoints: 10, latencyMs: 42 },
+    })
+    expect(degradedKpis[4]).toMatchObject({
+      label: 'API Health',
+      value: '90%',
+      note: '1 endpoint degraded · 42ms',
+      tone: 'amber',
+    })
+
+    const downKpis = buildKpiSummary({
+      ...fall,
+      apiHealth: { ok: false, healthyEndpoints: 0, totalEndpoints: 10 },
+    })
+    expect(downKpis[4]).toMatchObject({
+      label: 'API Health',
+      value: '0%',
+      note: 'Backend API unreachable',
+      tone: 'rose',
+    })
 
     const breakdown = buildSubmissionBreakdown(fall.scopedSubmissions)
     expect(breakdown.find((b) => b.key === 'graded')?.count).toBe(1)

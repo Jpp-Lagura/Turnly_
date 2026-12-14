@@ -3,6 +3,8 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import RubricGrader from '~/components/instructor/RubricGrader.vue'
 import AssignmentsModals from '~/components/instructor/assignments/AssignmentsModals.vue'
+import CoursesModals from '~/components/instructor/courses/CoursesModals.vue'
+import CoursesRosterCard from '~/components/instructor/courses/CoursesRosterCard.vue'
 import GradebookTableCard from '~/components/instructor/gradebook/GradebookTableCard.vue'
 import GradebookViewGradeModal from '~/components/instructor/gradebook/GradebookViewGradeModal.vue'
 import { buildStarterRubric } from '~/utils/rubrics'
@@ -292,6 +294,64 @@ describe('RubricGrader and instructor AssignmentsModals components', () => {
         assignmentId: 'a-db',
         remarks: 'Updated remarks',
       })
+    })
+  })
+
+  describe('CoursesRosterCard and CoursesModals (assigning students to active course)', () => {
+    it('opens roster modal for selected course, switches target course, and assigns student in one click', async () => {
+      const courseA = { id: 1, code: 'IT202', title: 'Database Systems', term: 'Spring 2027', section: 'Section A', students: 0, archived: false }
+      const courseB = { id: 2, code: 'IT110', title: 'Web Technologies', term: 'Spring 2027', section: 'Section A', students: 0, archived: false }
+      const jpp = { id: 5, userId: 12, name: 'Jpp Lagura', studentId: 'DEMO-STUDENT-001', department: 'General', email: 'johnpaul.lagura@carsu.edu.ph' }
+
+      const rosterCard = mount(CoursesRosterCard, {
+        props: {
+          selectedCourse: courseB,
+          awaiting: 0,
+          search: '',
+          rosterRows: [],
+          statusMap: { 'not-submitted': ['Not submitted', 'tl-pill-dark'] },
+        },
+      })
+
+      await rosterCard.find('button.tl-btn-dark').trigger('click')
+      expect(rosterCard.emitted('open-modal')?.[0]).toEqual(['roster', 2])
+
+      const mockStore = {
+        activeCourses: [courseA, courseB],
+        selectedCourseId: 2,
+        unenrolledStudents: [jpp],
+        assignError: '',
+        assigning: false,
+        load: vi.fn().mockResolvedValue(undefined),
+        selectCourse: vi.fn(),
+        addStudent: vi.fn().mockReturnValue(true),
+        removeStudent: vi.fn(),
+        closeModal: vi.fn(),
+      }
+
+      const modalWrapper = mount(CoursesModals, {
+        props: {
+          modal: { type: 'roster', id: 2 },
+          selectedCourse: courseB,
+          modalCourse: null,
+          modalAssignment: null,
+          modalStudent: null,
+          courseStudents: [],
+          statusMap: { 'not-submitted': ['Not submitted', 'tl-pill-dark'] },
+          store: mockStore,
+        },
+      })
+
+      expect(modalWrapper.text()).toContain('Assign Students to Web Technologies')
+      expect(modalWrapper.find('#tl-target-course-select').exists()).toBe(true)
+
+      // One-click + Assign directly calls store.addStudent(student)
+      await modalWrapper.find('button.tl-suggest-add').trigger('click')
+      expect(mockStore.addStudent).toHaveBeenCalledWith(jpp)
+
+      // Target course dropdown switches selected active course
+      await modalWrapper.find('#tl-target-course-select').setValue('1')
+      expect(mockStore.selectCourse).toHaveBeenCalledWith('1')
     })
   })
 })

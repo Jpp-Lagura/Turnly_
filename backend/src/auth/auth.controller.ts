@@ -72,7 +72,8 @@ export class AuthController {
   })
   @ApiResponse({
     status: 401,
-    description: 'Invalid email or password.',
+    description:
+      'Unauthorized for Admin/Instructor credentials, or Incorrect email or password for Student credentials.',
   })
   login(@Body() dto: LoginDto) {
     return this.authService.login(dto);

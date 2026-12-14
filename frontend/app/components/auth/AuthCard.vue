@@ -1,6 +1,6 @@
 <script setup>
 import { z } from 'zod'
-import { loginSchema, signupSchema } from '~/utils/auth-schemas'
+import { loginSchema, resolveAuthErrorMessage, signupSchema } from '~/utils/auth-schemas'
 
 const auth = useAuthStore()
 const route = useRoute()
@@ -100,6 +100,9 @@ function clear(key) {
   if (errors.value[key]) {
     delete errors.value[key]
   }
+  if (serverError.value) {
+    serverError.value = ''
+  }
 }
 
 function validate() {
@@ -154,7 +157,10 @@ async function submit() {
 
     await navigateTo(auth.homeFor(authenticatedUser.role))
   } catch (error) {
-    serverError.value = error?.message || 'Something went wrong. Please try again.'
+    serverError.value = resolveAuthErrorMessage(
+      error,
+      'Something went wrong. Please try again.'
+    )
     await nextTick()
     errorSummaryRef.value?.focus()
   } finally {

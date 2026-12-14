@@ -152,6 +152,58 @@ describe('instructor and settings Pinia stores', () => {
       store.toggleArchive(1)
       expect(store.courses[0].archived).toBe(true)
       expect(store.selectedCourseId).toBe(2)
+
+      // openRosterForCourse switches active course and opens roster modal for that course
+      store.courses[0].archived = false
+      store.openRosterForCourse(1)
+      expect(store.selectedCourseId).toBe(1)
+      expect(store.modal).toEqual({ type: 'roster', id: 1 })
+    })
+
+    it('preserves selectedCourseId across load(true), tolerates /users failure, and rolls back with assignError on API error', async () => {
+      const store = useInstructorCoursesStore()
+      apiFetch.mockImplementation(async (resource, options) => {
+        if (resource === 'courses') {
+          return [
+            { id: 1, code: 'IT202', name: 'Database Systems', semester: 'Spring 2027', section: 'A', facultyId: 1, archived: false },
+            { id: 2, code: 'IT110', name: 'Web Technologies', semester: 'Spring 2027', section: 'A', facultyId: 1, archived: false },
+          ]
+        }
+        if (resource === 'assignments' || resource === 'submissions' || resource === 'enrollments') return []
+        if (resource === 'students') {
+          return [{ id: 5, userId: 12, name: 'Jpp Lagura', email: 'johnpaul.lagura@carsu.edu.ph', studentId: 'DEMO-STUDENT-001', department: 'General' }]
+        }
+        if (resource === 'faculty') {
+          return [{ id: 1, userId: 3, name: 'Prof. Ada Reyes', email: 'ada@school.test' }]
+        }
+        if (resource === 'users') {
+          throw new Error('403 Forbidden')
+        }
+        if (resource === 'enrollments' && options?.method === 'POST') {
+          return { id: 77, enrollmentId: 77, courseId: 2, studentId: 5 }
+        }
+        return {}
+      })
+
+      await store.load(true)
+      expect(store.courses).toHaveLength(2)
+      expect(store.selectedCourseId).toBe(1)
+
+      // Select second active course (IT110) and reload -> stays on IT110 (id: 2)
+      store.selectCourse(2)
+      await store.load(true)
+      expect(store.selectedCourseId).toBe(2)
+
+      // Failed POST /enrollments surfaces assignError and rolls back optimistic student count
+      apiFetch.mockImplementationOnce(async () => {
+        const err = new Error('Forbidden')
+        err.data = { message: 'Course enrollment failed.' }
+        throw err
+      })
+      expect(store.addStudent(store.unenrolledStudents[0])).toBe(true)
+      await store._lastEnrollPromise
+      expect(store.assignError).toBe('Course enrollment failed.')
+      expect(store.selectedCourse.students).toBe(0)
     })
   })
 

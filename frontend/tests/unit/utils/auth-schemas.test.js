@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
-import { DEPARTMENTS, isValidEmail, loginSchema, signupSchema } from '~/utils/auth-schemas'
+import {
+  DEPARTMENTS,
+  isValidEmail,
+  loginSchema,
+  resolveAuthErrorMessage,
+  signupSchema,
+} from '~/utils/auth-schemas'
 
 const fieldErrors = (result) => z.flattenError(result.error).fieldErrors
 
@@ -105,6 +111,42 @@ describe('auth-schemas', () => {
     it('accepts a password of exactly 8 characters (boundary)', () => {
       expect(signupSchema.safeParse({ ...validStudent, password: '12345678' }).success).toBe(true)
       expect(signupSchema.safeParse({ ...validStudent, password: '1234567' }).success).toBe(false)
+    })
+  })
+
+  describe('resolveAuthErrorMessage', () => {
+    it('extracts backend payload messages from ofetch 401/400 errors and strips raw HTTP wrappers', () => {
+      expect(
+        resolveAuthErrorMessage({
+          statusCode: 401,
+          message: '[POST] "/api/auth/login": 401 Unauthorized',
+          data: { message: 'Unauthorized' },
+        })
+      ).toBe('Unauthorized')
+
+      expect(
+        resolveAuthErrorMessage({
+          statusCode: 401,
+          message: '[POST] "/api/auth/login": 401 Unauthorized',
+          data: { message: 'Incorrect email or password' },
+        })
+      ).toBe('Incorrect email or password')
+
+      expect(
+        resolveAuthErrorMessage(
+          {
+            statusCode: 401,
+            message: '[POST] "/api/auth/login": 401 Unauthorized',
+          },
+          'Incorrect email or password'
+        )
+      ).toBe('Incorrect email or password')
+
+      expect(
+        resolveAuthErrorMessage({
+          data: { message: ['Email must be valid.', 'Password must be at least 8 characters.'] },
+        })
+      ).toBe('Email must be valid. Password must be at least 8 characters.')
     })
   })
 })
