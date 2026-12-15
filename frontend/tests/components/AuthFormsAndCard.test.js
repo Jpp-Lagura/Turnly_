@@ -2,6 +2,7 @@ import { reactive } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import AuthLoginForm from '~/components/auth/AuthLoginForm.vue'
+import AuthForgotPassword from '~/components/auth/AuthForgotPassword.vue'
 import AuthSignupForm from '~/components/auth/AuthSignupForm.vue'
 import AuthRoleSelector from '~/components/auth/AuthRoleSelector.vue'
 import AuthCard from '~/components/auth/AuthCard.vue'
@@ -32,23 +33,21 @@ describe('Authentication UI components', () => {
       expect(pwInput.attributes('type')).toBe('text')
       expect(wrapper.find('button.toggle').text()).toBe('Hide')
 
-      // Forgot password status banner toggle
-      expect(wrapper.find('#login-reset-help').exists()).toBe(false)
+      // Forgot password button switches AuthCard mode to 'forgot'
       await wrapper.find('button.forgot-trigger').trigger('click')
-      expect(wrapper.find('#login-reset-help').exists()).toBe(true)
-      expect(wrapper.find('#login-reset-help').text()).toContain('support@turnly.com')
+      expect(wrapper.emitted('switch-mode')?.[0]).toEqual(['forgot'])
 
       // Input events emit clear(field) and update reactive form
       await wrapper.find('#l-email').setValue('mia@school.test')
       expect(form.email).toBe('mia@school.test')
       expect(wrapper.emitted('clear')?.[0]).toEqual(['email'])
 
-      // Form submit & mode switch events
+      // Form submit & signup mode switch events
       await wrapper.find('form#loginForm').trigger('submit')
       expect(wrapper.emitted('submit')).toHaveLength(1)
 
       await wrapper.find('.switch button').trigger('click')
-      expect(wrapper.emitted('switch-mode')?.[0]).toEqual(['signup'])
+      expect(wrapper.emitted('switch-mode')?.[1]).toEqual(['signup'])
 
       // Loading state disables submit button
       await wrapper.setProps({ loading: true })
@@ -98,7 +97,7 @@ describe('Authentication UI components', () => {
 
       const wrapper = mount(AuthCard, {
         global: {
-          components: { AuthLoginForm, AuthSignupForm, AuthRoleSelector },
+          components: { AuthLoginForm, AuthForgotPassword, AuthSignupForm, AuthRoleSelector },
         },
       })
 
@@ -161,7 +160,7 @@ describe('Authentication UI components', () => {
     it('switches between login and signup tabs via click and ArrowRight keyboard navigation', async () => {
       const wrapper = mount(AuthCard, {
         global: {
-          components: { AuthLoginForm, AuthSignupForm, AuthRoleSelector },
+          components: { AuthLoginForm, AuthForgotPassword, AuthSignupForm, AuthRoleSelector },
         },
       })
 
@@ -171,6 +170,76 @@ describe('Authentication UI components', () => {
 
       await wrapper.find('#tab-login').trigger('click')
       expect(wrapper.find('#title').text()).toBe('Welcome back')
+    })
+
+    it('completes the two-step forgot password flow from login email prefill through token reset and back to login', async () => {
+      routeState.query = {}
+      const auth = useAuthStore()
+      const requestSpy = vi.spyOn(auth, 'requestPasswordReset').mockResolvedValueOnce({
+        email: 'mia@school.test',
+        resetToken: 'reset-token-xyz',
+        expiresInMinutes: 15,
+        message: 'Reset token generated.',
+      })
+      const resetSpy = vi.spyOn(auth, 'resetPassword').mockResolvedValueOnce({
+        email: 'mia@school.test',
+        message: 'Password updated.',
+      })
+
+      const wrapper = mount(AuthCard, {
+        global: {
+          components: {
+            AuthLoginForm,
+            AuthForgotPassword,
+            AuthSignupForm,
+            AuthRoleSelector,
+          },
+        },
+      })
+
+      // Type email on login screen, then click "Forgot password?" -> pre-fills #f-email
+      await wrapper.find('#l-email').setValue('mia@school.test')
+      await wrapper.find('button.forgot-trigger').trigger('click')
+
+      expect(wrapper.find('#title').text()).toBe('Forgot password?')
+      expect(wrapper.find('#tabs').exists()).toBe(false)
+      expect(wrapper.find('#f-email').element.value).toBe('mia@school.test')
+
+      // Request reset token -> advances to Step 2 ('Set a new password')
+      await wrapper.find('form#forgotPasswordForm').trigger('submit')
+      await flushPromises()
+
+      expect(requestSpy).toHaveBeenCalledWith({ email: 'mia@school.test' })
+      expect(wrapper.find('#title').text()).toBe('Set a new password')
+      expect(wrapper.find('.reset-token-banner').text()).toContain('mia@school.test')
+
+      // Mismatched confirmation password triggers client validation without calling backend
+      await wrapper.find('#f-pw').setValue('NewPassword123')
+      await wrapper.find('#f-confirm').setValue('Mismatch123')
+      await wrapper.find('form#forgotPasswordForm').trigger('submit')
+      await flushPromises()
+
+      expect(wrapper.find('#f-confirm-error').text()).toBe('Passwords do not match.')
+      expect(resetSpy).not.toHaveBeenCalled()
+
+      // Matching password completes reset and transitions to 'All set!' confirmation
+      await wrapper.find('#f-confirm').setValue('NewPassword123')
+      await wrapper.find('form#forgotPasswordForm').trigger('submit')
+      await flushPromises()
+
+      expect(resetSpy).toHaveBeenCalledWith({
+        email: 'mia@school.test',
+        token: 'reset-token-xyz',
+        password: 'NewPassword123',
+        confirmPassword: 'NewPassword123',
+      })
+      expect(wrapper.find('#title').text()).toBe('All set!')
+      expect(wrapper.find('#forgotSuccess').exists()).toBe(true)
+
+      // Returning to login keeps email pre-filled so the user can sign in right away
+      await wrapper.find('#backToLoginBtn').trigger('click')
+      expect(wrapper.find('#title').text()).toBe('Welcome back')
+      expect(wrapper.find('#l-email').element.value).toBe('mia@school.test')
     })
   })
 })

@@ -225,4 +225,61 @@ describe('useAuthStore', () => {
       expect(auth.homeFor('instructor')).toBe('/instructor/dashboard')
     })
   })
+
+  describe('requestPasswordReset and resetPassword', () => {
+    it('requests a reset token, completes password reset, and relies on authoritative backend audit_recorded logging when unauthenticated', async () => {
+      const auth = useAuthStore()
+      logAudit.mockClear()
+
+      apiFetch.mockRejectedValueOnce({
+        statusCode: 403,
+        data: { message: 'Administrator passwords cannot be reset through self-service recovery.' },
+      })
+      await expect(auth.requestPasswordReset({ email: 'admin@turnly.com' })).rejects.toThrow(
+        'Administrator passwords cannot be reset through self-service recovery.'
+      )
+
+      apiFetch.mockResolvedValueOnce({
+        email: 'mia@school.test',
+        reset_token: 'reset-jwt-123',
+        expires_in_minutes: 15,
+        message: 'Reset token generated.',
+        audit_recorded: true,
+      })
+      const tokenRes = await auth.requestPasswordReset({ email: '  MIA@school.test ' })
+      expect(tokenRes).toEqual({
+        email: 'mia@school.test',
+        resetToken: 'reset-jwt-123',
+        expiresInMinutes: 15,
+        message: 'Reset token generated.',
+        auditRecorded: true,
+      })
+      expect(apiFetch).toHaveBeenLastCalledWith('auth/forgot-password', {
+        method: 'POST',
+        body: { email: 'mia@school.test' },
+      })
+
+      apiFetch.mockResolvedValueOnce({
+        email: 'mia@school.test',
+        message: 'Your password has been reset successfully. You can now log in.',
+        audit_recorded: true,
+      })
+      await auth.resetPassword({
+        email: 'mia@school.test',
+        token: 'reset-jwt-123',
+        password: 'NewPassword123',
+        confirmPassword: 'NewPassword123',
+      })
+      expect(apiFetch).toHaveBeenLastCalledWith('auth/reset-password', {
+        method: 'POST',
+        body: {
+          token: 'reset-jwt-123',
+          newPassword: 'NewPassword123',
+          confirmPassword: 'NewPassword123',
+        },
+      })
+      // Unauthenticated client skips redundant /api/audit_logs POST since backend recorded it directly
+      expect(logAudit).not.toHaveBeenCalled()
+    })
+  })
 })

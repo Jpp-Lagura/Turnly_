@@ -18,6 +18,7 @@ import {
   computeAuditDiff,
   computeAuditHash,
   fetchAuditLogs,
+  isPasswordResetAuditEvent,
   logAudit,
   sanitizeAuditValues,
   verifyAuditChain,
@@ -244,6 +245,14 @@ describe('audit logs, activity logs, and transaction utilities', () => {
         route: '/auth',
         context: '',
       })
+      expect(resolveEventLocation({ type: 'Password reset', actorRole: 'Student' })).toEqual({
+        area: 'Authentication Portal',
+        route: '/auth',
+        context: '',
+      })
+      expect(isPasswordResetAuditEvent({ action: 'PASSWORD_RESET_COMPLETED' })).toBe(true)
+      expect(isPasswordResetAuditEvent({ action: 'PASSWORD_RESET_REQUESTED' })).toBe(true)
+      expect(isPasswordResetAuditEvent({ action: 'ROLE_UPDATED' })).toBe(false)
       expect(resolveEventLocation({ type: 'Grade', actorRole: 'Instructor', course: 'IT202' })).toEqual({
         area: 'Instructor · Submissions',
         route: '/instructor/submissions',

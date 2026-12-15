@@ -5,6 +5,20 @@ import { createCorrelationId, normalizeRoleLabel } from '~/utils/activity-logs'
 const SENSITIVE_KEY_RE = /password|passwd|pwd|token|secret|credential|api[_-]?key|auth[_-]?header|session[_-]?key/i
 const ALLOWED_METADATA_KEYS = new Set(['passwordChangedAt', 'password_changed_at'])
 
+export const PASSWORD_RESET_AUDIT_ACTIONS = Object.freeze([
+  'PASSWORD_RESET_COMPLETED',
+  'PASSWORD_RESET_REQUESTED',
+  'PASSWORD_RESET_FAILED',
+  'PASSWORD_CHANGED',
+  'PASSWORD_CHANGE_FAILED',
+])
+
+const PASSWORD_RESET_ACTION_SET = new Set(PASSWORD_RESET_AUDIT_ACTIONS)
+
+export function isPasswordResetAuditEvent(entry) {
+  return PASSWORD_RESET_ACTION_SET.has(String(entry?.action || '').trim().toUpperCase())
+}
+
 let auditWriteQueue = Promise.resolve()
 
 /**

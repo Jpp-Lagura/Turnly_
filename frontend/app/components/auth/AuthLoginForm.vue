@@ -7,7 +7,6 @@ defineProps({
 
 const emit = defineEmits(['submit', 'clear', 'switch-mode'])
 const showPassword = ref(false)
-const showResetHelp = ref(false)
 </script>
 
 <template>
@@ -58,19 +57,11 @@ const showResetHelp = ref(false)
         <button
           type="button"
           class="forgot-trigger"
-          :aria-expanded="showResetHelp"
-          aria-controls="login-reset-help"
-          @click="showResetHelp = !showResetHelp"
+          @click="emit('switch-mode', 'forgot')"
         >
           Forgot password?
         </button>
       </div>
-
-      <p v-if="showResetHelp" id="login-reset-help" class="reset-help" role="status">
-        Contact your workspace administrator or email
-        <a href="mailto:support@turnly.com?subject=Password%20reset">support@turnly.com</a>
-        for an audited password reset.
-      </p>
 
       <div class="input has-toggle">
         <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -141,23 +132,6 @@ const showResetHelp = ref(false)
 }
 
 .forgot-trigger:hover {
-  text-decoration: underline;
-}
-
-.reset-help {
-  margin: 2px 0 4px;
-  padding: 9px 11px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-.reset-help a {
-  color: var(--brand);
-  font-weight: 600;
   text-decoration: underline;
 }
 </style>

@@ -9,6 +9,7 @@ import UsersModals from '~/components/admin/users/UsersModals.vue'
 import ReportsKpiGrid from '~/components/admin/reports/ReportsKpiGrid.vue'
 import ReportsTableCard from '~/components/admin/reports/ReportsTableCard.vue'
 import ReportsTrendPanel from '~/components/admin/reports/ReportsTrendPanel.vue'
+import AuditStatsGrid from '~/components/admin/audit/AuditStatsGrid.vue'
 import AuditTableCard from '~/components/admin/audit/AuditTableCard.vue'
 import TransactionsStatsGrid from '~/components/admin/transactions/TransactionsStatsGrid.vue'
 
@@ -394,6 +395,69 @@ describe('Data tables, admin modals, and loading/empty/error UI states', () => {
       await rows[1].trigger('keydown.enter')
       expect(wrapper.emitted('select')?.[0]).toEqual([entryOk])
       expect(wrapper.emitted('select')?.[1]).toEqual([entryBad])
+
+      // 5. Password reset audit event renders actor name + email, action code, Password Reset badge, and quick-filter toggle
+      const resetEntry = {
+        id: 'AUD-0003',
+        event_id: 'EVT-0003',
+        timestamp: '2026-10-12T11:00:00Z',
+        actor_id: '3',
+        actor_username: 'Mia Santos',
+        actor_role: 'Student',
+        event_category: 'AUTHENTICATION',
+        action: 'PASSWORD_RESET_COMPLETED',
+        target_type: 'USER',
+        target_id: 'mia@school.test',
+        new_values: {
+          accountEmail: 'mia@school.test',
+          accountName: 'Mia Santos',
+          passwordChangedAt: '2026-10-12T11:00:00Z',
+        },
+        status: 'SUCCESS',
+      }
+
+      await wrapper.setProps({
+        paged: [resetEntry],
+        filteredCount: 1,
+        passwordResetCount: 1,
+      })
+
+      expect(wrapper.text()).toContain('Mia Santos')
+      expect(wrapper.text()).toContain('Actor ID: 3')
+      expect(wrapper.text()).toContain('mia@school.test')
+      expect(wrapper.find('.al-action-code').text()).toBe('PASSWORD_RESET_COMPLETED')
+      expect(wrapper.find('.al-reset-badge').text()).toBe('Password Reset')
+      expect(wrapper.find('button.al-quick-filter .al-quick-count').text()).toBe('1')
+
+      await wrapper.find('button.al-quick-filter').trigger('click')
+      expect(wrapper.emitted('update:passwordResetsOnly')?.[0]).toEqual([true])
+
+      // Interactive Password Resets summary card in AuditStatsGrid
+      const statsWrapper = mount(AuditStatsGrid, {
+        props: {
+          loading: false,
+          cards: [
+            { label: 'Total Audit Events', value: '5', note: '1 today', tone: 'neutral', icon: 'total' },
+            {
+              label: 'Password Resets',
+              value: '1',
+              note: 'Latest: Mia Santos',
+              tone: 'indigo',
+              icon: 'password',
+              wide: true,
+              filterKey: 'password-resets',
+              active: false,
+            },
+          ],
+        },
+      })
+      const resetCard = statsWrapper.find('.al-stat--interactive.al-stat--wide')
+      expect(resetCard.exists()).toBe(true)
+      expect(resetCard.text()).toContain('Latest: Mia Santos')
+      await resetCard.trigger('click')
+      expect(statsWrapper.emitted('select-card')?.[0]?.[0]).toMatchObject({
+        filterKey: 'password-resets',
+      })
     })
 
     it('renders skeleton placeholders when TransactionsStatsGrid is loading and interactive metric buttons when loaded', async () => {

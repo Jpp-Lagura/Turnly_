@@ -66,7 +66,13 @@ export function resolveEventLocation(tx = {}) {
 function inferRouteFromRecord(tx = {}) {
   const type = String(tx.type || '').toLowerCase()
   const role = String(tx.actorRole || '').toLowerCase()
-  if (type.includes('sign-in') || type.includes('sign-out')) return '/auth'
+  if (
+    type.includes('sign-in') ||
+    type.includes('sign-out') ||
+    type.includes('password reset')
+  ) {
+    return '/auth'
+  }
   if (type.includes('user management')) return '/admin/users'
   if (type.includes('setting')) {
     if (role === 'admin') return '/admin/settings'

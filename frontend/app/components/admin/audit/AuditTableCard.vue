@@ -5,10 +5,12 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
+  KeyRound,
   RefreshCw,
   RotateCcw,
   Search,
 } from 'lucide-vue-next'
+import { isPasswordResetAuditEvent } from '~/utils/audit-logs'
 
 defineProps({
   search: { type: String, required: true },
@@ -20,6 +22,8 @@ defineProps({
   dateFilter: { type: String, required: true },
   dateFrom: { type: String, default: '' },
   dateTo: { type: String, default: '' },
+  passwordResetsOnly: { type: Boolean, default: false },
+  passwordResetCount: { type: Number, default: 0 },
   actorOptions: { type: Array, required: true },
   categoryOptions: { type: Array, required: true },
   targetTypeOptions: { type: Array, required: true },
@@ -54,6 +58,7 @@ const emit = defineEmits([
   'update:dateFilter',
   'update:dateFrom',
   'update:dateTo',
+  'update:passwordResetsOnly',
   'update:page',
   'reset',
   'retry',
@@ -177,6 +182,18 @@ const emit = defineEmits([
 
         <button
           type="button"
+          class="al-quick-filter"
+          :class="{ 'is-active': passwordResetsOnly }"
+          :aria-pressed="passwordResetsOnly"
+          @click="emit('update:passwordResetsOnly', !passwordResetsOnly)"
+        >
+          <KeyRound :size="13" aria-hidden="true" />
+          Password resets
+          <span v-if="passwordResetCount > 0" class="al-quick-count">{{ passwordResetCount }}</span>
+        </button>
+
+        <button
+          type="button"
           class="al-reset-btn"
           :disabled="!hasActiveFilters"
           @click="emit('reset')"
@@ -256,10 +273,29 @@ const emit = defineEmits([
                     {{ entry.actor_role }}
                   </span>
                 </div>
-                <small>{{ entry.actor_id ? `Actor ID: ${entry.actor_id}` : 'Unauthenticated' }}</small>
+                <small>
+                  {{ entry.actor_id ? `Actor ID: ${entry.actor_id}` : 'Unauthenticated' }}
+                  <template
+                    v-if="
+                      entry.new_values?.accountEmail &&
+                      entry.new_values.accountEmail !== entry.actor_username
+                    "
+                  >
+                    · {{ entry.new_values.accountEmail }}
+                  </template>
+                </small>
               </td>
               <td class="al-what" data-label="Category &amp; Action">
-                <span class="al-what-type">{{ entry.event_category }}</span>
+                <div class="al-what-head">
+                  <span class="al-what-type">{{ entry.event_category }}</span>
+                  <span
+                    v-if="isPasswordResetAuditEvent(entry)"
+                    class="al-reset-badge"
+                  >
+                    Password Reset
+                  </span>
+                </div>
+                <div class="al-action-code">{{ entry.action }}</div>
               </td>
               <td class="al-where" data-label="Target &amp; Changes">
                 <div class="al-target-line">

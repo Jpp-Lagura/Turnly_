@@ -5,7 +5,9 @@ import { Download, Lock, RefreshCw } from 'lucide-vue-next'
 import { downloadBlob, toCsv } from '~/utils/download'
 import {
   buildBeforeAfterRows,
+  isPasswordResetAuditEvent,
   logAudit,
+  verifyAuditChain,
 } from '~/utils/audit-logs'
 import { PERMISSIONS, usePermissions } from '~/utils/permissions'
 import { useAdminAuditLogsStore } from '~/stores/admin-audit-logs'
@@ -28,6 +30,11 @@ const SENSITIVE_CATEGORIES = new Set([
   'USER_MANAGEMENT',
   'SYSTEM_SETTINGS',
   'DATA_EXPORT',
+])
+
+const COMPLETED_PASSWORD_RESET_ACTIONS = new Set([
+  'PASSWORD_RESET_COMPLETED',
+  'PASSWORD_CHANGED',
 ])
 
 const STATUS_OPTIONS = [
@@ -56,6 +63,8 @@ const statusFilter = ref(typeof route.query.status === 'string' && route.query.s
 const dateFilter = ref(typeof route.query.range === 'string' && route.query.range ? route.query.range : 'all')
 const dateFrom = ref(typeof route.query.from === 'string' ? route.query.from : '')
 const dateTo = ref(typeof route.query.to === 'string' ? route.query.to : '')
+const passwordResetsOnly = ref(route.query.resets === '1')
+const recordStatusMap = ref({})
 
 const page = ref(1)
 const pageSize = 10
@@ -69,6 +78,8 @@ async function loadAuditLogs() {
   }
   const loaded = await store.load()
   if (loaded) {
+    const verification = await verifyAuditChain(records.value)
+    recordStatusMap.value = verification.recordStatusMap || {}
     if (selectedEntry.value) {
       selectedEntry.value = records.value.find((r) => r.id === selectedEntry.value.id) ?? null
     }
@@ -130,6 +141,10 @@ const actionOptions = computed(() => {
   return [{ value: 'all', label: 'All actions' }, ...unique.map((v) => ({ value: v, label: v }))]
 })
 
+const passwordResetEvents = computed(() =>
+  records.value.filter((entry) => isPasswordResetAuditEvent(entry))
+)
+
 const hasActiveFilters = computed(() =>
   Boolean(search.value.trim()) ||
   actorFilter.value !== 'all' ||
@@ -137,12 +152,14 @@ const hasActiveFilters = computed(() =>
   targetTypeFilter.value !== 'all' ||
   actionFilter.value !== 'all' ||
   statusFilter.value !== 'all' ||
-  dateFilter.value !== 'all'
+  dateFilter.value !== 'all' ||
+  passwordResetsOnly.value
 )
 
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
   return records.value.filter((entry) => {
+    if (passwordResetsOnly.value && !isPasswordResetAuditEvent(entry)) return false
     if (actorFilter.value !== 'all' && entry.actor_username !== actorFilter.value) return false
     if (categoryFilter.value !== 'all' && entry.event_category !== categoryFilter.value) return false
     if (targetTypeFilter.value !== 'all' && entry.target_type !== targetTypeFilter.value) return false
@@ -153,11 +170,13 @@ const filtered = computed(() => {
     if (dateFilter.value === '30d' && !isWithinDays(entry.timestamp, 30)) return false
     if (dateFilter.value === 'custom' && !isInCustomRange(entry.timestamp)) return false
     if (!q) return true
+    const accountEmail = String(entry.new_values?.accountEmail || '').toLowerCase()
     return (
       entry.id.toLowerCase().includes(q) ||
       entry.event_id.toLowerCase().includes(q) ||
       String(entry.correlation_id || '').toLowerCase().includes(q) ||
       entry.actor_username.toLowerCase().includes(q) ||
+      accountEmail.includes(q) ||
       String(entry.actor_id || '').toLowerCase().includes(q) ||
       entry.actor_role.toLowerCase().includes(q) ||
       entry.event_category.toLowerCase().includes(q) ||
@@ -183,9 +202,22 @@ const summaryCards = computed(() => {
   const total = list.length
   const successCount = list.filter((e) => e.status === 'SUCCESS').length
   const failedCount = list.filter((e) => e.status === 'FAILURE').length
-  const sensitiveCount = list.filter((e) => SENSITIVE_CATEGORIES.has(e.event_category)).length
+  const sensitiveCount = list.filter(
+    (e) => SENSITIVE_CATEGORIES.has(e.event_category) || isPasswordResetAuditEvent(e)
+  ).length
+  const completedResets = list.filter(
+    (e) => e.status === 'SUCCESS' && COMPLETED_PASSWORD_RESET_ACTIONS.has(e.action)
+  )
+  const latestReset = completedResets[0] || null
   const todayCount = list.filter((e) => isSameDay(e.timestamp)).length
   const successPct = total ? Math.round((successCount / total) * 100) : 0
+
+  let resetNote = 'No password resets recorded'
+  if (latestReset) {
+    resetNote = `Latest: ${latestReset.actor_username}`
+  } else if (passwordResetEvents.value.length > 0) {
+    resetNote = `${passwordResetEvents.value.length} reset event${passwordResetEvents.value.length === 1 ? '' : 's'} logged`
+  }
 
   return [
     {
@@ -216,8 +248,24 @@ const summaryCards = computed(() => {
       tone: 'amber',
       icon: 'sensitive',
     },
+    {
+      label: 'Password Resets',
+      value: completedResets.length.toLocaleString(),
+      note: resetNote,
+      tone: 'indigo',
+      icon: 'password',
+      wide: true,
+      filterKey: 'password-resets',
+      active: passwordResetsOnly.value,
+    },
   ]
 })
+
+function handleSelectCard(card) {
+  if (card?.filterKey === 'password-resets') {
+    passwordResetsOnly.value = !passwordResetsOnly.value
+  }
+}
 
 const relatedTargetEvents = computed(() => {
   if (!selectedEntry.value) return []
@@ -241,11 +289,12 @@ function buildQueryFromState() {
   if (dateFilter.value !== 'all') query.range = dateFilter.value
   if (dateFilter.value === 'custom' && dateFrom.value) query.from = dateFrom.value
   if (dateFilter.value === 'custom' && dateTo.value) query.to = dateTo.value
+  if (passwordResetsOnly.value) query.resets = '1'
   return query
 }
 
 watch(
-  [search, actorFilter, categoryFilter, targetTypeFilter, actionFilter, statusFilter, dateFilter, dateFrom, dateTo],
+  [search, actorFilter, categoryFilter, targetTypeFilter, actionFilter, statusFilter, dateFilter, dateFrom, dateTo, passwordResetsOnly],
   () => {
     page.value = 1
     if (syncingFromRoute) return
@@ -260,6 +309,7 @@ watch(
       ...(typeof route.query.range === 'string' && route.query.range ? { range: route.query.range } : {}),
       ...(typeof route.query.from === 'string' && route.query.from ? { from: route.query.from } : {}),
       ...(typeof route.query.to === 'string' && route.query.to ? { to: route.query.to } : {}),
+      ...(route.query.resets === '1' ? { resets: '1' } : {}),
     }
     if (JSON.stringify(nextQuery) !== JSON.stringify(currentQuery)) {
       router.replace({ query: nextQuery })
@@ -280,6 +330,7 @@ watch(
     dateFilter.value = typeof q.range === 'string' && q.range ? q.range : 'all'
     dateFrom.value = typeof q.from === 'string' ? q.from : ''
     dateTo.value = typeof q.to === 'string' ? q.to : ''
+    passwordResetsOnly.value = q.resets === '1'
     page.value = 1
     syncingFromRoute = false
   }
@@ -295,6 +346,7 @@ function resetFilters() {
   dateFilter.value = 'all'
   dateFrom.value = ''
   dateTo.value = ''
+  passwordResetsOnly.value = false
   page.value = 1
   router.replace({ query: {} })
 }
@@ -454,7 +506,11 @@ useEscapeKey(() => {
     </section>
 
     <template v-else>
-      <AdminAuditStatsGrid :cards="summaryCards" :loading="loading" />
+      <AdminAuditStatsGrid
+        :cards="summaryCards"
+        :loading="loading"
+        @select-card="handleSelectCard"
+      />
 
       <AdminAuditTableCard
         v-model:search="search"
@@ -466,7 +522,9 @@ useEscapeKey(() => {
         v-model:date-filter="dateFilter"
         v-model:date-from="dateFrom"
         v-model:date-to="dateTo"
+        v-model:password-resets-only="passwordResetsOnly"
         v-model:page="page"
+        :password-reset-count="passwordResetEvents.length"
         :actor-options="actorOptions"
         :category-options="categoryOptions"
         :target-type-options="targetTypeOptions"
@@ -483,6 +541,7 @@ useEscapeKey(() => {
         :page-count="pageCount"
         :showing-start="showingStart"
         :showing-end="showingEnd"
+        :record-status-map="recordStatusMap"
         :format-date-time="formatDateTime"
         :format-relative="formatRelative"
         :status-class="statusClass"
@@ -500,6 +559,7 @@ useEscapeKey(() => {
       <LazyAdminAuditDetailDrawer
         :entry="selectedEntry"
         :related-events="relatedTargetEvents"
+        :integrity-status="selectedEntry ? recordStatusMap[selectedEntry.id] || null : null"
         :format-date-time="formatDateTime"
         :format-time-only="formatTimeOnly"
         :status-class="statusClass"

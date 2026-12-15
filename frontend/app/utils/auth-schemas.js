@@ -80,3 +80,47 @@ export const signupSchema = z
       })
     }
   })
+
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .superRefine((val, ctx) => {
+      if (!val) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'School email is required.'
+        })
+        return
+      }
+      if (val.toLowerCase() === 'admin') {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Administrator passwords cannot be reset through self-service recovery.'
+        })
+        return
+      }
+      if (!isValidEmail(val)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Please enter a valid email address.'
+        })
+      }
+    })
+})
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().trim().min(1, 'Reset token is required.'),
+    password: z.string().min(8, 'Password must be at least 8 characters.'),
+    confirmPassword: z.string().min(1, 'Please confirm your new password.')
+  })
+  .superRefine((data, ctx) => {
+    if (data.confirmPassword && data.password !== data.confirmPassword) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['confirmPassword'],
+        message: 'Passwords do not match.'
+      })
+    }
+  })

@@ -312,6 +312,144 @@ export const useAuthStore = defineStore('auth', () => {
     return '/instructor/dashboard'
   }
 
+  async function requestPasswordReset(payload) {
+    const emailLower = String(payload?.email || '').trim().toLowerCase()
+    let response
+    try {
+      response = await apiFetch('auth/forgot-password', {
+        method: 'POST',
+        body: { email: emailLower },
+      })
+    } catch (error) {
+      const reason = resolveAuthErrorMessage(
+        error,
+        'Unable to request a password reset. Please try again.'
+      )
+      if (isAuthenticated.value) {
+        void logAudit({
+          actor_username: emailLower || 'Unknown visitor',
+          actor_role: 'Unauthenticated',
+          event_category: 'AUTHENTICATION',
+          action: 'PASSWORD_RESET_FAILED',
+          target_type: 'USER',
+          target_id: emailLower || 'unknown',
+          old_values: null,
+          new_values: { email: emailLower || 'empty', step: 'request', reason },
+          status: 'FAILURE',
+        })
+      }
+      const reqError = new Error(reason)
+      reqError.statusCode = error?.statusCode ?? error?.status
+      reqError.data = error?.data ?? error?.response?._data
+      throw reqError
+    }
+
+    if (!response?.reset_token) {
+      throw new TypeError('The backend password reset response is missing its reset token.')
+    }
+
+    const resolvedEmail = String(response.email || emailLower).trim().toLowerCase()
+    const expiresInMinutes = Number(response.expires_in_minutes) || 15
+
+    if (!response.audit_recorded && isAuthenticated.value) {
+      const corrId = createCorrelationId()
+      void recordTransaction({
+        type: 'Password reset requested',
+        actor: resolvedEmail,
+        actorRole: 'Guest',
+        actorEmail: resolvedEmail,
+        description: `Requested a ${expiresInMinutes}-minute password reset token`,
+        status: 'Success',
+      })
+      void logAudit({
+        actor_username: resolvedEmail,
+        actor_role: 'Unauthenticated',
+        event_category: 'AUTHENTICATION',
+        action: 'PASSWORD_RESET_REQUESTED',
+        target_type: 'USER',
+        target_id: resolvedEmail,
+        old_values: null,
+        new_values: { email: resolvedEmail, expiresInMinutes },
+        status: 'SUCCESS',
+        correlation_id: corrId,
+      })
+    }
+
+    return {
+      email: resolvedEmail,
+      resetToken: response.reset_token,
+      expiresInMinutes,
+      message: response.message || '',
+      auditRecorded: Boolean(response.audit_recorded),
+    }
+  }
+
+  async function resetPassword(payload) {
+    const emailLower = String(payload?.email || '').trim().toLowerCase()
+    let response
+    try {
+      response = await apiFetch('auth/reset-password', {
+        method: 'POST',
+        body: {
+          token: String(payload?.token || '').trim(),
+          newPassword: payload?.password,
+          confirmPassword: payload?.confirmPassword,
+        },
+      })
+    } catch (error) {
+      const reason = resolveAuthErrorMessage(
+        error,
+        'Unable to reset your password. Please request a new reset token.'
+      )
+      if (isAuthenticated.value) {
+        void logAudit({
+          actor_username: emailLower || 'Unknown visitor',
+          actor_role: 'Unauthenticated',
+          event_category: 'AUTHENTICATION',
+          action: 'PASSWORD_RESET_FAILED',
+          target_type: 'USER',
+          target_id: emailLower || 'reset-token',
+          old_values: null,
+          new_values: { step: 'reset', reason },
+          status: 'FAILURE',
+        })
+      }
+      const resetError = new Error(reason)
+      resetError.statusCode = error?.statusCode ?? error?.status
+      resetError.data = error?.data ?? error?.response?._data
+      throw resetError
+    }
+
+    if (!response?.audit_recorded && isAuthenticated.value) {
+      const resolvedEmail = String(response?.email || emailLower).trim().toLowerCase()
+      const changedAt = new Date().toISOString()
+      const corrId = createCorrelationId()
+
+      void recordTransaction({
+        type: 'Password reset',
+        actor: resolvedEmail || 'Account holder',
+        actorRole: 'Guest',
+        actorEmail: resolvedEmail,
+        description: `Completed password reset${resolvedEmail ? ` for ${resolvedEmail}` : ''}`,
+        status: 'Success',
+      })
+      void logAudit({
+        actor_username: resolvedEmail || 'Account holder',
+        actor_role: 'Unauthenticated',
+        event_category: 'AUTHENTICATION',
+        action: 'PASSWORD_RESET_COMPLETED',
+        target_type: 'USER',
+        target_id: resolvedEmail || 'reset-token',
+        old_values: null,
+        new_values: { passwordChangedAt: changedAt },
+        status: 'SUCCESS',
+        correlation_id: corrId,
+      })
+    }
+
+    return response
+  }
+
   return {
     user,
     users,
@@ -320,6 +458,8 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     signup,
     logout,
+    requestPasswordReset,
+    resetPassword,
     updateSessionUser,
     homeFor
   }

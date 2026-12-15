@@ -70,15 +70,23 @@
 /* Stats Grid */
 .al-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 18px;
 }
 .al-stat {
+  min-width: 0;
   padding: 15px 16px;
   background: #fff;
   border: 1px solid #e6e8ef;
   border-radius: 12px;
+}
+.al-stat--interactive {
+  cursor: pointer;
+}
+.al-stat--interactive.is-active {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 1px #4f46e5;
 }
 .al-stat-head {
   display: flex;
@@ -196,6 +204,57 @@
   color: #7b8094;
   pointer-events: none;
 }
+.al-quick-filter {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #e6e8ef;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font: 600 12px Inter, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.al-quick-filter:hover {
+  background: #f5f6fa;
+  color: #0f1222;
+}
+.al-quick-filter.is-active {
+  border-color: #4f46e5;
+  background: #eef2ff;
+  color: #3730a3;
+}
+.al-quick-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.14);
+  color: #4338ca;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.al-what-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.al-what-head .al-what-type {
+  margin-bottom: 0;
+}
+.al-reset-badge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
 .al-reset-btn {
   height: 36px;
   display: inline-flex;
@@ -764,8 +823,9 @@
 }
 
 /* Responsive */
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .al-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .al-stat--wide { grid-column: span 2; }
 }
 
 @media (max-width: 820px) {
@@ -774,6 +834,7 @@
   .al-heading-actions { width: 100%; }
   .al-export-btn { flex: 1; justify-content: center; }
   .al-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .al-stat--wide { grid-column: 1 / -1; }
   .al-card { padding: 14px; }
   .al-search { max-width: none; width: 100%; flex-basis: 100%; }
   .al-select { flex: 1 1 130px; min-width: 120px; }
@@ -824,8 +885,9 @@
   .al-footer { flex-direction: column; align-items: flex-start; gap: 10px; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 359px) {
   .al-stats { grid-template-columns: 1fr; }
+  .al-stat--wide { grid-column: auto; }
 }
 
 /* ================= Upgraded Audit Logs Additions ================= */
@@ -1175,4 +1237,27 @@
 :root[data-theme="dark"] .al-timeline-item.is-current .al-timeline-btn {
   border-color: #818cf8;
   background: #232b45;
+}
+:root[data-theme="dark"] .al-stat--interactive.is-active {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 1px #818cf8;
+}
+:root[data-theme="dark"] .al-quick-filter {
+  background: #0f1420;
+  border-color: #2a3347;
+  color: #cbd5e1;
+}
+:root[data-theme="dark"] .al-quick-filter:hover {
+  background: #1c2332;
+  color: #e8ecf4;
+}
+:root[data-theme="dark"] .al-quick-filter.is-active {
+  background: #232b45;
+  border-color: #818cf8;
+  color: #e8ecf4;
+}
+:root[data-theme="dark"] .al-quick-count,
+:root[data-theme="dark"] .al-reset-badge {
+  background: rgba(129, 140, 248, 0.2);
+  color: #c7d2fe;
 }

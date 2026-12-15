@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import {
   DEPARTMENTS,
+  forgotPasswordSchema,
   isValidEmail,
   loginSchema,
+  resetPasswordSchema,
   resolveAuthErrorMessage,
   signupSchema,
 } from '~/utils/auth-schemas'
@@ -147,6 +149,45 @@ describe('auth-schemas', () => {
           data: { message: ['Email must be valid.', 'Password must be at least 8 characters.'] },
         })
       ).toBe('Email must be valid. Password must be at least 8 characters.')
+    })
+  })
+
+  describe('forgotPasswordSchema and resetPasswordSchema', () => {
+    it('validates forgot-password email and blocks the admin handle', () => {
+      const ok = forgotPasswordSchema.safeParse({ email: '  mia@school.test  ' })
+      expect(ok.success).toBe(true)
+      expect(ok.data.email).toBe('mia@school.test')
+
+      expect(fieldErrors(forgotPasswordSchema.safeParse({ email: '   ' })).email).toContain(
+        'School email is required.'
+      )
+      expect(fieldErrors(forgotPasswordSchema.safeParse({ email: 'ADMIN' })).email).toEqual([
+        'Administrator passwords cannot be reset through self-service recovery.',
+      ])
+      expect(fieldErrors(forgotPasswordSchema.safeParse({ email: 'not-an-email' })).email).toEqual([
+        'Please enter a valid email address.',
+      ])
+    })
+
+    it('validates reset-password token, 8-char minimum, and matching confirmation', () => {
+      expect(
+        resetPasswordSchema.safeParse({
+          token: 'jwt-token',
+          password: 'NewPassword123',
+          confirmPassword: 'NewPassword123',
+        }).success
+      ).toBe(true)
+
+      const invalid = resetPasswordSchema.safeParse({
+        token: ' ',
+        password: 'short',
+        confirmPassword: 'different',
+      })
+      expect(invalid.success).toBe(false)
+      const errors = fieldErrors(invalid)
+      expect(errors.token).toEqual(['Reset token is required.'])
+      expect(errors.password).toEqual(['Password must be at least 8 characters.'])
+      expect(errors.confirmPassword).toEqual(['Passwords do not match.'])
     })
   })
 })

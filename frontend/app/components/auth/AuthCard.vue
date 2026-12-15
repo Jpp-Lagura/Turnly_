@@ -1,16 +1,26 @@
 <script setup>
 import { z } from 'zod'
-import { loginSchema, resolveAuthErrorMessage, signupSchema } from '~/utils/auth-schemas'
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  resetPasswordSchema,
+  resolveAuthErrorMessage,
+  signupSchema
+} from '~/utils/auth-schemas'
 
 const auth = useAuthStore()
 const route = useRoute()
 
-const mode = ref(route.query.mode === 'signup' ? 'signup' : 'login')
-const role = ref('student')
+function resolveModeFromQuery(query = {}) {
+  if (query.mode === 'signup') return 'signup'
+  if (query.mode === 'forgot' || query.mode === 'reset' || query.token) return 'forgot'
+  return 'login'
+}
 
-watch(() => route.query.mode, (nextMode) => {
-  mode.value = nextMode === 'signup' ? 'signup' : 'login'
-})
+const mode = ref(resolveModeFromQuery(route.query))
+const role = ref('student')
+const forgotStep = ref(route.query.token ? 'reset' : 'request')
+const resetExpiresIn = ref(15)
 
 const login = reactive({
   email: '',
@@ -27,18 +37,58 @@ const signup = reactive({
   terms: false
 })
 
+const forgot = reactive({
+  email: typeof route.query.email === 'string' ? route.query.email : '',
+  token: typeof route.query.token === 'string' ? route.query.token : '',
+  password: '',
+  confirmPassword: ''
+})
+
+watch(
+  () => [route.query.mode, route.query.token, route.query.email],
+  ([, nextToken, nextEmail]) => {
+    mode.value = resolveModeFromQuery(route.query)
+    if (typeof nextEmail === 'string' && nextEmail.trim()) {
+      forgot.email = nextEmail.trim()
+    }
+    if (typeof nextToken === 'string' && nextToken.trim()) {
+      forgot.token = nextToken.trim()
+      forgotStep.value = 'reset'
+    } else if (mode.value === 'forgot' && forgotStep.value === 'done') {
+      forgotStep.value = 'request'
+    }
+  }
+)
+
 const errors = ref({})
 const serverError = ref('')
 const loading = ref(false)
 const errorSummaryRef = ref(null)
 
 const isLogin = computed(() => mode.value === 'login')
+const isSignup = computed(() => mode.value === 'signup')
+const isForgot = computed(() => mode.value === 'forgot')
 
-const title = computed(() =>
-  isLogin.value ? 'Welcome back' : 'Create your account'
-)
+const title = computed(() => {
+  if (isForgot.value) {
+    if (forgotStep.value === 'reset') return 'Set a new password'
+    if (forgotStep.value === 'done') return 'All set!'
+    return 'Forgot password?'
+  }
+  return isLogin.value ? 'Welcome back' : 'Create your account'
+})
 
 const lead = computed(() => {
+  if (isForgot.value) {
+    if (forgotStep.value === 'reset') {
+      return 'Choose a strong password for your Turnly account.'
+    }
+    if (forgotStep.value === 'done') {
+      return 'Your updated password is ready to use.'
+    }
+    return 'Enter your registered school email to reset your password.'
+  }
+
   if (isLogin.value) {
     return 'Log in to pick up where you left off.'
   }
@@ -51,14 +101,21 @@ const lead = computed(() => {
 const errorSummaryList = computed(() => {
   const fieldMap = isLogin.value
     ? { email: 'l-email', password: 'l-pw' }
-    : {
-        name: 's-name',
-        studentId: 's-id',
-        department: 's-dept',
-        email: 's-email',
-        password: 's-pw',
-        terms: 'terms'
-      }
+    : isForgot.value
+      ? {
+          email: 'f-email',
+          password: 'f-pw',
+          confirmPassword: 'f-confirm',
+          token: 'f-pw'
+        }
+      : {
+          name: 's-name',
+          studentId: 's-id',
+          department: 's-dept',
+          email: 's-email',
+          password: 's-pw',
+          terms: 'terms'
+        }
 
   return Object.entries(errors.value)
     .filter(([, msgs]) => Array.isArray(msgs) && msgs.length > 0)
@@ -80,7 +137,34 @@ function resetFeedback() {
 }
 
 function setMode(next) {
+  if (next === 'forgot') {
+    const candidateEmail = login.email.trim()
+    if (candidateEmail && candidateEmail.toLowerCase() !== 'admin' && !forgot.email) {
+      forgot.email = candidateEmail
+    }
+    forgot.password = ''
+    forgot.confirmPassword = ''
+    forgotStep.value = forgot.token ? 'reset' : 'request'
+  } else if (mode.value === 'forgot') {
+    if (next === 'login' && forgot.email.trim()) {
+      login.email = forgot.email.trim()
+      login.password = ''
+    }
+    forgot.token = ''
+    forgot.password = ''
+    forgot.confirmPassword = ''
+    forgotStep.value = 'request'
+  }
+
   mode.value = next
+  resetFeedback()
+}
+
+function changeForgotEmail() {
+  forgotStep.value = 'request'
+  forgot.token = ''
+  forgot.password = ''
+  forgot.confirmPassword = ''
   resetFeedback()
 }
 
@@ -106,6 +190,25 @@ function clear(key) {
 }
 
 function validate() {
+  if (isForgot.value) {
+    const result =
+      forgotStep.value === 'request'
+        ? forgotPasswordSchema.safeParse({ email: forgot.email })
+        : resetPasswordSchema.safeParse({
+            token: forgot.token,
+            password: forgot.password,
+            confirmPassword: forgot.confirmPassword
+          })
+
+    if (result.success) {
+      errors.value = {}
+      return true
+    }
+
+    errors.value = z.flattenError(result.error).fieldErrors
+    return false
+  }
+
   const data = isLogin.value
     ? { ...login }
     : { role: role.value, ...signup }
@@ -139,6 +242,28 @@ async function submit() {
   loading.value = true
 
   try {
+    if (isForgot.value) {
+      if (forgotStep.value === 'request') {
+        const result = await auth.requestPasswordReset({ email: forgot.email })
+        forgot.email = result.email
+        forgot.token = result.resetToken
+        resetExpiresIn.value = result.expiresInMinutes
+        forgotStep.value = 'reset'
+      } else if (forgotStep.value === 'reset') {
+        await auth.resetPassword({
+          email: forgot.email,
+          token: forgot.token,
+          password: forgot.password,
+          confirmPassword: forgot.confirmPassword
+        })
+        forgot.token = ''
+        forgot.password = ''
+        forgot.confirmPassword = ''
+        forgotStep.value = 'done'
+      }
+      return
+    }
+
     const authenticatedUser = isLogin.value
       ? await auth.login({
           email: login.email,
@@ -187,6 +312,7 @@ onMounted(() => {
     <section id="card" class="card">
       <!-- LOGIN / SIGNUP TABS -->
       <div
+        v-if="!isForgot"
         id="tabs"
         class="tabs"
         :data-mode="mode"
@@ -227,10 +353,14 @@ onMounted(() => {
       </header>
 
       <Transition name="turnly-fade">
-        <AuthRoleSelector v-if="!isLogin" v-model="role" />
+        <AuthRoleSelector v-if="isSignup" v-model="role" />
       </Transition>
 
-      <div id="panel" role="tabpanel" :aria-labelledby="`tab-${mode}`">
+      <div
+        id="panel"
+        :role="isForgot ? 'region' : 'tabpanel'"
+        :aria-labelledby="isForgot ? 'title' : `tab-${mode}`"
+      >
         <Transition name="turnly-fade">
           <div
             v-if="serverError || errorSummaryList.length"
@@ -269,6 +399,19 @@ onMounted(() => {
             @submit="submit"
             @clear="clear"
             @switch-mode="setMode"
+          />
+
+          <AuthForgotPassword
+            v-else-if="isForgot"
+            :step="forgotStep"
+            :form="forgot"
+            :errors="errors"
+            :loading="loading"
+            :expires-in-minutes="resetExpiresIn"
+            @submit="submit"
+            @clear="clear"
+            @switch-mode="setMode"
+            @change-email="changeForgotEmail"
           />
 
           <AuthSignupForm
